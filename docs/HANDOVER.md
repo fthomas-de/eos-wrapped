@@ -11,8 +11,9 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.1`, 2026-12-11 - skeleton only, nothing committed yet
-- Not deployed yet: everything
+- Version: `0.0.1`, 2026-12-11 - skeleton only (package, app config, docs)
+- Not deployed yet: `0.0.1` - nothing to deploy; production gets the app
+  only once it has models and tasks (step 6 below)
 - What the app does today: nothing yet. Goal: a yearly review 2026 per main,
   stored as a monthly snapshot, with sharing and a ranking.
 
