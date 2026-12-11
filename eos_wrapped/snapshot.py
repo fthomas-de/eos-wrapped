@@ -1,0 +1,224 @@
+from collections import defaultdict
+from datetime import datetime, timezone
+
+from corptools.models import (
+    CharacterAudit,
+    CharacterBountyStat,
+    CharacterIndustryJob,
+    CharacterMiningLedger,
+    CharacterWalletJournalEntry,
+    Contract,
+    SkillTotalHistory,
+)
+from django.contrib.auth.models import User
+from django.db import transaction
+from django.db.models import Count, F, OuterRef, Q, Subquery, Sum
+
+from eos_wrapped.models import Stat, WrappedConfiguration
+
+# transfers, also between alts, would count the same ISK twice
+TRANSFER_REF_TYPES = ("player_donation", "corporation_account_withdrawal")
+
+# net payout per category; several ref_types may feed one metric
+ISK_CATEGORIES = {
+    "bounty_prizes": "ratting_isk",
+    "ess_escrow_transfer": "ratting_isk",
+    "agent_mission_reward": "mission_isk",
+    "agent_mission_time_bonus_reward": "mission_isk",
+    "daily_goal_payouts": "daily_goal_isk",
+}
+
+# one journal row per event
+COUNTED = {
+    "agent_mission_reward": "missions",
+    "daily_goal_payouts": "daily_goals",
+    "structure_gate_jump": "ansiblex_jumps",
+}
+
+# reactions have two activity ids in the SDE
+PRODUCING_ACTIVITIES = (1, 9, 11)
+# a cancelled or reverted job produced nothing
+UNFINISHED_JOB_STATUSES = ("cancelled", "reverted")
+
+# every corptools source hangs off CharacterAudit -> EveCharacter
+CHARACTER = "character__character__"
+OWNED_BY = CHARACTER + "character_ownership__user__in"
+USER_ID = CHARACTER + "character_ownership__user_id"
+MAIN = CHARACTER + "character_ownership__user__profile__main_character__"
+CHARACTER_ID = CHARACTER + "character_id"
+CHARACTER_NAME = CHARACTER + "character_name"
+
+
+def included_users():
+    """Mains with at least one character in the configured alliance now."""
+    alliance = WrappedConfiguration.get_solo().alliance
+    if alliance is None:
+        return User.objects.none()
+    return User.objects.filter(
+        profile__main_character__isnull=False,
+        character_ownerships__character__alliance_id=alliance.alliance_id,
+    ).values("pk")
+
+
+def journal_stats(users, start, end):
+    """Every journal metric from one GROUP BY over the month."""
+    rows = (
+        CharacterWalletJournalEntry.objects.filter(
+            **{OWNED_BY: users},
+            date__gte=start,
+            date__lt=end,
+        )
+        .exclude(ref_type__in=TRANSFER_REF_TYPES)
+        .values(USER_ID, CHARACTER_ID, CHARACTER_NAME, "ref_type")
+        .annotate(
+            earned=Sum("amount", filter=Q(amount__gt=0)),
+            spent=Sum("amount", filter=Q(amount__lt=0)),
+            net=Sum("amount"),
+            count=Count("pk"),
+        )
+    )
+    categories = defaultdict(int)
+    for row in rows:
+        character = (row[USER_ID], row[CHARACTER_ID], row[CHARACTER_NAME])
+        ref_type = row["ref_type"]
+        if row["earned"]:
+            yield stat(character, "isk_earned", row["earned"], ref_type)
+        if row["spent"]:
+            yield stat(character, "isk_spent", -row["spent"], ref_type)
+        if ref_type in COUNTED:
+            yield stat(character, COUNTED[ref_type], row["count"])
+        if ref_type in ISK_CATEGORIES:
+            categories[character, ISK_CATEGORIES[ref_type]] += row["net"] or 0
+    for (character, metric), value in categories.items():
+        yield stat(character, metric, value)
+
+
+def mining_stats(users, start, end):
+    """Quantity per ore type; the page values it at today's price."""
+    rows = (
+        CharacterMiningLedger.objects.filter(**{OWNED_BY: users}, date__gte=start.date(), date__lt=end.date())
+        .values(USER_ID, CHARACTER_ID, CHARACTER_NAME, "type_name_id", "type_name__name")
+        .annotate(quantity=Sum("quantity"))
+    )
+    for row in rows:
+        character = (row[USER_ID], row[CHARACTER_ID], row[CHARACTER_NAME])
+        yield stat(character, "mining", row["quantity"], row["type_name__name"], row["type_name_id"])
+
+
+def industry_stats(users, start, end):
+    jobs = CharacterIndustryJob.objects.filter(**{OWNED_BY: users}, end_date__gte=start, end_date__lt=end).exclude(
+        status__in=UNFINISHED_JOB_STATUSES
+    )
+    for row in jobs.values(USER_ID, CHARACTER_ID, CHARACTER_NAME, "activity_id").annotate(
+        jobs=Count("pk"), runs=Sum("runs")
+    ):
+        character = (row[USER_ID], row[CHARACTER_ID], row[CHARACTER_NAME])
+        yield stat(character, "industry_jobs", row["jobs"], item_id=row["activity_id"])
+        yield stat(character, "industry_runs", row["runs"], item_id=row["activity_id"])
+    products = (
+        jobs.filter(activity_id__in=PRODUCING_ACTIVITIES)
+        .values(USER_ID, CHARACTER_ID, CHARACTER_NAME, "product_type_id", "product_type_name__name")
+        .annotate(runs=Sum("runs"))
+    )
+    for row in products:
+        character = (row[USER_ID], row[CHARACTER_ID], row[CHARACTER_NAME])
+        yield stat(
+            character, "industry_products", row["runs"], row["product_type_name__name"] or "", row["product_type_id"]
+        )
+
+
+def contract_stats(users, start, end):
+    """Count and ISK per contract type, once per main and stored on the main.
+
+    A contract between two alts is on both of them; per main, contract_id
+    makes it one.
+    """
+    contracts = (
+        Contract.objects.filter(
+            **{OWNED_BY: users}, status="finished", date_completed__gte=start, date_completed__lt=end
+        )
+        .values(USER_ID, MAIN + "character_id", MAIN + "character_name", "contract_id", "contract_type", "price", "reward")
+        .distinct()
+    )
+    totals = defaultdict(lambda: [0, 0])
+    for row in contracts:
+        main = (row[USER_ID], row[MAIN + "character_id"], row[MAIN + "character_name"])
+        total = totals[main, row["contract_type"]]
+        total[0] += 1
+        total[1] += (row["price"] or 0) + (row["reward"] or 0)
+    for (main, contract_type), (count, isk) in totals.items():
+        yield stat(main, "contracts", count, contract_type)
+        yield stat(main, "contract_isk", isk, contract_type)
+
+
+def skill_stats(users, start, end):
+    """Each character's last skill-point total in the month.
+
+    The page takes the year's gain as December minus the last total before
+    the year, so the month before the year has to be built as well.
+    """
+    last = (
+        SkillTotalHistory.objects.filter(character=OuterRef("pk"), date__gte=start, date__lt=end)
+        .order_by("-date")
+        .annotate(sp=F("total_sp") + F("unallocated_sp"))
+        .values("sp")[:1]
+    )
+    rows = (
+        CharacterAudit.objects.filter(character__character_ownership__user__in=users)
+        .annotate(sp=Subquery(last))
+        .exclude(sp=None)
+        .values("character__character_ownership__user_id", "character__character_id", "character__character_name", "sp")
+    )
+    for row in rows:
+        character = (
+            row["character__character_ownership__user_id"],
+            row["character__character_id"],
+            row["character__character_name"],
+        )
+        yield stat(character, "skill_points", row["sp"])
+
+
+def npc_stats(users, start, end):
+    """NPCs killed per type, from the bounty messages."""
+    entry = "event__entry__"
+    rows = (
+        CharacterBountyStat.objects.filter(
+            **{entry + OWNED_BY: users}, **{entry + "date__gte": start, entry + "date__lt": end}
+        )
+        .values(entry + USER_ID, entry + CHARACTER_ID, entry + CHARACTER_NAME, "type_name_id", "type_name__name")
+        .annotate(kills=Sum("qty"))
+    )
+    for row in rows:
+        character = (row[entry + USER_ID], row[entry + CHARACTER_ID], row[entry + CHARACTER_NAME])
+        yield stat(character, "npc_kills", row["kills"], row["type_name__name"], row["type_name_id"])
+
+
+def stat(character, metric, value, item_name="", item_id=0):
+    user_id, character_id, character_name = character
+    return Stat(
+        user_id=user_id,
+        character_id=character_id,
+        character_name=character_name,
+        metric=metric,
+        item_id=item_id,
+        item_name=item_name,
+        value=round(value),
+    )
+
+
+def build_month(year, month):
+    """Replace the snapshot of one month."""
+    start = datetime(year, month, 1, tzinfo=timezone.utc)
+    end = datetime(year + month // 12, month % 12 + 1, 1, tzinfo=timezone.utc)
+    users = included_users()
+    stats = [
+        row
+        for source in (journal_stats, mining_stats, industry_stats, contract_stats, skill_stats, npc_stats)
+        for row in source(users, start, end)
+    ]
+    for row in stats:
+        row.year, row.month = year, month
+    with transaction.atomic():
+        Stat.objects.filter(year=year, month=month).delete()
+        Stat.objects.bulk_create(stats, batch_size=1000)
+    return len(stats)

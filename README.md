@@ -19,3 +19,15 @@ has purged old data.
 | Python | 3.10 or newer |
 
 Work in progress - not ready for installation yet.
+
+## Scheduling
+
+Nothing is stored until `eos_wrapped.tasks.build_snapshot` runs. It rebuilds
+the running and the previous month; add it nightly in `local.py`:
+
+```python
+CELERYBEAT_SCHEDULE["eos_wrapped_build_snapshot"] = {
+    "task": "eos_wrapped.tasks.build_snapshot",
+    "schedule": crontab(minute="30", hour="4"),
+}
+```

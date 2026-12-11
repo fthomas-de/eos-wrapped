@@ -1,0 +1,372 @@
+import itertools
+from datetime import date, datetime, timezone
+
+from allianceauth.authentication.models import CharacterOwnership
+from allianceauth.eveonline.models import EveAllianceInfo, EveCharacter
+from corptools.models import (
+    CharacterAudit,
+    CharacterBountyEvent,
+    CharacterBountyStat,
+    CharacterIndustryJob,
+    CharacterMiningLedger,
+    CharacterWalletJournalEntry,
+    Contract,
+    EveName,
+    SkillTotalHistory,
+)
+from eve_sde.models import ItemType, SolarSystem
+from django.contrib.auth.models import User
+from django.test import TestCase
+
+from eos_wrapped.models import Stat, WrappedConfiguration
+from eos_wrapped.snapshot import build_month
+
+ALLIANCE_ID = 99000001
+OTHER_ALLIANCE_ID = 99000002
+
+entry_ids = itertools.count(1)
+
+
+def create_character(user, character_id, alliance_id=ALLIANCE_ID):
+    character = EveCharacter.objects.create(
+        character_id=character_id,
+        character_name=f"Character {character_id}",
+        corporation_id=98000001,
+        corporation_name="Corp",
+        corporation_ticker="CORP",
+        alliance_id=alliance_id,
+    )
+    CharacterOwnership.objects.create(character=character, user=user, owner_hash=f"hash-{character_id}")
+    return CharacterAudit.objects.create(character=character)
+
+
+def create_main(username, character_id, alliance_id=ALLIANCE_ID):
+    # no password: tests never log in with one, and hashing costs ~0.2 s
+    user = User.objects.create_user(username)
+    audit = create_character(user, character_id, alliance_id)
+    user.profile.main_character = audit.character
+    user.profile.save()
+    return user, audit
+
+
+def add_entry(audit, amount, ref_type="bounty_prizes", date=datetime(2026, 5, 10, tzinfo=timezone.utc)):
+    return CharacterWalletJournalEntry.objects.create(
+        character=audit, amount=amount, date=date, description="", entry_id=next(entry_ids), ref_type=ref_type
+    )
+
+
+def stats(metric="isk_earned", **filters):
+    return sorted(
+        Stat.objects.filter(metric=metric, **filters).values_list("user__username", "character_id", "item_name", "value")
+    )
+
+
+class SnapshotTestCase(TestCase):
+    def setUp(self):
+        config = WrappedConfiguration.get_solo()
+        config.alliance = EveAllianceInfo.objects.create(
+            alliance_id=ALLIANCE_ID, alliance_name="Alliance", alliance_ticker="ALLY"
+        )
+        config.save()
+        self.user, self.main = create_main("pilot", 1)
+
+
+class IskEarnedTest(SnapshotTestCase):
+    def test_sums_positive_amounts_per_character_and_ref_type(self):
+        add_entry(self.main, 100)
+        add_entry(self.main, 50.6)
+        add_entry(self.main, 30, "market_transaction")
+        add_entry(self.main, -40)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats(), [("pilot", 1, "bounty_prizes", 151), ("pilot", 1, "market_transaction", 30)])
+
+    def test_leaves_out_transfers(self):
+        add_entry(self.main, 100, "player_donation")
+        add_entry(self.main, 100, "corporation_account_withdrawal")
+
+        build_month(2026, 5)
+
+        self.assertFalse(Stat.objects.exists())
+
+    def test_counts_alts_outside_the_alliance_for_their_main(self):
+        alt = create_character(self.user, 2, OTHER_ALLIANCE_ID)
+        add_entry(alt, 100)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats(), [("pilot", 2, "bounty_prizes", 100)])
+
+    def test_leaves_out_mains_without_a_character_in_the_alliance(self):
+        _, outsider = create_main("outsider", 3, OTHER_ALLIANCE_ID)
+        add_entry(outsider, 100)
+
+        build_month(2026, 5)
+
+        self.assertFalse(Stat.objects.exists())
+
+    def test_leaves_out_users_without_a_main(self):
+        user = User.objects.create_user("no-main")
+        add_entry(create_character(user, 4), 100)
+
+        build_month(2026, 5)
+
+        self.assertFalse(Stat.objects.exists())
+
+    def test_nothing_without_a_configured_alliance(self):
+        config = WrappedConfiguration.get_solo()
+        config.alliance = None
+        config.save()  # update() would bypass the solo cache
+        add_entry(self.main, 100)
+
+        build_month(2026, 5)
+
+        self.assertFalse(Stat.objects.exists())
+
+    def test_takes_only_the_month(self):
+        add_entry(self.main, 1, date=datetime(2026, 11, 30, 23, 59, 59, tzinfo=timezone.utc))
+        add_entry(self.main, 10, date=datetime(2026, 12, 1, tzinfo=timezone.utc))
+        add_entry(self.main, 20, date=datetime(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc))
+        add_entry(self.main, 300, date=datetime(2027, 1, 1, tzinfo=timezone.utc))
+
+        build_month(2026, 12)
+
+        self.assertEqual(stats(year=2026, month=12), [("pilot", 1, "bounty_prizes", 30)])
+
+    def test_rebuild_replaces_only_its_month(self):
+        add_entry(self.main, 100)
+        add_entry(self.main, 7, date=datetime(2026, 4, 10, tzinfo=timezone.utc))
+        build_month(2026, 4)
+        build_month(2026, 5)
+        add_entry(self.main, 5)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats(month=5), [("pilot", 1, "bounty_prizes", 105)])
+        self.assertEqual(stats(month=4), [("pilot", 1, "bounty_prizes", 7)])
+
+
+class IskSpentTest(SnapshotTestCase):
+    def test_sums_negative_amounts_per_ref_type_as_positive_values(self):
+        add_entry(self.main, -40, "market_transaction")
+        add_entry(self.main, -60, "market_transaction")
+        add_entry(self.main, 500, "market_transaction")
+        add_entry(self.main, -100, "player_donation")
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("isk_spent"), [("pilot", 1, "market_transaction", 100)])
+
+
+class IskCategoriesTest(SnapshotTestCase):
+    def test_sums_the_ref_types_of_each_category_per_character(self):
+        alt = create_character(self.user, 2)
+        add_entry(self.main, 100, "bounty_prizes")
+        add_entry(self.main, 30, "ess_escrow_transfer")
+        add_entry(alt, 7, "bounty_prizes")
+        add_entry(self.main, 50, "agent_mission_reward")
+        add_entry(self.main, 5, "agent_mission_time_bonus_reward")
+        add_entry(self.main, 9, "daily_goal_payouts")
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("ratting_isk"), [("pilot", 1, "", 130), ("pilot", 2, "", 7)])
+        self.assertEqual(stats("mission_isk"), [("pilot", 1, "", 55)])
+        self.assertEqual(stats("daily_goal_isk"), [("pilot", 1, "", 9)])
+
+
+class CountsTest(SnapshotTestCase):
+    def test_counts_journal_rows_per_event(self):
+        for _ in range(2):
+            add_entry(self.main, 50, "agent_mission_reward")
+            add_entry(self.main, 5, "agent_mission_time_bonus_reward")
+        add_entry(self.main, 9, "daily_goal_payouts")
+        for _ in range(3):
+            add_entry(self.main, -1000, "structure_gate_jump")
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("missions"), [("pilot", 1, "", 2)])
+        self.assertEqual(stats("daily_goals"), [("pilot", 1, "", 1)])
+        self.assertEqual(stats("ansiblex_jumps"), [("pilot", 1, "", 3)])
+        self.assertEqual(stats("isk_spent"), [("pilot", 1, "structure_gate_jump", 3000)])
+
+
+MAY = datetime(2026, 5, 10, tzinfo=timezone.utc)
+JUNE = datetime(2026, 6, 1, tzinfo=timezone.utc)
+
+
+class MiningTest(SnapshotTestCase):
+    def mine(self, audit, ore, quantity, day=date(2026, 5, 10)):
+        CharacterMiningLedger.objects.create(
+            id=f"{day}-{ore.id}-{audit.pk}-{quantity}",
+            character=audit,
+            date=day,
+            type_name=ore,
+            system=self.system,
+            quantity=quantity,
+        )
+
+    def setUp(self):
+        super().setUp()
+        self.system = SolarSystem.objects.create(id=30000001, name="System")
+
+    def test_sums_quantity_per_ore_type_within_the_month(self):
+        veldspar = ItemType.objects.create(id=1230, name="Veldspar")
+        scordite = ItemType.objects.create(id=1228, name="Scordite")
+        self.mine(self.main, veldspar, 100)
+        self.mine(self.main, veldspar, 50, date(2026, 5, 31))
+        self.mine(self.main, scordite, 7)
+        self.mine(self.main, veldspar, 1000, date(2026, 6, 1))
+
+        build_month(2026, 5)
+
+        self.assertEqual(
+            sorted(Stat.objects.filter(metric="mining").values_list("item_id", "item_name", "value")),
+            [(1228, "Scordite", 7), (1230, "Veldspar", 150)],
+        )
+
+
+class IndustryTest(SnapshotTestCase):
+    job_ids = itertools.count(1)
+
+    def job(self, activity_id, runs, product_type_id=34, status="delivered", end_date=MAY):
+        CharacterIndustryJob.objects.create(
+            character=self.main,
+            activity_id=activity_id,
+            blueprint_id=1,
+            blueprint_location_id=1,
+            blueprint_type_id=1,
+            duration=60,
+            end_date=end_date,
+            facility_id=1,
+            installer_id=1,
+            job_id=next(self.job_ids),
+            output_location_id=1,
+            product_type_id=product_type_id,
+            product_type_name=ItemType.objects.get_or_create(id=product_type_id, defaults={"name": f"Type {product_type_id}"})[0],
+            runs=runs,
+            start_date=end_date,
+            station_id=1,
+            status=status,
+        )
+
+    def values(self, metric):
+        return sorted(Stat.objects.filter(metric=metric).values_list("item_id", "item_name", "value"))
+
+    def test_jobs_and_runs_per_activity_without_cancelled_jobs(self):
+        self.job(1, 10)
+        self.job(1, 5)
+        self.job(8, 3)
+        self.job(1, 100, status="cancelled")
+        self.job(1, 100, status="reverted")
+        self.job(1, 100, end_date=JUNE)
+
+        build_month(2026, 5)
+
+        self.assertEqual(self.values("industry_jobs"), [(1, "", 2), (8, "", 1)])
+        self.assertEqual(self.values("industry_runs"), [(1, "", 15), (8, "", 3)])
+
+    def test_runs_per_product_of_manufacturing_and_reactions_only(self):
+        self.job(1, 10, 34)
+        self.job(1, 5, 34)
+        self.job(11, 2, 16670)
+        self.job(8, 3, 999)
+
+        build_month(2026, 5)
+
+        self.assertEqual(self.values("industry_products"), [(34, "Type 34", 15), (16670, "Type 16670", 2)])
+
+
+class ContractTest(SnapshotTestCase):
+    def setUp(self):
+        super().setUp()
+        self.name = EveName.objects.create(eve_id=1, name="Someone", category="character")
+        self.alt = create_character(self.user, 2, OTHER_ALLIANCE_ID)
+
+    def contract(self, audit, contract_id, contract_type="item_exchange", status="finished", completed=MAY, **isk):
+        Contract.objects.create(
+            id=f"{audit.pk}-{contract_id}",
+            contract_id=contract_id,
+            character=audit,
+            acceptor_id=1,
+            acceptor_name=self.name,
+            assignee_id=1,
+            assignee_name=self.name,
+            issuer_id=1,
+            issuer_name=self.name,
+            issuer_corporation_id=1,
+            issuer_corporation_name=self.name,
+            for_corporation=False,
+            date_expired=completed,
+            date_issued=completed,
+            date_completed=completed,
+            status=status,
+            contract_type=contract_type,
+            availability="personal",
+            title="",
+            **isk,
+        )
+
+    def test_counts_a_contract_once_per_main_on_the_main(self):
+        # between two alts of one player: on both characters
+        self.contract(self.main, 1, price=100)
+        self.contract(self.alt, 1, price=100)
+        self.contract(self.alt, 2, price=50)
+        self.contract(self.alt, 3, "courier", reward=7)
+        self.contract(self.alt, 4, status="outstanding", price=1000)
+        self.contract(self.alt, 5, completed=JUNE, price=1000)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("contracts"), [("pilot", 1, "courier", 1), ("pilot", 1, "item_exchange", 2)])
+        self.assertEqual(stats("contract_isk"), [("pilot", 1, "courier", 7), ("pilot", 1, "item_exchange", 150)])
+
+
+class SkillsTest(SnapshotTestCase):
+    def history(self, audit, total_sp, unallocated_sp, at):
+        entry = SkillTotalHistory.objects.create(character=audit, total_sp=total_sp, unallocated_sp=unallocated_sp)
+        # date is auto_now: create() would stamp today
+        SkillTotalHistory.objects.filter(pk=entry.pk).update(date=at)
+
+    def test_stores_the_last_total_of_the_month_with_unallocated_sp(self):
+        idle = create_character(self.user, 2)
+        self.history(self.main, 1_000, 0, datetime(2026, 5, 31, 23, tzinfo=timezone.utc))
+        self.history(self.main, 900, 50, datetime(2026, 5, 2, tzinfo=timezone.utc))
+        self.history(self.main, 5_000, 0, JUNE)
+        self.history(idle, 7_000, 0, datetime(2026, 4, 30, tzinfo=timezone.utc))
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("skill_points"), [("pilot", 1, "", 1_000)])
+
+    def test_counts_unallocated_sp(self):
+        self.history(self.main, 1_000, 200, MAY)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("skill_points"), [("pilot", 1, "", 1_200)])
+
+
+class NpcKillsTest(SnapshotTestCase):
+    def bounty(self, audit, kills, date=MAY):
+        event = CharacterBountyEvent.objects.create(entry=add_entry(audit, 100, date=date), message="")
+        for npc, qty in kills:
+            CharacterBountyStat.objects.create(event=event, type_name=npc, qty=qty)
+
+    def test_sums_kills_per_npc_type_within_the_month(self):
+        alt = create_character(self.user, 2)
+        serpentis = ItemType.objects.create(id=23, name="Serpentis")
+        angel = ItemType.objects.create(id=24, name="Angel")
+        self.bounty(self.main, [(serpentis, 3), (angel, 1)])
+        self.bounty(self.main, [(serpentis, 2)])
+        self.bounty(alt, [(angel, 4)])
+        self.bounty(self.main, [(serpentis, 100)], JUNE)
+
+        build_month(2026, 5)
+
+        self.assertEqual(
+            sorted(Stat.objects.filter(metric="npc_kills").values_list("character_id", "item_id", "item_name", "value")),
+            [(1, 23, "Serpentis", 5), (1, 24, "Angel", 1), (2, 24, "Angel", 4)],
+        )

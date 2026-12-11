@@ -48,6 +48,37 @@ section.
   favourite NPC.
 - PvP from zKillboard in version 1, including favourite weapon and ship:
   every killmail is loaded from ESI for that.
+- Ratting, missions and daily goals get metrics of their own
+  (`ratting_isk`, `mission_isk`, `daily_goal_isk`, net per character),
+  although the same ISK is in ISK earned per ref_type: the page reads one
+  metric instead of knowing which ref_types make up a category.
+- Counts: missions (`agent_mission_reward`, one row per mission), daily
+  goals and Ansiblex jumps (`structure_gate_jump`) as journal rows.
+- ISK spent: negative amounts per ref_type, transfers left out as for ISK
+  earned; trade shows sold (`isk_earned`) and bought (`isk_spent`)
+  `market_transaction`, Ansiblex its fees from `isk_spent`.
+- Market taxes: amounts only, from `isk_spent` (`transaction_tax` = sales
+  tax, `brokers_fee` = fee for placing and changing an order). No counts:
+  a broker's fee is charged on every order change, so a count measures
+  order fiddling, not trade.
+- Mining: the snapshot stores the quantity per ore type, not ISK; the page
+  values it at the current `TypePrice` and turns it into m³ with the
+  type's volume - the review follows today's prices.
+- Industry (month by `end_date`, cancelled and reverted jobs left out):
+  jobs and runs per activity, and runs per product of manufacturing and
+  reactions (activity 1, 9, 11).
+- Contracts (status finished, month by `date_completed`): count and ISK
+  (`price + reward`) per contract type, stored on the main, not per
+  character - a contract between alts is on both, and `contract_id` makes
+  it one per main.
+- Skills: the snapshot stores the last skill-point total of each month
+  (`total_sp + unallocated_sp`, corptools' own `sp`: injected but not yet
+  allocated points count);
+  the page takes the gain of the year from it (December minus the last
+  total before 2026, else "since <date>"). So the first run builds
+  December 2025 as well.
+- Favourite NPC: kills per NPC type from `CharacterBountyStat`, month by
+  the date of its journal entry.
 
 ## Later
 
