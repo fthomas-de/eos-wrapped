@@ -30,6 +30,7 @@ classifiers = [
 dependencies = [
     "allianceauth>=5.2",
     "allianceauth-corptools>=3.5",
+    "django-solo",
 ]
 
 
