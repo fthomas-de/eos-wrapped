@@ -1,0 +1,71 @@
+[build-system]
+requires = ["flit_core >=3.2,<4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "eos_wrapped"
+dynamic = ["version"]
+description = "A yearly review per player for Alliance Auth, read from corptools and zKillboard"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+authors = [
+    { name = "Flo", email = "xxxeoeoxxx@gmail.com" },
+]
+classifiers = [
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+]
+dependencies = [
+    "allianceauth>=5.2",
+    "allianceauth-corptools>=3.5",
+]
+
+
+[project.urls]
+Homepage = "https://github.com/fthomas-de/eos-wrapped"
+Source = "https://github.com/fthomas-de/eos-wrapped"
+Changelog = "https://github.com/fthomas-de/eos-wrapped/blob/master/CHANGELOG.md"
+Tracker = "https://github.com/fthomas-de/eos-wrapped/issues"
+
+[tool.flit.module]
+name = "eos_wrapped"
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+sections = [
+    "FUTURE",
+    "STDLIB",
+    "THIRDPARTY",
+    "DJANGO",
+    "ALLIANCEAUTH",
+    "FIRSTPARTY",
+    "LOCALFOLDER"
+]
+known_allianceauth = ["allianceauth", "app_utils"]
+known_django = ["django", "django_webtest", "esi", "eveuniverse"]
+
+[tool.pylint.'MASTER']
+ignore-patterns = ["test_.*.py", "__init__.py", "generate_.*.py"]
+ignore-paths = ["^.*/migrations/.*$"]
+
+[tool.pylint.'BASIC']
+good-names = ["i", "j", "k", "x", "f", "ex"]
+
+[tool.pylint.'FORMAT']
+max-line-length = 120
+
+[tool.pylint.'MESSAGES CONTROL']
+disable = ["E0213", "E1101", "C0209", "C"]
