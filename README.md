@@ -23,9 +23,16 @@ Work in progress - not ready for installation yet.
 ## Scheduling
 
 Nothing is stored until `eos_wrapped.tasks.build_snapshot` runs. It rebuilds
-the running and the previous month; add it nightly in `local.py`:
+the running and the previous month. `eos_wrapped.tasks.fetch_zkill` loads
+kills and losses from zKillboard, about one character a second in small
+batches, so give it a head start of a few hours. Add both nightly in
+`local.py`:
 
 ```python
+CELERYBEAT_SCHEDULE["eos_wrapped_fetch_zkill"] = {
+    "task": "eos_wrapped.tasks.fetch_zkill",
+    "schedule": crontab(minute="0", hour="1"),
+}
 CELERYBEAT_SCHEDULE["eos_wrapped_build_snapshot"] = {
     "task": "eos_wrapped.tasks.build_snapshot",
     "schedule": crontab(minute="30", hour="4"),

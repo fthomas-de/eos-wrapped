@@ -81,7 +81,7 @@ class ZkillKill(models.Model):
     is_loss = models.BooleanField()
     killed_at = models.DateTimeField()
     value = models.BigIntegerField()
-    # null until the killmail is loaded from ESI
+    # null when the killmail does not name them; no weapon on a loss
     ship_type_id = models.PositiveIntegerField(null=True, blank=True)
     weapon_type_id = models.PositiveIntegerField(null=True, blank=True)
 

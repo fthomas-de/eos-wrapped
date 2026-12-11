@@ -18,7 +18,7 @@ from eve_sde.models import ItemType, SolarSystem
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from eos_wrapped.models import Stat, WrappedConfiguration
+from eos_wrapped.models import Stat, WrappedConfiguration, ZkillKill
 from eos_wrapped.snapshot import build_month
 
 ALLIANCE_ID = 99000001
@@ -370,3 +370,42 @@ class NpcKillsTest(SnapshotTestCase):
             sorted(Stat.objects.filter(metric="npc_kills").values_list("character_id", "item_id", "item_name", "value")),
             [(1, 23, "Serpentis", 5), (1, 24, "Angel", 1), (2, 24, "Angel", 4)],
         )
+
+
+class PvpTest(SnapshotTestCase):
+    def kill(self, character_id, killmail_id, is_loss=False, value=100, ship=587, weapon=2873, at=MAY):
+        ZkillKill.objects.create(
+            killmail_id=killmail_id,
+            killmail_hash="h",
+            character_id=character_id,
+            is_loss=is_loss,
+            killed_at=at,
+            value=value,
+            ship_type_id=ship,
+            weapon_type_id=None if is_loss else weapon,
+        )
+
+    def setUp(self):
+        super().setUp()
+        create_character(self.user, 2, OTHER_ALLIANCE_ID)
+        ItemType.objects.create(id=587, name="Rifter")
+        ItemType.objects.create(id=2873, name="Autocannon")
+
+    def test_counts_a_killmail_once_per_main_on_the_main(self):
+        # both alts on one kill, in the same ship
+        self.kill(1, 10, value=500)
+        self.kill(2, 10, value=500)
+        self.kill(2, 11, value=300, ship=670)
+        self.kill(2, 12, is_loss=True, value=40)
+        self.kill(1, 13, value=9999, at=JUNE)
+        # not one of ours
+        self.kill(3, 14, value=9999)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("pvp_kills"), [("pilot", 1, "", 2)])
+        self.assertEqual(stats("pvp_isk_destroyed"), [("pilot", 1, "", 800)])
+        self.assertEqual(stats("pvp_losses"), [("pilot", 1, "", 1)])
+        self.assertEqual(stats("pvp_isk_lost"), [("pilot", 1, "", 40)])
+        self.assertEqual(stats("pvp_ships"), [("pilot", 1, "", 1), ("pilot", 1, "Rifter", 1)])
+        self.assertEqual(stats("pvp_weapons"), [("pilot", 1, "Autocannon", 2)])

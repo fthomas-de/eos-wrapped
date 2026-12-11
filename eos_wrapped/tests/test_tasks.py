@@ -1,9 +1,12 @@
 from datetime import datetime, timezone
 from unittest import mock
 
+import requests
+
 from django.test import SimpleTestCase
 
-from eos_wrapped.tasks import build_snapshot
+from eos_wrapped.tasks import build_snapshot, fetch_zkill
+from eos_wrapped.tests.test_snapshot import OTHER_ALLIANCE_ID, SnapshotTestCase, create_character, create_main
 
 
 @mock.patch("eos_wrapped.tasks.build_month", return_value=0)
@@ -22,3 +25,35 @@ class BuildSnapshotTest(SimpleTestCase):
         months = self.run_at(datetime(2027, 1, 31, 23, tzinfo=timezone.utc), build_month)
 
         self.assertEqual(months, [(2026, 12), (2027, 1)])
+
+
+@mock.patch("eos_wrapped.tasks.BATCH_SIZE", 2)
+@mock.patch("eos_wrapped.tasks.fetch_zkill.delay")
+@mock.patch("eos_wrapped.tasks.fetch_character")
+class FetchZkillTest(SnapshotTestCase):
+    def setUp(self):
+        super().setUp()
+        # the main is character 1; an alt outside the alliance counts too
+        create_character(self.user, 3, OTHER_ALLIANCE_ID)
+        create_character(self.user, 5)
+        create_main("outsider", 4, OTHER_ALLIANCE_ID)
+
+    def test_fetches_one_batch_and_queues_the_next(self, fetch_character, delay):
+        fetch_zkill()
+
+        self.assertEqual([c.args for c in fetch_character.call_args_list], [(1,), (3,)])
+        delay.assert_called_once_with(3)
+
+    def test_the_last_batch_queues_nothing(self, fetch_character, delay):
+        fetch_zkill(3)
+
+        self.assertEqual([c.args for c in fetch_character.call_args_list], [(5,)])
+        delay.assert_not_called()
+
+    def test_stops_the_chain_when_zkillboard_fails(self, fetch_character, delay):
+        fetch_character.side_effect = requests.ConnectionError()
+
+        fetch_zkill()
+
+        self.assertEqual(fetch_character.call_count, 1)
+        delay.assert_not_called()

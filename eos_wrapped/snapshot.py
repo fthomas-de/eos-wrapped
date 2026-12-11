@@ -10,11 +10,15 @@ from corptools.models import (
     Contract,
     SkillTotalHistory,
 )
+from eve_sde.models import ItemType
+
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Count, F, OuterRef, Q, Subquery, Sum
 
-from eos_wrapped.models import Stat, WrappedConfiguration
+from allianceauth.eveonline.models import EveCharacter
+
+from eos_wrapped.models import Stat, WrappedConfiguration, ZkillKill
 
 # transfers, also between alts, would count the same ISK twice
 TRANSFER_REF_TYPES = ("player_donation", "corporation_account_withdrawal")
@@ -193,6 +197,44 @@ def npc_stats(users, start, end):
         yield stat(character, "npc_kills", row["kills"], row["type_name__name"], row["type_name_id"])
 
 
+def pvp_stats(users, start, end):
+    """Kills and losses from zKillboard, once per main and stored on the main.
+
+    Two alts on one killmail would count it twice; per main, killmail_id
+    makes it one.
+    """
+    owner = "character_ownership__user_id"
+    main = "character_ownership__user__profile__main_character__"
+    mains = {
+        row[0]: row[1:]
+        for row in EveCharacter.objects.filter(character_ownership__user__in=users).values_list(
+            "character_id", owner, main + "character_id", main + "character_name"
+        )
+    }
+    kills = ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end).values_list(
+        "character_id", "killmail_id", "is_loss", "value", "ship_type_id", "weapon_type_id"
+    )
+    sides = {}
+    flown = set()
+    for character_id, killmail_id, is_loss, value, ship_type_id, weapon_type_id in kills:
+        main_character = mains[character_id]
+        sides[main_character, killmail_id, is_loss] = value
+        if not is_loss:
+            flown.add((main_character, killmail_id, "pvp_ships", ship_type_id))
+            flown.add((main_character, killmail_id, "pvp_weapons", weapon_type_id))
+    totals = defaultdict(int)
+    for (main_character, _, is_loss), value in sides.items():
+        side = "losses" if is_loss else "kills"
+        totals[main_character, f"pvp_{side}", 0] += 1
+        totals[main_character, f"pvp_isk_{'lost' if is_loss else 'destroyed'}", 0] += value
+    for main_character, _, metric, type_id in flown:
+        if type_id:
+            totals[main_character, metric, type_id] += 1
+    names = dict(ItemType.objects.filter(id__in={key[2] for key in totals}).values_list("id", "name"))
+    for (main_character, metric, type_id), value in totals.items():
+        yield stat(main_character, metric, value, names.get(type_id, ""), type_id)
+
+
 def stat(character, metric, value, item_name="", item_id=0):
     user_id, character_id, character_name = character
     return Stat(
@@ -213,7 +255,7 @@ def build_month(year, month):
     users = included_users()
     stats = [
         row
-        for source in (journal_stats, mining_stats, industry_stats, contract_stats, skill_stats, npc_stats)
+        for source in (journal_stats, mining_stats, industry_stats, contract_stats, skill_stats, npc_stats, pvp_stats)
         for row in source(users, start, end)
     ]
     for row in stats:

@@ -1,0 +1,63 @@
+from datetime import datetime, timedelta, timezone
+from time import sleep
+
+import requests
+from django.db.models import Max
+from django.utils.dateparse import parse_datetime
+
+from eos_wrapped import __version__
+from eos_wrapped.models import ZkillKill
+
+URL = "https://zkillboard.com/api/characterID/{}/page/{}/"
+# zKillboard asks for a User-Agent naming the project; requests sends gzip by itself
+HEADERS = {"User-Agent": f"eos-wrapped/{__version__} (+https://github.com/fthomas-de/eos-wrapped)"}
+TIMEOUT = (5, 30)
+PAUSE = 1
+PAGE_SIZE = 200
+MAX_PAGES = 100
+# the first year with a review
+FIRST_DAY = datetime(2026, 1, 1, tzinfo=timezone.utc)
+# killmails reach zKillboard days after the fight, so look back past the newest one we have
+LATE = timedelta(days=7)
+
+
+def get_page(character_id, page):
+    for _ in range(2):
+        response = requests.get(URL.format(character_id, page), headers=HEADERS, timeout=TIMEOUT)
+        # about one request a second: zKillboard asks to avoid bursts
+        sleep(PAUSE)
+        if response.status_code != 429:
+            break
+        retry_after = response.headers.get("Retry-After", "")
+        sleep(int(retry_after) if retry_after.isdigit() else 10)
+    response.raise_for_status()
+    return response.json()
+
+
+def to_row(character_id, killmail):
+    victim = killmail["victim"]
+    is_loss = victim.get("character_id") == character_id
+    me = victim if is_loss else next((a for a in killmail["attackers"] if a.get("character_id") == character_id), {})
+    return ZkillKill(
+        killmail_id=killmail["killmail_id"],
+        killmail_hash=killmail["zkb"]["hash"],
+        character_id=character_id,
+        is_loss=is_loss,
+        killed_at=parse_datetime(killmail["killmail_time"]),
+        value=round(killmail["zkb"]["totalValue"]),
+        ship_type_id=me.get("ship_type_id"),
+        weapon_type_id=None if is_loss else me.get("weapon_type_id"),
+    )
+
+
+def fetch_character(character_id):
+    """Store the character's new kills and losses; newest first, so stop at what we have."""
+    newest = ZkillKill.objects.filter(character_id=character_id).aggregate(Max("killed_at"))["killed_at__max"]
+    since = max(FIRST_DAY, newest - LATE) if newest else FIRST_DAY
+    rows = []
+    for page in range(1, MAX_PAGES + 1):
+        rows += [to_row(character_id, killmail) for killmail in get_page(character_id, page)]
+        if len(rows) < page * PAGE_SIZE or rows[-1].killed_at < since:
+            break
+    # all pages first: a failed page stores nothing, so the next run starts from the same point
+    ZkillKill.objects.bulk_create([r for r in rows if r.killed_at >= since], batch_size=1000, ignore_conflicts=True)

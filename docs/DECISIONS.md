@@ -46,8 +46,12 @@ section.
   have no fill date.
 - Extra categories in version 1: daily goals, missions, Ansiblex jumps,
   favourite NPC.
-- PvP from zKillboard in version 1, including favourite weapon and ship:
-  every killmail is loaded from ESI for that.
+- PvP from zKillboard in version 1, including favourite weapon and ship.
+  Its list per character carries the whole killmail, so no ESI call per
+  kill. Counted once per main via `killmail_id` and stored on the main, as
+  contracts.
+- zKillboard is fetched nightly in a chain of small batches, never more
+  than one worker at a time.
 - Ratting, missions and daily goals get metrics of their own
   (`ratting_isk`, `mission_isk`, `daily_goal_isk`, net per character),
   although the same ISK is in ISK earned per ref_type: the page reads one

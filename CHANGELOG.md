@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-11
+
+### Added
+
+- Kills and losses from zKillboard (`zkill.py`): one list per character,
+  which carries the whole killmail, so ship, weapon, time and value need no
+  ESI call per kill. A run looks back a week past the newest stored
+  killmail, because killmails reach zKillboard days after the fight, and
+  stores all pages at once, so a failed page leaves nothing half-done.
+  About one request a second, a project User-Agent, Retry-After honoured.
+- Task `fetch_zkill`: a chain of small batches (30 characters, about half a
+  minute each), each queuing the next, so zKillboard never keeps more than
+  one worker busy; staggered countdowns were left out because Redis holds
+  ETA tasks in the worker and delivers them twice past its visibility
+  timeout. A zKillboard error ends the chain until the next run. Beat entry
+  in the README.
+- Snapshot categories PvP: kills, losses, ISK destroyed and lost, and kills
+  per ship and per weapon flown. Two alts on one killmail would count it
+  twice, so PvP counts once per main via `killmail_id` and is stored on the
+  main.
+
 ## [0.0.3] - 2026-12-11
 
 ### Added
