@@ -11,41 +11,49 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.1`, 2026-12-11 - skeleton only (package, app config, docs)
-- Not deployed yet: `0.0.1` - nothing to deploy; production gets the app
-  only once it has models and tasks (step 6 below)
-- What the app does today: nothing yet. Goal: a yearly review 2026 per main,
-  stored as a monthly snapshot, with sharing and a ranking.
+- Version: `0.0.4`, 2026-12-11
+- Not deployed yet: everything (`0.0.2` to `0.0.4`). Production gets the app
+  only together with the views (step 6 below). Prod steps then: install,
+  `migrate eos_wrapped` (0001), both beat entries from the README, configure
+  the alliance in the admin, then the first run (below).
+- What the app does today: stores a monthly snapshot (`Stat`) per main and
+  character from corptools (ISK earned/spent, ratting, missions, daily
+  goals, Ansiblex, mining, industry, contracts, skills, NPC kills) and from
+  zKillboard (kills, losses, ISK, ships, weapons; once per main). There is
+  no page yet.
 
 ## Open
 
-Agreed plan, in order:
+Agreed plan, the rest in order:
 
-1. Models and migration: `Stat` (year, month, user = main at snapshot time,
-   character id/name, metric, item id/name, value), `Share` (user, year,
-   shared at), `ZkillKill` (killmail id, hash, character, kill or loss,
-   value, ship, weapon), settings with one alliance (`EveAllianceInfo`).
-2. `build_month(year, month)`: one GROUP BY query per source, `bulk_create`
-   in one transaction; nightly via Celery beat, recomputes the running and
-   the previous month only. Tests per category.
-3. zKillboard list per character (throttled, generic User-Agent), then ESI
-   killmail per kill for weapon and ship, incremental.
+1. ~~Models and migration~~ (0.0.2)
+2. ~~`build_month` and task `build_snapshot`~~ (0.0.3)
+3. ~~zKillboard: `zkill.py`, task `fetch_zkill`, PvP in the snapshot~~
+   (0.0.4)
 4. Views (`basic_access`): own page, someone else's page only when shared
    (else 404, sums only), ranking of shared players, share toggle (POST).
-5. Admin, beat entry.
-6. Production rollout and the first run (all of 2026) **before 2026-12-31**.
-
-Categories and their rules: `docs/DECISIONS.md`, section Categories; mining
-in m³ (`quantity × volume`) and ISK at the current `TypePrice`; skills =
-last value of the year minus last value before 2026, else "since <date>";
-industry by `end_date`; contracts by `date_completed`, deduplicated per main
-by `contract_id`.
+   The page values mining at today's `TypePrice` and m³ (`quantity ×
+   volume`), takes the skill gain as December minus the last total before
+   2026 (else "since <date>").
+5. Admin polish, beat entries.
+6. Production rollout and the first run **before 2026-12-31**: run
+   `fetch_zkill` once (all of 2026, several hours), then `build_month` for
+   2025-12 and every month of 2026 - the nightly task only rebuilds the
+   running and the previous month.
 
 Not checked:
 
+- A real zKillboard call: the code follows the current API docs
+  (zkillboard.com/api/docs, read 2026-12-11: list per character with full
+  ESI killmail plus `zkb.hash`/`zkb.totalValue`, 200 per page, at most 100
+  pages, newest first). Try one character on dev before the rollout.
+- Run time in production: about one request a second; with thousands of
+  characters `fetch_zkill` (beat 01:00) may still run at the snapshot
+  (04:30). The next night rebuilds the month, so it only delays kills.
+- No guard against two `fetch_zkill` chains at once (only if one run takes
+  over 24 hours).
 - Whether corptools' `purge_old_wallet_data` is scheduled in production.
   Production still holds journal data from 2025-03, which suggests it is not.
-- zKillboard's current limits and year filters.
 
 Production figures (read-only check, 2026-12-11): 10,487 characters;
 2026 character journal 11.8 M rows (9,087 characters), mining 316 k,
@@ -54,5 +62,6 @@ contracts 320 k. Every source has data for every month of 2026.
 
 ## Dev instance
 
-- Installed editable into the venv and listed in `local.py`; no models, no
-  migrations yet.
+- Installed editable, listed in `local.py`, migration 0001 applied.
+- `local.py` has the beat entry for `build_snapshot`, not yet the one for
+  `fetch_zkill`.
