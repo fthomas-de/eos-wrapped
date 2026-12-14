@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.13] - 2026-12-14
+
+### Added
+
+- Three ratting highlights, each with its day: the most NPCs killed in one
+  day (all alts of a main added up, EVE time), and the biggest tick, once
+  by kills and once by ISK. A tick is one bounty payout; its ISK leaves
+  out the ESS share, which arrives later as an entry of its own. A tie
+  keeps the earlier day. Needs a backfill of the year's months on install.
+
 ## [0.0.12] - 2026-12-14
 
 ### Added

@@ -118,8 +118,15 @@ BIGGEST = (
     (_("Biggest purchase"), "market_biggest_buy"),
     (_("Biggest sale"), "market_biggest_sale"),
 )
+# (label, metric, unit): the same, with its day; COUNT reads "NPC"/"NPCs"
+BEST_DAYS = (
+    (_("Most NPCs in a day"), "npc_best_day", COUNT),
+    (_("Most NPCs in one tick"), "npc_biggest_tick_kills", COUNT),
+    (_("Biggest bounty tick"), "npc_biggest_tick_isk", ISK),
+)
+DAY_METRICS = {metric for _, metric, _unit in BEST_DAYS}
 # read by highlights() only: a sum over the months would be meaningless
-RECORDS = ("active_day", *(metric for _, metric in BIGGEST))
+RECORDS = ("active_day", *(metric for _, metric in BIGGEST), *DAY_METRICS)
 
 RANKINGS = (
     Figure(_("ISK earned"), "isk_earned", ISK),
@@ -224,8 +231,11 @@ def longest_streak(days):
 def highlights(stats, year):
     """(label, detail, value, unit) for each record of the year the main has."""
     days, hours, best = set(), Counter(), {}
-    rows = stats.filter(year=year, metric__in=(*RECORDS, "active_hours")).values_list(
-        "metric", "month", "item_id", "item_name", "value"
+    # by day, so a tie keeps the earlier one
+    rows = (
+        stats.filter(year=year, metric__in=(*RECORDS, "active_hours"))
+        .values_list("metric", "month", "item_id", "item_name", "value")
+        .order_by("month", "item_id")
     )
     for metric, month, item_id, item_name, value in rows:
         if metric == "active_day":
@@ -233,7 +243,7 @@ def highlights(stats, year):
         elif metric == "active_hours":
             hours[month] += value
         elif value > best.get(metric, ("", 0))[1]:
-            best[metric] = item_name, value
+            best[metric] = (date(year, month, item_id) if metric in DAY_METRICS else item_name), value
     records = []
     if days:
         streak = longest_streak(days)
@@ -243,6 +253,10 @@ def highlights(stats, year):
         month = max(sorted(hours), key=hours.get)
         records.append((_("Most active month"), MONTHS[month], hours[month], ngettext("hour", "hours", hours[month])))
     records += [(label, *best[metric], ISK) for label, metric in BIGGEST if metric in best]
+    for label, metric, unit in BEST_DAYS:
+        if metric in best:
+            day, value = best[metric]
+            records.append((label, day, value, unit or ngettext("NPC", "NPCs", value)))
     return records
 
 

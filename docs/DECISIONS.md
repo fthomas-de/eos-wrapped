@@ -110,6 +110,13 @@ section.
     the text corptools writes into the entry's reason
     ("<quantity>x <item> @ <price> ISK") when it matched ESI's
     transactions; without it only the amount shows.
+  - Ratting records (2026-12-14), each with its day (item_id = day of the
+    month), a tie keeps the earlier day:
+    - Most NPCs in a day: `CharacterBountyStat` kills per day (EVE time),
+      all alts of a main added up, stored on the main.
+    - Biggest tick, by kills and by ISK, per character: a tick is one
+      bounty payout (`bounty_prizes` entry); its ISK leaves out the ESS
+      share (`ess_escrow_transfer`, booked later on its own).
 
 ## Production
 

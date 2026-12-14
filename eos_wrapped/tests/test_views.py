@@ -194,6 +194,22 @@ class HighlightsTest(ReviewTestCase):
             self.highlights(), [("Longest streak", "", 1, "day"), ("Most active month", "February", 1, "hour")]
         )
 
+    def test_npc_records_with_their_day(self):
+        add_stat(self.user, "npc_best_day", 9, month=4, item_id=10)
+        add_stat(self.user, "npc_best_day", 12, month=5, item_id=20)
+        add_stat(self.user, "npc_best_day", 12, month=5, item_id=3)
+        add_stat(self.user, "npc_biggest_tick_kills", 1, month=5, item_id=7)
+        add_stat(self.user, "npc_biggest_tick_isk", 900, character_id=11, month=6, item_id=1)
+
+        self.assertEqual(
+            self.highlights(),
+            [
+                ("Most NPCs in a day", "2026-05-03", 12, "NPCs"),
+                ("Most NPCs in one tick", "2026-05-07", 1, "NPC"),
+                ("Biggest bounty tick", "2026-06-01", 900, "ISK"),
+            ],
+        )
+
     def test_shown_as_a_card_and_a_slide_after_the_intro(self):
         add_stat(self.user, "isk_earned", 100)
         add_stat(self.user, "pvp_biggest_kill", 900, item_id=24690, item_name="Vulture")

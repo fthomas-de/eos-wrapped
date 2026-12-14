@@ -16,7 +16,7 @@ from eve_sde.models import ItemType
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Count, F, OuterRef, Q, Subquery, Sum
-from django.db.models.functions import TruncHour
+from django.db.models.functions import TruncDate, TruncHour
 
 from allianceauth.eveonline.models import EveCharacter
 
@@ -206,6 +206,53 @@ def npc_stats(users, start, end):
         yield stat(character, "npc_kills", row["kills"], row["type_name__name"], row["type_name_id"])
 
 
+def npc_record_stats(users, start, end):
+    """The best ratting day per main (its alts added up) and each character's biggest tick.
+
+    A tick is one bounty payout: its kills, and its ISK without the ESS
+    share, which arrives later as an entry of its own. item_id = day of the
+    month.
+    """
+    entry = "event__entry__"
+    bounties = CharacterBountyStat.objects.filter(
+        **{entry + OWNED_BY: users}, **{entry + "date__gte": start, entry + "date__lt": end}
+    )
+    main = (entry + USER_ID, entry + MAIN + "character_id", entry + MAIN + "character_name")
+    days = (
+        bounties.annotate(day=TruncDate(entry + "date"))
+        .values_list(*main, "day")
+        .annotate(kills=Sum("qty"))
+        .order_by("day")
+    )
+    yield from largest("npc_best_day", ((row[:3], row[4], row[3]) for row in days))
+    character = (entry + USER_ID, entry + CHARACTER_ID, entry + CHARACTER_NAME)
+    ticks = (
+        bounties.values_list(*character, entry + "date", "event_id").annotate(kills=Sum("qty")).order_by(entry + "date")
+    )
+    yield from largest("npc_biggest_tick_kills", ((row[:3], row[5], row[3]) for row in ticks))
+    payouts = (
+        CharacterWalletJournalEntry.objects.filter(
+            **{OWNED_BY: users}, ref_type="bounty_prizes", date__gte=start, date__lt=end
+        )
+        .values_list(USER_ID, CHARACTER_ID, CHARACTER_NAME, "amount", "date")
+        .order_by("date")
+    )
+    yield from largest("npc_biggest_tick_isk", ((row[:3], row[3], row[4]) for row in payouts))
+
+
+def largest(metric, rows):
+    """The largest value per character or main, with its day of the month.
+
+    The rows come in date order, so a tie keeps the earlier day.
+    """
+    best = {}
+    for key, value, day in rows:
+        if value > best.get(key, (0,))[0]:
+            best[key] = value, day
+    for key, (value, day) in best.items():
+        yield stat(key, metric, value, item_id=day.day)
+
+
 def mains_of(users):
     """character_id -> its main, for sources without a link to the character (zKillboard)."""
     owner = "character_ownership__user_id"
@@ -378,6 +425,7 @@ def build_month(year, month):
             contract_stats,
             skill_stats,
             npc_stats,
+            npc_record_stats,
             pvp_stats,
             activity_stats,
             market_stats,

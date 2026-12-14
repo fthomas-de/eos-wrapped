@@ -356,8 +356,8 @@ class SkillsTest(SnapshotTestCase):
 
 
 class NpcKillsTest(SnapshotTestCase):
-    def bounty(self, audit, kills, date=MAY):
-        event = CharacterBountyEvent.objects.create(entry=add_entry(audit, 100, date=date), message="")
+    def bounty(self, audit, kills, date=MAY, amount=100):
+        event = CharacterBountyEvent.objects.create(entry=add_entry(audit, amount, date=date), message="")
         for npc, qty in kills:
             CharacterBountyStat.objects.create(event=event, type_name=npc, qty=qty)
 
@@ -376,6 +376,44 @@ class NpcKillsTest(SnapshotTestCase):
             sorted(Stat.objects.filter(metric="npc_kills").values_list("character_id", "item_id", "item_name", "value")),
             [(1, 23, "Serpentis", 5), (1, 24, "Angel", 1), (2, 24, "Angel", 4)],
         )
+
+
+class NpcRecordsTest(SnapshotTestCase):
+    bounty = NpcKillsTest.bounty
+
+    def setUp(self):
+        super().setUp()
+        self.alt = create_character(self.user, 2)
+        self.serpentis = ItemType.objects.create(id=23, name="Serpentis")
+
+    def records(self, metric):
+        return sorted(Stat.objects.filter(metric=metric).values_list("character_id", "item_id", "value"))
+
+    def test_best_day_adds_up_the_alts_on_the_main_and_a_tie_keeps_the_earlier_day(self):
+        self.bounty(self.main, [(self.serpentis, 5)], datetime(2026, 5, 10, 0, 5, tzinfo=timezone.utc))
+        self.bounty(self.alt, [(self.serpentis, 4)], datetime(2026, 5, 10, 23, 55, tzinfo=timezone.utc))
+        self.bounty(self.main, [(self.serpentis, 8)], datetime(2026, 5, 11, tzinfo=timezone.utc))
+        self.bounty(self.main, [(self.serpentis, 9)], datetime(2026, 5, 12, tzinfo=timezone.utc))
+        self.bounty(self.main, [(self.serpentis, 100)], JUNE)
+
+        build_month(2026, 5)
+
+        self.assertEqual(self.records("npc_best_day"), [(1, 10, 9)])
+
+    def test_biggest_tick_per_character_in_kills_and_isk(self):
+        angel = ItemType.objects.create(id=24, name="Angel")
+        self.bounty(self.main, [(self.serpentis, 3), (angel, 2)], datetime(2026, 5, 10, tzinfo=timezone.utc), 500)
+        self.bounty(self.main, [(self.serpentis, 4)], datetime(2026, 5, 11, tzinfo=timezone.utc), 900)
+        self.bounty(self.alt, [(angel, 6)], datetime(2026, 5, 12, tzinfo=timezone.utc), 100)
+        # a later tie keeps the earlier day
+        self.bounty(self.alt, [(angel, 6)], datetime(2026, 5, 13, tzinfo=timezone.utc), 100)
+        # ESS payouts are not part of a tick
+        add_entry(self.main, 5000, "ess_escrow_transfer", datetime(2026, 5, 14, tzinfo=timezone.utc))
+
+        build_month(2026, 5)
+
+        self.assertEqual(self.records("npc_biggest_tick_kills"), [(1, 10, 5), (2, 12, 6)])
+        self.assertEqual(self.records("npc_biggest_tick_isk"), [(1, 11, 900), (2, 12, 100)])
 
 
 class PvpTest(SnapshotTestCase):
