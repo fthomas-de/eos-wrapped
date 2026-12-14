@@ -11,20 +11,20 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.10`, 2026-12-14, tag `v0.0.10`
+- Version: `0.0.11`, 2026-12-14, tag `v0.0.11`
 - Production runs `0.0.7` (installed 2026-12-14 by the README's
   *Installation*: settings, both beat entries, migration 0001, alliance,
   `basic_access`; beat confirmed both tasks enabled). `purge_old_wallet_data`
   is not scheduled there.
-- Not deployed yet: `0.0.8`, `0.0.9` and `0.0.10`. Prod steps, all at once:
-  install `v0.0.10`, `python manage.py migrate eos_wrapped` (0002),
-  `collectstatic` (the banner and the story's `story.js`/`story.css` are
-  new), restart AA, workers and beat, then give `eos_wrapped | general |
+- Not deployed yet: `0.0.8` to `0.0.11`. Prod steps, all at once:
+  install `v0.0.11`, `python manage.py migrate eos_wrapped` (0002),
+  `collectstatic` (the banners for 2025-2028 and the story's
+  `story.js`/`story.css` are new), restart AA, workers and beat, then give `eos_wrapped | general |
   Can view the zKillboard and snapshot status` to the admins.
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses; sharing per year and a ranking of shared
-  players. The review has a banner per year, the main's portrait, the most
+  players. The review has a banner per year (files for 2025-2028), the main's portrait, the most
   flown ship as a render and a story mode (full-screen slides, one per card
   with data). A *Status* page (permission `view_status`) shows the
   zKillboard run, characters up to date and missing, the last errors and
@@ -56,14 +56,19 @@ one section), not at session start.
      JavaScript.
    - Not looked at under `prefers-reduced-motion`.
    - The intro slide lays the banner behind portrait and title; the
-     banner's own "MY WRAPPED 2026" lettering shows through. Offered: lower
+     banner's own "MY WRAPPED <year>" lettering shows through. Offered: lower
      its opacity or drop it there.
    - In a window about 700 px high the PvP slide scrolls a little.
-4. Offered, not decided: the backfill could skip months that exist unless
+4. The banners for 2025, 2027 and 2028 are placeholders at 998 px wide
+   (2026: 2000 x 750) and look soft on wide screens. The user will send
+   better files: replace `static/eos_wrapped/banner-<year>.webp` under the
+   same name, run `collectstatic`, CHANGELOG entry. Not looked at in a
+   browser yet.
+5. Offered, not decided: the backfill could skip months that exist unless
    `--force`, so a re-run cannot overwrite closed months.
-5. Known limit: three characters zKillboard always fails on, in a row,
+6. Known limit: three characters zKillboard always fails on, in a row,
    stop the run at the same place every night (six pauses, then stop).
-6. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
+7. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
    `--fresh` dropped it; run with `EOS_TEST_DB=test_eos_wrapped` until
    `aa-test` derives the name from the repo (aa-app-skills).
 
@@ -72,7 +77,7 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001 and 0002 applied, `collectstatic` run for `0.0.10`.
+  migrations 0001 and 0002 applied, `collectstatic` run for `0.0.11`.
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - A dev server ran at `http://127.0.0.1:8000` (inside WSL) for this work;
