@@ -243,7 +243,8 @@ def pvp_stats(users, start, end):
     for main_character, _, metric, type_id in flown:
         if type_id:
             totals[main_character, metric, type_id] += 1
-    names = dict(ItemType.objects.filter(id__in={key[2] for key in totals}).values_list("id", "name"))
+    # the sums carry type 0, which the SDE has too, as "#System"
+    names = dict(ItemType.objects.filter(id__in={key[2] for key in totals if key[2]}).values_list("id", "name"))
     for (main_character, metric, type_id), value in totals.items():
         yield stat(main_character, metric, value, names.get(type_id, ""), type_id)
 

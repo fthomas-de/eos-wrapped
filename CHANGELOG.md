@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-14
+
+### Added
+
+- `manage.py eos_wrapped_backfill <year>` builds the December before the
+  year and every month of the year up to the running one. The nightly
+  `build_snapshot` only rebuilds the running and the previous month, so
+  after installing, the older months were never built; the December before
+  holds the skill total the year's gain is measured from.
+- README: installation and the first run.
+
+### Changed
+
+- `fetch_zkill` skips a character zKillboard cannot answer and stops only
+  after three failures in a row. Before, the first failure stopped the
+  chain: a single character zKillboard always failed on stopped it at the
+  same point every night, and every character after it never got kills.
+  Three in a row still leave zKillboard alone when it is down.
+
+### Fixed
+
+- The PvP sums (kills, losses, ISK destroyed and lost) were stored with
+  the item name "#System": they carry item id 0, and the SDE has a type 0
+  of that name. The page did not show it, but the snapshot claimed a type
+  the figure has nothing to do with. Rebuild the months with kills to drop
+  it from snapshots built before.
+
 ## [0.0.6] - 2026-12-14
 
 ### Added

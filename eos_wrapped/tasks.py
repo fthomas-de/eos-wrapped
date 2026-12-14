@@ -16,6 +16,9 @@ logger = get_extension_logger(__name__)
 # one short task at a time, queued one after the other, so zKillboard never
 # keeps more than one worker busy, and that only for about a minute
 BATCH_SIZE = 30
+# one character zKillboard cannot answer must not block every character after it;
+# this many in a row means zKillboard itself is in trouble
+MAX_FAILURES = 3
 
 
 @shared_task
@@ -40,12 +43,17 @@ def fetch_zkill(after=0):
         .order_by("character_id")
         .values_list("character_id", flat=True)[:BATCH_SIZE]
     )
+    failures = 0
     for character_id in character_ids:
         try:
             fetch_character(character_id)
+            failures = 0
         except requests.RequestException as error:
-            # zKillboard is in trouble: leave it alone until the next run
-            logger.warning("eos_wrapped: zKillboard failed for %s, stopping: %s", character_id, error)
-            return
+            failures += 1
+            logger.warning("eos_wrapped: zKillboard failed for %s: %s", character_id, error)
+            if failures == MAX_FAILURES:
+                # leave zKillboard alone until the next run
+                logger.warning("eos_wrapped: zKillboard failed %s times in a row, stopping", failures)
+                return
     if len(character_ids) == BATCH_SIZE:
         fetch_zkill.delay(character_ids[-1])

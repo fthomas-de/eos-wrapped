@@ -396,6 +396,7 @@ class PvpTest(SnapshotTestCase):
         create_character(self.user, 2, OTHER_ALLIANCE_ID)
         ItemType.objects.create(id=587, name="Rifter")
         ItemType.objects.create(id=2873, name="Autocannon")
+        ItemType.objects.create(id=0, name="#System")
 
     def test_counts_a_killmail_once_per_main_on_the_main(self):
         # both alts on one kill, in the same ship
