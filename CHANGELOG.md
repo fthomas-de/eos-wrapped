@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.8] - 2026-12-14
+
+### Fixed
+
+- `fetch_zkill` no longer runs twice at once. A start by hand, or from the
+  admin, while the nightly chain was still running started a second chain,
+  doubling the requests to zKillboard until it answered with errors and the
+  chains stopped. A lock in the cache, renewed with every batch and released
+  by the last one, now turns a second start away; a chain killed by a worker
+  restart frees it after an hour.
+
 ## [0.0.7] - 2026-12-14
 
 ### Added

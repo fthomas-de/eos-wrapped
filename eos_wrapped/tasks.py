@@ -3,6 +3,7 @@ from datetime import timedelta
 import requests
 from celery import shared_task
 
+from django.core.cache import cache
 from django.utils import timezone
 
 from allianceauth.eveonline.models import EveCharacter
@@ -19,6 +20,12 @@ BATCH_SIZE = 30
 # one character zKillboard cannot answer must not block every character after it;
 # this many in a row means zKillboard itself is in trouble
 MAX_FAILURES = 3
+# two chains at once would double the load on zKillboard; the lock is held from
+# the first batch to the last and renewed per batch: long enough for a batch
+# waiting behind a busy queue, short enough that a chain killed by a worker
+# restart does not block the next night
+LOCK_KEY = "eos_wrapped-fetch_zkill"
+LOCK_TIMEOUT = 60 * 60
 
 
 @shared_task
@@ -38,6 +45,10 @@ def build_snapshot():
 @shared_task
 def fetch_zkill(after=0):
     """Fetch kills and losses of the next batch of characters, then queue the next batch."""
+    if not after and not cache.add(LOCK_KEY, "lock", LOCK_TIMEOUT):
+        logger.info("eos_wrapped: fetch_zkill is already running, not started a second time")
+        return
+    cache.set(LOCK_KEY, "lock", LOCK_TIMEOUT)
     character_ids = list(
         EveCharacter.objects.filter(character_ownership__user__in=included_users(), character_id__gt=after)
         .order_by("character_id")
@@ -54,6 +65,9 @@ def fetch_zkill(after=0):
             if failures == MAX_FAILURES:
                 # leave zKillboard alone until the next run
                 logger.warning("eos_wrapped: zKillboard failed %s times in a row, stopping", failures)
+                cache.delete(LOCK_KEY)
                 return
     if len(character_ids) == BATCH_SIZE:
         fetch_zkill.delay(character_ids[-1])
+    else:
+        cache.delete(LOCK_KEY)

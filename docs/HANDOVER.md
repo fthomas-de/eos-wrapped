@@ -34,7 +34,8 @@ one section), not at session start.
    below are estimates.
    - zKillboard: about one request a second; with ~10k characters the
      first run takes hours (not measured). The beat at 01:00 starts it; a
-     manual start on top would run a second chain at the same time.
+     manual start on top runs a second chain in `0.0.7` - the lock against
+     that is in `[Unreleased]`, not yet committed.
    - The backfill reads the year's ~12 M journal rows (not measured); run
      it in `tmux`.
    - If corptools' `purge_old_wallet_data` is scheduled in production, the

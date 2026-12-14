@@ -83,11 +83,12 @@ previous month. After installing, the older months have to be built once.
    python manage.py shell -c "from django_celery_beat.models import PeriodicTask as T; print(list(T.objects.filter(task__contains='purge').values_list('name', 'task', 'enabled'))); from corptools.models import CharacterWalletJournalEntry as J; print(J.objects.order_by('date').values_list('date', flat=True).first())"
    ```
 
-2. Let the nightly `fetch_zkill` at 01:00 do the first zKillboard run; do
-   not start it by hand. It fetches every character since 1 January, about
-   one request a second, which takes hours with thousands of characters.
-   A second run started by hand would overlap with it and fetch everything
-   twice.
+2. Start the first zKillboard run: wait for the nightly `fetch_zkill` at
+   01:00, or start it at once in the admin (*Periodic tasks*, select
+   `eos_wrapped_fetch_zkill`, action *Run selected tasks*). It fetches every
+   character since 1 January, about one request a second, which takes hours
+   with thousands of characters. A start while a run is still going does
+   nothing.
 3. Next morning, check that it has finished: the number of killmails stops
    growing, and the log shows no repeated failures.
 

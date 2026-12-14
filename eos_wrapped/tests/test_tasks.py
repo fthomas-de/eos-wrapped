@@ -3,9 +3,10 @@ from unittest import mock
 
 import requests
 
-from django.test import SimpleTestCase
+from django.core.cache import cache
+from django.test import SimpleTestCase, override_settings
 
-from eos_wrapped.tasks import build_snapshot, fetch_zkill
+from eos_wrapped.tasks import LOCK_KEY, build_snapshot, fetch_zkill
 from eos_wrapped.tests.test_snapshot import OTHER_ALLIANCE_ID, SnapshotTestCase, create_character, create_main
 
 
@@ -30,9 +31,13 @@ class BuildSnapshotTest(SimpleTestCase):
 @mock.patch("eos_wrapped.tasks.BATCH_SIZE", 2)
 @mock.patch("eos_wrapped.tasks.fetch_zkill.delay")
 @mock.patch("eos_wrapped.tasks.fetch_character")
+# the lock lives in the cache, which is the dev instance's Redis: a test must
+# neither block nor release the instance's own run
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
 class FetchZkillTest(SnapshotTestCase):
     def setUp(self):
         super().setUp()
+        cache.clear()
         # the main is character 1; an alt outside the alliance counts too
         create_character(self.user, 3, OTHER_ALLIANCE_ID)
         create_character(self.user, 5)
@@ -77,3 +82,38 @@ class FetchZkillTest(SnapshotTestCase):
 
         self.assertEqual(fetch_character.call_count, 3)
         delay.assert_called_once_with(5)
+
+    def test_a_second_start_does_nothing_while_a_chain_runs(self, fetch_character, delay):
+        cache.add(LOCK_KEY, "lock")
+
+        fetch_zkill()
+
+        fetch_character.assert_not_called()
+        delay.assert_not_called()
+
+    def test_the_lock_is_kept_while_the_chain_goes_on(self, fetch_character, delay):
+        fetch_zkill()
+
+        self.assertIsNotNone(cache.get(LOCK_KEY))
+
+    def test_a_running_chain_renews_its_lock(self, fetch_character, delay):
+        # the lock ran out while the batch waited in the queue
+        fetch_zkill(1)
+
+        fetch_character.assert_called()
+        self.assertIsNotNone(cache.get(LOCK_KEY))
+
+    def test_the_last_batch_releases_the_lock(self, fetch_character, delay):
+        cache.add(LOCK_KEY, "lock")
+
+        fetch_zkill(3)
+
+        self.assertIsNone(cache.get(LOCK_KEY))
+
+    @mock.patch("eos_wrapped.tasks.MAX_FAILURES", 2)
+    def test_stopping_after_failures_releases_the_lock(self, fetch_character, delay):
+        fetch_character.side_effect = requests.ConnectionError()
+
+        fetch_zkill()
+
+        self.assertIsNone(cache.get(LOCK_KEY))
