@@ -11,13 +11,13 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.12`, 2026-12-14, tag `v0.0.12`
+- Version: `0.0.13`, 2026-12-14, tag `v0.0.13`
 - Production runs `0.0.7` (installed 2026-12-14 by the README's
   *Installation*: settings, both beat entries, migration 0001, alliance,
   `basic_access`; beat confirmed both tasks enabled). `purge_old_wallet_data`
   is not scheduled there.
-- Not deployed yet: `0.0.8` to `0.0.12`. Prod steps, all at once:
-  install `v0.0.12`, `python manage.py migrate eos_wrapped` (0002, 0003),
+- Not deployed yet: `0.0.8` to `0.0.13`. Prod steps, all at once:
+  install `v0.0.13`, `python manage.py migrate eos_wrapped` (0002, 0003),
   `collectstatic` (banners for 2025-2028, the story's `story.js` and
   `story.css`), restart AA, workers and beat, then give `eos_wrapped |
   general | Can view the zKillboard and snapshot status` to the admins.
@@ -28,7 +28,8 @@ one section), not at session start.
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
   active days, most active month, biggest kill/loss with ship, biggest
-  single market purchase/sale); sharing per year and a ranking of shared
+  single market purchase/sale, most NPCs in a day, biggest bounty tick by
+  kills and by ISK); sharing per year and a ranking of shared
   players. Banner per year, the main's portrait, the most flown ship as a
   render and a story mode (full-screen slides: intro, highlights, one per
   card with data; arrows, arrow keys, mouse wheel). Numbers use dots as
@@ -69,7 +70,9 @@ one section), not at session start.
      real mouse or touchpad.
    - Highlights card and slide checked only server-side on dev: Claude in
      Chrome refused 127.0.0.1 ("could not verify this site's safety
-     category"), the in-app browser has no EVE SSO login.
+     category"), the in-app browser has no EVE SSO login. The three
+     ratting highlights (0.0.13) are covered by tests only: aa_dev has no
+     bounty data, so they first show with production amounts.
    - Not looked at under `prefers-reduced-motion`.
    - The intro slide lays the banner behind portrait and title; the
      banner's own "MY WRAPPED <year>" lettering shows through. Offered: lower
@@ -91,15 +94,16 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0003 applied, `collectstatic` run for `0.0.12`.
+  migrations 0001-0003 applied, `collectstatic` run for `0.0.12` (0.0.13
+  added no static files).
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - A dev server runs at `http://127.0.0.1:8000` (inside WSL); the user is logged in there in Chrome. New static files need
   `collectstatic` before the page renders them (manifest storage); a new
   template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters. The 2026
-  snapshots were rebuilt with `eos_wrapped_backfill 2026` on 0.0.12
-  (data in 2026-01, -09, -10; `SnapshotMonth` rows for 2025-12 to
+  snapshots were rebuilt with `eos_wrapped_backfill 2026` on 0.0.13
+  (data in 2026-01, -09, -10, no NPC records; `SnapshotMonth` rows for 2025-12 to
   2026-12). Main E 'o (user 2) shows highlights: streak 1 day, most active
   month September, biggest kill and loss 19,716 ISK without ship.
   `ZkillKill` holds 2 rows (killmail 132833840) without
