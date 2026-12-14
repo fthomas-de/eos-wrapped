@@ -11,21 +11,24 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.9`, 2026-12-14, tag `v0.0.9`
+- Version: `0.0.10`, 2026-12-14, tag `v0.0.10`
 - Production runs `0.0.7` (installed 2026-12-14 by the README's
   *Installation*: settings, both beat entries, migration 0001, alliance,
   `basic_access`; beat confirmed both tasks enabled). `purge_old_wallet_data`
   is not scheduled there.
-- Not deployed yet: `0.0.8` and `0.0.9`. Prod steps: install `v0.0.9`,
-  `python manage.py migrate eos_wrapped` (0002), `collectstatic`, restart
-  AA, workers and beat, then give `eos_wrapped | general | Can view the
-  zKillboard and snapshot status` to the admins.
+- Not deployed yet: `0.0.8`, `0.0.9` and `0.0.10`. Prod steps, all at once:
+  install `v0.0.10`, `python manage.py migrate eos_wrapped` (0002),
+  `collectstatic` (the banner and the story's `story.js`/`story.css` are
+  new), restart AA, workers and beat, then give `eos_wrapped | general |
+  Can view the zKillboard and snapshot status` to the admins.
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses; sharing per year and a ranking of shared
-  players. A *Status* page (permission `view_status`) shows the zKillboard
-  run, characters up to date and missing, the last errors and when each
-  month was built.
+  players. The review has a banner per year, the main's portrait, the most
+  flown ship as a render and a story mode (full-screen slides, one per card
+  with data). A *Status* page (permission `view_status`) shows the
+  zKillboard run, characters up to date and missing, the last errors and
+  when each month was built.
 
 ## Open
 
@@ -34,7 +37,7 @@ one section), not at session start.
    - zKillboard: the user started the first run from the admin on
      2026-12-14 (still `0.0.7`). It fetched 84,908 killmails in 25 minutes,
      then three read timeouts in a row (zKillboard silent for ~90 s, up to
-     character 2113887900) stopped it. With `0.0.9` installed, a new start
+     character 2113887900) stopped it. With `0.0.9`+ installed, a new start
      resumes quickly (characters already fetched cost one request) and
      pauses instead of stopping on such streaks.
    - On `0.0.7` there is no lock: a start by hand must not overlap the
@@ -45,13 +48,22 @@ one section), not at session start.
      re-run would drop mains who left the alliance since.
 2. After the rollout: watch the Status page and `log/extensions.log`
    (`eos_wrapped` lines); look at the page with production amounts. The
-   Status page has never been looked at in a browser: the dev instance runs
-   no web server; its content is covered by the view tests.
-3. Offered, not decided: the backfill could skip months that exist unless
+   Status page has never been looked at in a browser; its content is
+   covered by the view tests.
+3. Story mode, seen in Chrome on dev only:
+   - `story.js` (first-visit start via `localStorage`, arrow keys, replay
+     from the first slide) has no automated test - the Django tests run no
+     JavaScript.
+   - Not looked at under `prefers-reduced-motion`.
+   - The intro slide lays the banner behind portrait and title; the
+     banner's own "MY WRAPPED 2026" lettering shows through. Offered: lower
+     its opacity or drop it there.
+   - In a window about 700 px high the PvP slide scrolls a little.
+4. Offered, not decided: the backfill could skip months that exist unless
    `--force`, so a re-run cannot overwrite closed months.
-4. Known limit: three characters zKillboard always fails on, in a row,
+5. Known limit: three characters zKillboard always fails on, in a row,
    stop the run at the same place every night (six pauses, then stop).
-5. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
+6. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
    `--fresh` dropped it; run with `EOS_TEST_DB=test_eos_wrapped` until
    `aa-test` derives the name from the repo (aa-app-skills).
 
@@ -60,11 +72,16 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001 and 0002 applied. Celery beat does not run on dev (only a
-  worker), so nothing fires on its own. No web server running.
-- Alliance "Invidia Gloriae Comes" configured, 5 characters. A few
-  snapshots (2026-01, -09, -10); `ZkillKill` holds 2 rows from the
-  zKillboard check (killmail 132833840). No `ZkillRun`, `ZkillCharacter` or
-  `SnapshotMonth` rows yet.
+  migrations 0001 and 0002 applied, `collectstatic` run for `0.0.10`.
+  Celery beat does not run on dev (only a worker), so nothing fires on its
+  own.
+- A dev server ran at `http://127.0.0.1:8000` (inside WSL) for this work;
+  the user is logged in there in Chrome. New static files need
+  `collectstatic` before the page renders them (manifest storage).
+- Alliance "Invidia Gloriae Comes" configured, 5 characters. Main E 'o
+  (user 2) has snapshots for 2026 (2026-01, -09, -10), PvP included; no
+  `Share` rows (one made for a screenshot was taken back). `ZkillKill`
+  holds 2 rows from the zKillboard check (killmail 132833840). No
+  `ZkillRun`, `ZkillCharacter` or `SnapshotMonth` rows yet.
 - Test runs log into the dev instance's `log/extensions.log` too
   (`build_snapshot` lines for 2027-01 and similar come from tests).
