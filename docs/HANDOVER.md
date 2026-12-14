@@ -11,61 +11,53 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.4`, 2026-12-11
-- Not deployed yet: everything (`0.0.2` to `0.0.4`). Production gets the app
-  only together with the views (step 6 below). Prod steps then: install,
-  `migrate eos_wrapped` (0001), both beat entries from the README, configure
-  the alliance in the admin, then the first run (below).
-- What the app does today: stores a monthly snapshot (`Stat`) per main and
-  character from corptools (ISK earned/spent, ratting, missions, daily
-  goals, Ansiblex, mining, industry, contracts, skills, NPC kills) and from
-  zKillboard (kills, losses, ISK, ships, weapons; once per main). There is
-  no page yet.
+- Version: `0.0.7`, 2026-12-14, tag `v0.0.7`
+- Not deployed yet: everything (`0.0.2` to `0.0.7`). Production has never
+  had the app, so the prod steps are the README's *Installation* and *First
+  run*, in that order: install `v0.0.7`, `INSTALLED_APPS` and both beat
+  entries in `local.py`, `migrate eos_wrapped` (0001), `collectstatic`,
+  restart AA, workers and beat, alliance in the admin, permission
+  `basic_access`; then the purge check, the first `fetch_zkill` by the 01:00
+  beat (not by hand), and next day `python manage.py eos_wrapped_backfill
+  2026`. The user runs every production command; there is no access from
+  here.
+- What the app does: a yearly review page per main ("Wrapped") with sums
+  and top lists from monthly snapshots (`Stat`) of corptools data (ISK,
+  ratting, missions, daily goals, Ansiblex, mining, industry, contracts,
+  skills, NPC kills, activity) and zKillboard kills and losses; sharing per
+  year and a ranking of shared players.
 
 ## Open
 
-Agreed plan, the rest in order:
+1. **Production rollout and the first run before 2026-12-31** (user, by the
+   README). Install early enough to leave one night spare: the run times
+   below are estimates.
+   - zKillboard: about one request a second; with ~10k characters the
+     first run takes hours (not measured). The beat at 01:00 starts it; a
+     manual start on top would run a second chain at the same time.
+   - The backfill reads the year's ~12 M journal rows (not measured); run
+     it in `tmux`.
+   - If corptools' `purge_old_wallet_data` is scheduled in production, the
+     backfill must run before it reaches January 2026 (early January
+     2027). Production still holds journal data from 2025-03, which
+     suggests it is not.
+2. After the rollout: check that the nightly snapshot and `fetch_zkill`
+   keep running (`log/extensions.log`, `eos_wrapped` lines), and that the
+   page looks right with production amounts.
 
-1. ~~Models and migration~~ (0.0.2)
-2. ~~`build_month` and task `build_snapshot`~~ (0.0.3)
-3. ~~zKillboard: `zkill.py`, task `fetch_zkill`, PvP in the snapshot~~
-   (0.0.4)
-4. ~~Activity in the snapshot~~ (unreleased): `active_days`,
-   `active_hours`, `active_slot` (item_id = weekday × 24 + hour, Monday 0,
-   EVE time); rules in `docs/DECISIONS.md`. The page shows the numbers and
-   the largest slot as favourite time.
-5. Views (`basic_access`): own page, someone else's page only when shared
-   (else 404, sums only), ranking of shared players, share toggle (POST).
-   The page values mining at today's `TypePrice` and m³ (`quantity ×
-   volume`), takes the skill gain as December minus the last total before
-   2026 (else "since <date>").
-6. Admin polish, beat entries.
-7. Production rollout and the first run **before 2026-12-31**: run
-   `fetch_zkill` once (all of 2026, several hours), then `build_month` for
-   2025-12 and every month of 2026 - the nightly task only rebuilds the
-   running and the previous month.
+Checked: the real zKillboard API (2026-12-14, dev, 5 characters) returns
+full ESI killmails plus `zkb`, newest first, 200 per page, as `zkill.py`
+expects.
 
-Not checked:
-
-- A real zKillboard call: the code follows the current API docs
-  (zkillboard.com/api/docs, read 2026-12-11: list per character with full
-  ESI killmail plus `zkb.hash`/`zkb.totalValue`, 200 per page, at most 100
-  pages, newest first). Try one character on dev before the rollout.
-- Run time in production: about one request a second; with thousands of
-  characters `fetch_zkill` (beat 01:00) may still run at the snapshot
-  (04:30). The next night rebuilds the month, so it only delays kills.
-- No guard against two `fetch_zkill` chains at once (only if one run takes
-  over 24 hours).
-- Whether corptools' `purge_old_wallet_data` is scheduled in production.
-  Production still holds journal data from 2025-03, which suggests it is not.
-
-Production figures (read-only check, 2026-12-11): 10,487 characters;
-2026 character journal 11.8 M rows (9,087 characters), mining 316 k,
-SkillTotalHistory 502 k, industry jobs 156 k, market orders 1.7 M,
-contracts 320 k. Every source has data for every month of 2026.
+Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 
 ## Dev instance
 
-- Installed editable, listed in `local.py`, migration 0001 applied.
-- `local.py` has both beat entries from the README; `fetch_zkill` was added
-  2026-12-14, so its first night is the first real zKillboard call.
+- Installed editable, listed in `local.py` with both beat entries,
+  migration 0001 applied. Celery beat does not run on dev (only a worker),
+  so nothing fires on its own.
+- Alliance "Invidia Gloriae Comes" configured, 5 characters. Snapshots for
+  2025-12 to 2026-12; `ZkillKill` holds 2 rows from the zKillboard check
+  (killmail 132833840, 2026-01-23), January 2026 rebuilt with them.
+- Test runs log into the dev instance's `log/extensions.log` too
+  (`build_snapshot` lines for 2027-01 and similar come from tests).

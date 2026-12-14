@@ -94,6 +94,15 @@ section.
 - Favourite NPC: kills per NPC type from `CharacterBountyStat`, month by
   the date of its journal entry.
 
+## Production
+
+- The user runs every production command; there is no access from a
+  session. Production installs a release with
+  `pip install git+...@v<version>`, so it only gets what `/push` tagged.
+- The installation and the first run are documented in the README (no
+  separate rollout file). Older months are built with the management
+  command `eos_wrapped_backfill`, not a shell one-liner.
+
 ## Later
 
 - Logins and LP are current values only (`CharacterAudit.total_logins`,
