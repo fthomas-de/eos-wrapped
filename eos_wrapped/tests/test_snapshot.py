@@ -16,7 +16,7 @@ from corptools.models import (
 )
 from eve_sde.models import ItemType, SolarSystem
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from eos_wrapped.models import Stat, WrappedConfiguration, ZkillKill
 from eos_wrapped.snapshot import build_month
@@ -61,6 +61,10 @@ def stats(metric="isk_earned", **filters):
     )
 
 
+# The solo cache is the instance's Redis, shared with the running Auth: a
+# test would put its alliance into the live configuration, and read the
+# live one instead of its own.
+@override_settings(SOLO_CACHE=None)
 class SnapshotTestCase(TestCase):
     def setUp(self):
         config = WrappedConfiguration.get_solo()
@@ -85,6 +89,8 @@ class IskEarnedTest(SnapshotTestCase):
     def test_leaves_out_transfers(self):
         add_entry(self.main, 100, "player_donation")
         add_entry(self.main, 100, "corporation_account_withdrawal")
+        add_entry(self.main, 100, "gm_cash_transfer")
+        add_entry(self.main, -100, "gm_cash_transfer")
 
         build_month(2026, 5)
 

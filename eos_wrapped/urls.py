@@ -1,0 +1,12 @@
+from django.urls import path
+
+from . import views
+
+app_name = "eos_wrapped"
+
+urlpatterns = [
+    path("", views.index, name="index"),
+    path("<int:year>/user/<int:user_id>/", views.review, name="review"),
+    path("<int:year>/ranking/", views.ranking, name="ranking"),
+    path("<int:year>/share/", views.share, name="share"),
+]

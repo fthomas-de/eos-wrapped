@@ -1,0 +1,21 @@
+{% extends "allianceauth/base-bs5.html" %}
+{% load i18n %}
+
+{% block page_title %}{% translate "Wrapped" %}{% endblock %}
+
+{% block header_nav_collapse_left %}
+    {% url "eos_wrapped:review" year request.user.pk as own_url %}
+    {% translate "My year" as own_title %}
+    {% include "eos_wrapped/partials/nav-item.html" with nav_url=own_url nav_title=own_title nav_view="eos_wrapped:review" %}
+
+    {% url "eos_wrapped:ranking" year as ranking_url %}
+    {% translate "Ranking" as ranking_title %}
+    {% include "eos_wrapped/partials/nav-item.html" with nav_url=ranking_url nav_title=ranking_title nav_view="eos_wrapped:ranking" %}
+{% endblock %}
+
+{% block content %}
+    {% translate "Wrapped" as app_title %}
+    {% include "framework/header/page-header.html" with title=app_title subtitle=year %}
+
+    {% block details %}{% endblock %}
+{% endblock %}

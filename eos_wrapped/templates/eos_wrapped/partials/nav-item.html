@@ -1,0 +1,11 @@
+{% load navactive %}
+{# One entry of the app navbar, the way Alliance Auth's own apps write theirs #}
+{# (groupmanagement/menu.html): the theme decides what active looks like. #}
+{% navactive request nav_view as active_class %}
+
+<li class="nav-item">
+    <a class="nav-link {{ active_class }}" href="{{ nav_url }}"
+       {% if active_class %}aria-current="page"{% endif %}>
+        {{ nav_title }}
+    </a>
+</li>

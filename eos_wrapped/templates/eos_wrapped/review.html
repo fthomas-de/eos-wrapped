@@ -1,0 +1,121 @@
+{% extends "eos_wrapped/base.html" %}
+{% load i18n %}
+
+{% block details %}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h4 class="mb-0">{% blocktranslate %}{{ main_name }}'s year {{ year }}{% endblocktranslate %}</h4>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            {% if empty_count %}
+                {% if show_empty %}
+                    <a class="btn btn-sm btn-outline-secondary" href="?">{% translate "Hide empty categories" %}</a>
+                {% else %}
+                    <a class="btn btn-sm btn-outline-secondary" href="?empty=1">
+                        {% blocktranslate count counter=empty_count %}Show {{ counter }} empty category{% plural %}Show {{ counter }} empty categories{% endblocktranslate %}
+                    </a>
+                {% endif %}
+            {% endif %}
+
+            {% if own %}
+                <form method="post" action="{% url 'eos_wrapped:share' year %}" class="d-flex align-items-center gap-2">
+                    {% csrf_token %}
+                    {% if shared %}
+                        <span class="badge text-bg-success">{% translate "Shared" %}</span>
+                        <button type="submit" class="btn btn-sm btn-secondary">{% translate "Stop sharing" %}</button>
+                    {% else %}
+                        <span class="badge text-bg-secondary">{% translate "Only you can see this page" %}</span>
+                        <button type="submit" class="btn btn-sm btn-primary">{% translate "Share with everyone in Auth" %}</button>
+                    {% endif %}
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not has_data %}
+        <div class="alert alert-info">{% translate "There is no data for this year yet. The review is built every night." %}</div>
+    {% else %}
+        <div class="row row-cols-1 row-cols-lg-2 g-3">
+            {% for entry in cards %}
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-header">{{ entry.card.title }}</div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                {% for label, value, unit in entry.figures %}
+                                    <dt class="col-7">{{ label }}</dt>
+                                    <dd class="col-5 text-end text-nowrap">{{ value|floatformat:"0g" }} {{ unit }}</dd>
+                                {% endfor %}
+
+                                {% if entry.card.key == "skills" and skills_since %}
+                                    <dd class="col-12 text-body-secondary small">
+                                        {% blocktranslate with since=skills_since|date:"F Y" %}Since the end of {{ since }}: there is no total from before {{ year }}.{% endblocktranslate %}
+                                    </dd>
+                                {% endif %}
+
+                                {% if entry.card.key == "activity" and favourite_time %}
+                                    <dt class="col-5">{% translate "Favourite time" %}</dt>
+                                    <dd class="col-7 text-end">
+                                        {{ favourite_time.weekday }} {{ favourite_time.hour|stringformat:"02d" }}:00-{{ favourite_time.until|stringformat:"02d" }}:00
+                                        <span class="text-body-secondary small">{% translate "EVE time (UTC)" %}</span>
+                                    </dd>
+                                {% endif %}
+
+                                {% if entry.card.key == "mining" and unpriced %}
+                                    <dd class="col-12 text-body-secondary small">
+                                        {% translate "No price known, counted as 0 ISK:" %} {{ unpriced|join:", " }}
+                                    </dd>
+                                {% endif %}
+                            </dl>
+
+                            {% for title, rows in entry.tops %}
+                                {% if rows %}
+                                    <h6 class="mt-3">{{ title }}</h6>
+                                    <table class="table table-sm mb-0">
+                                        <tbody>
+                                            {% for name, value in rows %}
+                                                <tr>
+                                                    <td>{{ name }}</td>
+                                                    <td class="text-end text-nowrap">{{ value|floatformat:"0g" }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if entry.characters %}
+                                <button class="btn btn-sm btn-link px-0 mt-2" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#characters-{{ entry.card.key }}" aria-expanded="false"
+                                        aria-controls="characters-{{ entry.card.key }}">
+                                    {% translate "Per character" %}
+                                </button>
+                                <div class="collapse" id="characters-{{ entry.card.key }}">
+                                    <table class="table table-sm mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>{% translate "Character" %}</th>
+                                                {% for label, value, unit in entry.figures %}
+                                                    <th class="text-end">{{ label }}</th>
+                                                {% endfor %}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for name, values in entry.characters %}
+                                                <tr>
+                                                    <td>{{ name }}</td>
+                                                    {% for value in values %}
+                                                        <td class="text-end">{{ value|floatformat:"0g" }}</td>
+                                                    {% endfor %}
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

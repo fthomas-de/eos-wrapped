@@ -22,7 +22,7 @@ from allianceauth.eveonline.models import EveCharacter
 from eos_wrapped.models import Stat, WrappedConfiguration, ZkillKill
 
 # transfers, also between alts, would count the same ISK twice
-TRANSFER_REF_TYPES = ("player_donation", "corporation_account_withdrawal")
+TRANSFER_REF_TYPES = ("player_donation", "corporation_account_withdrawal", "gm_cash_transfer")
 
 # net payout per category; several ref_types may feed one metric
 ISK_CATEGORIES = {
@@ -43,8 +43,9 @@ COUNTED = {
 # activity: income that arrives only while the pilot plays; sales, contracts
 # and gifts arrive offline too
 ACTIVE_INCOME = ("bounty_prizes", "agent_mission_reward", "agent_mission_time_bonus_reward", "daily_goal_payouts")
-# spending is an action in game, except the sales tax charged when an order fills
-PASSIVE_SPENDING = ("transaction_tax",)
+# spending is an action in game, except the sales tax charged when an order
+# fills and ISK a GM takes back
+PASSIVE_SPENDING = ("transaction_tax", "gm_cash_transfer")
 
 # reactions have two activity ids in the SDE
 PRODUCING_ACTIVITIES = (1, 9, 11)

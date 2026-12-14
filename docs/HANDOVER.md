@@ -67,5 +67,5 @@ contracts 320 k. Every source has data for every month of 2026.
 ## Dev instance
 
 - Installed editable, listed in `local.py`, migration 0001 applied.
-- `local.py` has the beat entry for `build_snapshot`, not yet the one for
-  `fetch_zkill`.
+- `local.py` has both beat entries from the README; `fetch_zkill` was added
+  2026-12-14, so its first night is the first real zKillboard call.

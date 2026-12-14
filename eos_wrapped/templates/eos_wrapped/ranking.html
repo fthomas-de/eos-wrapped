@@ -1,0 +1,34 @@
+{% extends "eos_wrapped/base.html" %}
+{% load i18n %}
+
+{% block details %}
+    <p class="text-body-secondary">{% translate "Only players who shared their review are listed." %}</p>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        {% for figure, rows in rankings %}
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header">{{ figure.label }}</div>
+                    <div class="card-body">
+                        {% if rows %}
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                    {% for user_id, name, value in rows %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}.</td>
+                                            {# w-100 keeps the rank and value columns as narrow as their content #}
+                                            <td class="w-100"><a href="{% url 'eos_wrapped:review' year user_id %}">{{ name }}</a></td>
+                                            <td class="text-end text-nowrap">{{ value|floatformat:"0g" }} {{ figure.unit }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <span class="text-body-secondary">{% translate "Nobody yet." %}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

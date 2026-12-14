@@ -1,0 +1,242 @@
+"""The yearly review read from the monthly snapshots."""
+
+from collections import Counter, defaultdict
+from datetime import date
+from typing import NamedTuple
+
+from corptools.models import TypePrice
+from eve_sde.models import ItemType
+from django.contrib.auth.models import User
+from django.db.models import Sum
+from django.utils.dates import WEEKDAYS
+from django.utils.translation import gettext_lazy as _
+
+from eos_wrapped.models import Share, Stat
+
+ISK, M3, SP, COUNT = "ISK", "m³", "SP", ""
+TOP = 5
+RANKED = 10
+
+
+class Figure(NamedTuple):
+    label: str
+    metric: str
+    unit: str
+    # one item of the metric (a ref_type) instead of all of them
+    item_name: str | None = None
+
+
+class Card(NamedTuple):
+    key: str
+    title: str
+    figures: tuple
+    tops: tuple = ()  # (metric, title)
+    # PvP, contracts and activity are stored on the main only: a table per
+    # character would show the main and nothing else
+    per_character: bool = True
+
+
+CARDS = (
+    Card("isk_earned", _("ISK earned"), (Figure(_("ISK earned"), "isk_earned", ISK),), (("isk_earned", _("Top sources")),)),
+    Card("isk_spent", _("ISK spent"), (Figure(_("ISK spent"), "isk_spent", ISK),), (("isk_spent", _("Top expenses")),)),
+    Card(
+        "ratting",
+        _("Ratting"),
+        (Figure(_("Ratting ISK"), "ratting_isk", ISK), Figure(_("NPCs killed"), "npc_kills", COUNT)),
+        (("npc_kills", _("Favourite NPCs")),),
+    ),
+    Card(
+        "missions",
+        _("Missions and daily goals"),
+        (
+            Figure(_("Missions"), "missions", COUNT),
+            Figure(_("Mission ISK"), "mission_isk", ISK),
+            Figure(_("Daily goals"), "daily_goals", COUNT),
+            Figure(_("Daily goal ISK"), "daily_goal_isk", ISK),
+        ),
+    ),
+    Card(
+        "mining",
+        _("Mining"),
+        (Figure(_("Value at today's prices"), "mining_isk", ISK), Figure(_("Volume"), "mining_m3", M3)),
+        (("mining_isk", _("Top ores")),),
+    ),
+    Card("skills", _("Skills"), (Figure(_("Skill points gained"), "skill_gain", SP),)),
+    Card(
+        "industry",
+        _("Industry"),
+        (Figure(_("Jobs"), "industry_jobs", COUNT), Figure(_("Runs"), "industry_runs", COUNT)),
+        (("industry_products", _("Top products (runs)")),),
+    ),
+    Card(
+        "trade",
+        _("Trade"),
+        (
+            Figure(_("Sold"), "isk_earned", ISK, "market_transaction"),
+            Figure(_("Bought"), "isk_spent", ISK, "market_transaction"),
+            Figure(_("Sales tax"), "isk_spent", ISK, "transaction_tax"),
+            Figure(_("Broker fees"), "isk_spent", ISK, "brokers_fee"),
+        ),
+    ),
+    Card(
+        "ansiblex",
+        _("Ansiblex"),
+        (Figure(_("Jumps"), "ansiblex_jumps", COUNT), Figure(_("Fees"), "isk_spent", ISK, "structure_gate_jump")),
+    ),
+    Card(
+        "contracts",
+        _("Contracts"),
+        (Figure(_("Contracts"), "contracts", COUNT), Figure(_("Contract ISK"), "contract_isk", ISK)),
+        (("contracts", _("By type")),),
+        per_character=False,
+    ),
+    Card(
+        "pvp",
+        _("PvP"),
+        (
+            Figure(_("Kills"), "pvp_kills", COUNT),
+            Figure(_("Losses"), "pvp_losses", COUNT),
+            Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
+            Figure(_("ISK lost"), "pvp_isk_lost", ISK),
+        ),
+        (("pvp_ships", _("Favourite ships")), ("pvp_weapons", _("Favourite weapons"))),
+        per_character=False,
+    ),
+    Card(
+        "activity",
+        _("Activity"),
+        (Figure(_("Active days"), "active_days", COUNT), Figure(_("Active hours"), "active_hours", COUNT)),
+        per_character=False,
+    ),
+)
+
+RANKINGS = (
+    Figure(_("ISK earned"), "isk_earned", ISK),
+    Figure(_("Ratting ISK"), "ratting_isk", ISK),
+    Figure(_("Mining value"), "mining_isk", ISK),
+    Figure(_("Skill points gained"), "skill_gain", SP),
+    Figure(_("PvP kills"), "pvp_kills", COUNT),
+    Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
+    Figure(_("Industry runs"), "industry_runs", COUNT),
+    Figure(_("Missions"), "missions", COUNT),
+    Figure(_("Daily goals"), "daily_goals", COUNT),
+    Figure(_("Active hours"), "active_hours", COUNT),
+)
+
+
+def year_sums(stats, year, by):
+    """{key: {metric: Counter({(item_id, item_name): value})}} over the months of one year.
+
+    `stats` may hold other years: the skill gain needs the last total before
+    the year. Also returns the ores without a price, and per
+    (key, character_id) the month a skill gain starts at when there is no
+    total before the year.
+    """
+    sums = defaultdict(lambda: defaultdict(Counter))
+    rows = stats.filter(year=year).values(by, "metric", "item_id", "item_name").annotate(total=Sum("value")).order_by()
+    for row in rows:
+        sums[row[by]][row["metric"]][row["item_id"], row["item_name"]] += row["total"]
+    return sums, add_mining(sums), add_skill_gain(sums, stats, year, by)
+
+
+def add_mining(sums):
+    """Values the mined quantities at today's price and in m³."""
+    ids = {item_id for metrics in sums.values() for item_id, _ in metrics["mining"]}
+    prices = dict(TypePrice.objects.filter(item_id__in=ids).values_list("item_id", "price"))
+    volumes = dict(ItemType.objects.filter(pk__in=ids).values_list("pk", "volume"))
+    unpriced = set()
+    for metrics in sums.values():
+        for (item_id, name), quantity in metrics["mining"].items():
+            if item_id not in prices:
+                unpriced.add(name)
+            metrics["mining_isk"][item_id, name] = round(quantity * float(prices.get(item_id, 0)))
+            metrics["mining_m3"][item_id, name] = round(quantity * (volumes.get(item_id) or 0))
+    return unpriced
+
+
+def add_skill_gain(sums, stats, year, by):
+    """Last total of the year minus the last total before it, per character."""
+    rows = (
+        stats.filter(metric="skill_points", year__lte=year)
+        .values_list(by, "character_id", "year", "month", "value")
+        .order_by("year", "month")
+    )
+    before, first, last = {}, {}, {}
+    for key, character_id, row_year, month, value in rows:
+        character = key, character_id
+        if row_year < year:
+            before[character] = value
+        else:
+            first.setdefault(character, (value, date(row_year, month, 1)))
+            last[character] = value
+    since = {}
+    for character, value in last.items():
+        start = before.get(character)
+        if start is None:
+            start, since[character] = first[character]
+        sums[character[0]]["skill_gain"][0, ""] += value - start
+    return since
+
+
+def figure_value(metrics, figure):
+    return sum(value for (_, name), value in metrics[figure.metric].items() if figure.item_name in (None, name))
+
+
+def top(items, count):
+    return sorted(((name, value) for (_, name), value in items.items() if value), key=lambda row: -row[1])[:count]
+
+
+def favourite_time(slots):
+    """The weekday and hour (EVE time) with the most active hours."""
+    if not slots:
+        return None
+    slot, _ = max(slots, key=slots.get)
+    return {"weekday": WEEKDAYS[slot // 24], "hour": slot % 24, "until": slot % 24 + 1}
+
+
+def page(user, year, own):
+    """Everything the review page of one main shows; per character only on its own page."""
+    stats = Stat.objects.filter(user=user)
+    by_character, unpriced, since = year_sums(stats, year, "character_id")
+    # the latest name wins: a character may have been renamed during the year
+    names = dict(stats.filter(year=year).order_by("month").values_list("character_id", "character_name"))
+    total = defaultdict(Counter)
+    for metrics in by_character.values():
+        for metric, items in metrics.items():
+            total[metric].update(items)
+    cards = []
+    for card in CARDS:
+        entry = {
+            "card": card,
+            "figures": [(figure.label, figure_value(total, figure), figure.unit) for figure in card.figures],
+            "tops": [(title, top(total[metric], TOP)) for metric, title in card.tops],
+        }
+        # every top list is a breakdown of one of the card's figures
+        entry["empty"] = not any(value for _, value, _ in entry["figures"])
+        if own and card.per_character:
+            entry["characters"] = [
+                (names[character_id], values)
+                for character_id, metrics in sorted(by_character.items(), key=lambda item: names[item[0]])
+                if any(values := [figure_value(metrics, figure) for figure in card.figures])
+            ]
+        cards.append(entry)
+    return {
+        "has_data": bool(by_character),
+        "cards": cards,
+        "favourite_time": favourite_time(total["active_slot"]),
+        "skills_since": min(since.values(), default=None),
+        "unpriced": sorted(unpriced),
+    }
+
+
+def ranking(year):
+    """The best mains among those who shared, per figure."""
+    shared = Share.objects.filter(year=year).values("user")
+    by_user, _, _ = year_sums(Stat.objects.filter(user__in=shared), year, "user")
+    mains = dict(User.objects.filter(pk__in=by_user).values_list("pk", "profile__main_character__character_name"))
+    rankings = []
+    for figure in RANKINGS:
+        values = ((figure_value(metrics, figure), user_id) for user_id, metrics in by_user.items())
+        best = sorted((row for row in values if row[0]), reverse=True)[:RANKED]
+        rankings.append((figure, [(user_id, mains[user_id], value) for value, user_id in best]))
+    return rankings

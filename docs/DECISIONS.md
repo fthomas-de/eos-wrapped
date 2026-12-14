@@ -38,7 +38,8 @@ section.
 - ISK earned: positive amounts in the character journal per ref_type;
   `player_donation` and `corporation_account_withdrawal` are left out
   entirely (also from strangers) - simpler than detecting transfers between
-  alts.
+  alts. `gm_cash_transfer` is left out as well: ISK a GM hands out or takes
+  back was not earned or spent in play.
 - Ratting: net payout to the character from the character journal
   (`bounty_prizes`, `ess_escrow_transfer`), plus the favourite NPC from
   `CharacterBountyStat`.
@@ -52,7 +53,8 @@ section.
   contracts.
 - Activity: active days and hours, and the favourite time (weekday ×
   hour, EVE time), on the main; no heatmap. Without a login history,
-  active means: journal spending except `transaction_tax`, plus
+  active means: journal spending except `transaction_tax` and
+  `gm_cash_transfer`, plus
   `bounty_prizes`, mission rewards and `daily_goal_payouts`; killmails;
   industry job starts; mining days. Sales, incoming contracts and gifts
   arrive offline and do not count; `ess_escrow_transfer` neither, since it

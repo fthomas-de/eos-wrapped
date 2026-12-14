@@ -7,6 +7,56 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-14
+
+### Added
+
+- The review page (`basic_access`, menu entry "Wrapped"): one card per
+  category with the year's sums and top lists, read from the monthly
+  snapshots. Mining is valued at today's corptools `TypePrice` and turned
+  into m³ with the type's volume; ores without a price count as 0 ISK and
+  are named on the card. The skill gain is the year's last total minus the
+  last total before the year, else "since" the first month of the year.
+  The favourite time is the weekday and hour with the most active hours,
+  shown in EVE time (UTC).
+- The owner sees a per-character breakdown on every card that has one;
+  PvP, contracts and activity are stored on the main only and have none.
+- Sharing (POST, per year): a shared page is visible to everyone with
+  `basic_access`, with sums and top lists but no per-character breakdown,
+  which would reveal alts. An unshared page of someone else is a 404, not a
+  403, so it does not reveal that the player exists.
+- Ranking: the ten best shared players per figure (ISK earned, ratting,
+  mining value, skill points gained, kills, ISK destroyed, industry runs,
+  missions, daily goals, active hours).
+- Categories without any value are hidden, so a player who never mined
+  does not scroll past a card of zeros; a button at the top shows them.
+- Translations: de, es, fr_FR, it_IT, ko_KR, ru, zh_Hans. EVE jargon
+  (Character, ISK, Ansiblex, ratting) stays English. `test_translations`
+  fails on a missing catalogue, an untranslated entry, a `.mo` older than
+  its `.po` and a translated Character.
+
+### Changed
+
+- `gm_cash_transfer` no longer counts as ISK earned or spent, nor as
+  activity: ISK a GM hands out or takes back was not made in play, and a
+  single refund could top the ranking. Rebuild the affected months to drop
+  it from snapshots built before.
+- Admin: snapshots (`Stat`) and killmails (`ZkillKill`) are view only.
+  The tasks write them, so a hand edit was overwritten by the next run or,
+  in a closed month, left a review that no longer matched its sources. A
+  share can be deleted, to take it back, but no longer added or changed:
+  an admin could share a page in a player's name. The lists skip the full
+  row count and load the user in the same query, which production's
+  millions of rows need; killmails can be browsed by date.
+
+### Fixed
+
+- Tests no longer write their alliance into the running instance's
+  configuration: django-solo caches the singleton in the instance's Redis
+  (`SOLO_CACHE`), which the test run shares, so after a test run the
+  nightly snapshot read the test alliance and built empty months. Tests
+  that touch the configuration now run with `SOLO_CACHE=None`.
+
 ## [0.0.5] - 2026-12-14
 
 ### Added

@@ -50,10 +50,9 @@ commit, so the suite leaves them out.
 - Tests while working: `aa-test eos_wrapped.tests.<module>`
 - Suite without translation tests: `aa-test eos_wrapped --fresh --exclude-tag translations`
 - Checks: `python manage.py makemigrations eos_wrapped --check --dry-run`
-- Translations: none yet - once there are translatable strings: as in
-  `## Translations` - makemessages, fill every `.po`, `msgfmt --check`,
-  compilemessages, `.mo` newer than `.po`
-- Translation tests: none yet - then `aa-test eos_wrapped --tag translations`
+- Translations: as in `## Translations` - makemessages, fill every `.po`,
+  `msgfmt --check`, compilemessages, `.mo` newer than `.po`
+- Translation tests: `aa-test eos_wrapped --tag translations`
 
 ## The dev database
 
@@ -102,6 +101,12 @@ file. A test that passes against the broken code tests nothing.
 
 Test users get no password, and tests log in with `force_login`. Django
 hashes a password with PBKDF2 at about 0.2 seconds a user.
+
+A test that reads or saves `WrappedConfiguration` inherits from
+`SnapshotTestCase` or carries `@override_settings(SOLO_CACHE=None)`:
+django-solo caches the singleton in the instance's Redis, which the test run
+shares, so a test would otherwise overwrite the dev instance's configuration
+and read it instead of its own.
 
 ## Translations
 
