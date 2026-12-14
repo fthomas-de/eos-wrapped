@@ -108,6 +108,11 @@ django-solo caches the singleton in the instance's Redis, which the test run
 shares, so a test would otherwise overwrite the dev instance's configuration
 and read it instead of its own.
 
+The same holds for the `fetch_zkill` lock (`LOCK_KEY` in the default
+cache): a test that runs the task or renders the Status page carries
+`@override_settings(CACHES=<LocMemCache>)` and clears the cache in
+`setUp`, or it blocks or releases the dev instance's real run.
+
 ## Translations
 
 Seven catalogues, as in eos-tax: `de`, `es`, `fr_FR`, `it_IT`, `ko_KR`, `ru`,
