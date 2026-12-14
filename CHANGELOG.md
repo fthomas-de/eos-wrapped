@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-14
+
+### Added
+
+- Snapshot category activity: active days, active hours, and active hours
+  per weekday and hour (EVE time) for the favourite time. There is no login
+  history, so activity is read from what only happens while playing:
+  journal spending except the sales tax (charged when an order fills, also
+  offline), bounties, mission rewards and daily goals, killmails, industry
+  job starts, and mining (date only, so days only). An hour with two alts
+  online counts once, so activity is stored on the main.
+
 ## [0.0.4] - 2026-12-11
 
 ### Added

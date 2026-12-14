@@ -409,3 +409,49 @@ class PvpTest(SnapshotTestCase):
         self.assertEqual(stats("pvp_isk_lost"), [("pilot", 1, "", 40)])
         self.assertEqual(stats("pvp_ships"), [("pilot", 1, "", 1), ("pilot", 1, "Rifter", 1)])
         self.assertEqual(stats("pvp_weapons"), [("pilot", 1, "Autocannon", 2)])
+
+
+def at(day, hour, minute=0):
+    return datetime(2026, 5, day, hour, minute, tzinfo=timezone.utc)
+
+
+class ActivityTest(SnapshotTestCase):
+    job_ids = IndustryTest.job_ids
+    job = IndustryTest.job
+    mine = MiningTest.mine
+
+    def setUp(self):
+        super().setUp()
+        self.system = SolarSystem.objects.create(id=30000001, name="System")
+        self.alt = create_character(self.user, 2, OTHER_ALLIANCE_ID)
+
+    def test_counts_active_hours_and_days_once_per_main(self):
+        # Sunday 20:00: main ratting twice, alt buying - one hour
+        add_entry(self.main, 100, date=at(10, 20, 10))
+        add_entry(self.main, 100, date=at(10, 20, 40))
+        add_entry(self.alt, -50, "market_transaction", date=at(10, 20, 50))
+        # the next Sunday, same hour
+        add_entry(self.main, 100, "agent_mission_reward", date=at(17, 20, 5))
+        # Tuesday 21:00: the alt's kill
+        ZkillKill.objects.create(
+            killmail_id=1, killmail_hash="h", character_id=2, is_loss=False, value=1, killed_at=at(12, 21, 30)
+        )
+        # Wednesday 08:00: a job started
+        self.job(1, 1, end_date=at(13, 8, 15))
+        # Thursday: mining, no time of day
+        self.mine(self.main, ItemType.objects.create(id=1230, name="Veldspar"), 10, date(2026, 5, 14))
+        # these happen offline as well
+        add_entry(self.alt, 500, "market_transaction", date=at(11, 3))
+        add_entry(self.alt, -5, "transaction_tax", date=at(11, 4))
+        add_entry(self.alt, 500, "player_donation", date=at(11, 5))
+        add_entry(self.alt, 500, "contract_price", date=at(11, 6))
+        add_entry(self.main, 100, date=JUNE)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("active_days"), [("pilot", 1, "", 5)])
+        self.assertEqual(stats("active_hours"), [("pilot", 1, "", 4)])
+        self.assertEqual(
+            sorted(Stat.objects.filter(metric="active_slot").values_list("item_id", "value")),
+            [(1 * 24 + 21, 1), (2 * 24 + 8, 1), (6 * 24 + 20, 2)],
+        )

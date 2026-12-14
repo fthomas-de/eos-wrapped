@@ -50,6 +50,14 @@ section.
   Its list per character carries the whole killmail, so no ESI call per
   kill. Counted once per main via `killmail_id` and stored on the main, as
   contracts.
+- Activity: active days and hours, and the favourite time (weekday ×
+  hour, EVE time), on the main; no heatmap. Without a login history,
+  active means: journal spending except `transaction_tax`, plus
+  `bounty_prizes`, mission rewards and `daily_goal_payouts`; killmails;
+  industry job starts; mining days. Sales, incoming contracts and gifts
+  arrive offline and do not count; `ess_escrow_transfer` neither, since it
+  is not known whether it needs the pilot online. The numbers are a lower
+  bound: flying or chatting leaves no trace.
 - zKillboard is fetched nightly in a chain of small batches, never more
   than one worker at a time.
 - Ratting, missions and daily goals get metrics of their own

@@ -1,4 +1,4 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
 from corptools.models import (
@@ -15,6 +15,7 @@ from eve_sde.models import ItemType
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Count, F, OuterRef, Q, Subquery, Sum
+from django.db.models.functions import TruncHour
 
 from allianceauth.eveonline.models import EveCharacter
 
@@ -38,6 +39,12 @@ COUNTED = {
     "daily_goal_payouts": "daily_goals",
     "structure_gate_jump": "ansiblex_jumps",
 }
+
+# activity: income that arrives only while the pilot plays; sales, contracts
+# and gifts arrive offline too
+ACTIVE_INCOME = ("bounty_prizes", "agent_mission_reward", "agent_mission_time_bonus_reward", "daily_goal_payouts")
+# spending is an action in game, except the sales tax charged when an order fills
+PASSIVE_SPENDING = ("transaction_tax",)
 
 # reactions have two activity ids in the SDE
 PRODUCING_ACTIVITIES = (1, 9, 11)
@@ -197,21 +204,26 @@ def npc_stats(users, start, end):
         yield stat(character, "npc_kills", row["kills"], row["type_name__name"], row["type_name_id"])
 
 
+def mains_of(users):
+    """character_id -> its main, for sources without a link to the character (zKillboard)."""
+    owner = "character_ownership__user_id"
+    main = "character_ownership__user__profile__main_character__"
+    return {
+        row[0]: row[1:]
+        for row in EveCharacter.objects.filter(character_ownership__user__in=users).values_list(
+            "character_id", owner, main + "character_id", main + "character_name"
+        )
+    }
+
+
 def pvp_stats(users, start, end):
     """Kills and losses from zKillboard, once per main and stored on the main.
 
     Two alts on one killmail would count it twice; per main, killmail_id
     makes it one.
     """
-    owner = "character_ownership__user_id"
-    main = "character_ownership__user__profile__main_character__"
-    mains = {
-        row[0]: row[1:]
-        for row in EveCharacter.objects.filter(character_ownership__user__in=users).values_list(
-            "character_id", owner, main + "character_id", main + "character_name"
-        )
-    }
-    kills = ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end).values_list(
+    mains = mains_of(users)
+    kills =ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end).values_list(
         "character_id", "killmail_id", "is_loss", "value", "ship_type_id", "weapon_type_id"
     )
     sides = {}
@@ -235,6 +247,47 @@ def pvp_stats(users, start, end):
         yield stat(main_character, metric, value, names.get(type_id, ""), type_id)
 
 
+def distinct(queryset, *fields):
+    # a model's default ordering would end up in DISTINCT
+    return queryset.values_list(*fields).order_by().distinct()
+
+
+def activity_stats(users, start, end):
+    """Active days and hours, once per main and stored on the main.
+
+    An hour with two alts online is one hour. active_slot counts the active
+    hours per weekday and hour (EVE time), item_id = weekday * 24 + hour,
+    Monday = 0; the page takes the largest as the favourite time.
+    """
+    main_key = (USER_ID, MAIN + "character_id", MAIN + "character_name")
+    journal = CharacterWalletJournalEntry.objects.filter(**{OWNED_BY: users}, date__gte=start, date__lt=end).filter(
+        Q(amount__lt=0) & ~Q(ref_type__in=PASSIVE_SPENDING) | Q(ref_type__in=ACTIVE_INCOME)
+    )
+    industry = CharacterIndustryJob.objects.filter(**{OWNED_BY: users}, start_date__gte=start, start_date__lt=end)
+    hours = defaultdict(set)
+    for queryset, field in ((journal, "date"), (industry, "start_date")):
+        for *main, hour in distinct(queryset.annotate(hour=TruncHour(field)), *main_key, "hour"):
+            hours[tuple(main)].add(hour)
+    mains = mains_of(users)
+    kills = ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end)
+    for character_id, hour in distinct(kills.annotate(hour=TruncHour("killed_at")), "character_id", "hour"):
+        hours[mains[character_id]].add(hour)
+    days = defaultdict(set)
+    # the mining ledger has no time of day: days only
+    mining = CharacterMiningLedger.objects.filter(**{OWNED_BY: users}, date__gte=start.date(), date__lt=end.date())
+    for *main, day in distinct(mining, *main_key, "date"):
+        days[tuple(main)].add(day)
+    for main, main_hours in hours.items():
+        days[main].update(hour.date() for hour in main_hours)
+    for main, main_days in days.items():
+        yield stat(main, "active_days", len(main_days))
+        main_hours = hours.get(main, ())
+        if main_hours:
+            yield stat(main, "active_hours", len(main_hours))
+        for slot, count in Counter(hour.weekday() * 24 + hour.hour for hour in main_hours).items():
+            yield stat(main, "active_slot", count, item_id=slot)
+
+
 def stat(character, metric, value, item_name="", item_id=0):
     user_id, character_id, character_name = character
     return Stat(
@@ -255,7 +308,7 @@ def build_month(year, month):
     users = included_users()
     stats = [
         row
-        for source in (journal_stats, mining_stats, industry_stats, contract_stats, skill_stats, npc_stats, pvp_stats)
+        for source in (journal_stats, mining_stats, industry_stats, contract_stats, skill_stats, npc_stats, pvp_stats, activity_stats)
         for row in source(users, start, end)
     ]
     for row in stats:

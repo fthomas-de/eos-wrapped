@@ -30,13 +30,17 @@ Agreed plan, the rest in order:
 2. ~~`build_month` and task `build_snapshot`~~ (0.0.3)
 3. ~~zKillboard: `zkill.py`, task `fetch_zkill`, PvP in the snapshot~~
    (0.0.4)
-4. Views (`basic_access`): own page, someone else's page only when shared
+4. ~~Activity in the snapshot~~ (unreleased): `active_days`,
+   `active_hours`, `active_slot` (item_id = weekday × 24 + hour, Monday 0,
+   EVE time); rules in `docs/DECISIONS.md`. The page shows the numbers and
+   the largest slot as favourite time.
+5. Views (`basic_access`): own page, someone else's page only when shared
    (else 404, sums only), ranking of shared players, share toggle (POST).
    The page values mining at today's `TypePrice` and m³ (`quantity ×
    volume`), takes the skill gain as December minus the last total before
    2026 (else "since <date>").
-5. Admin polish, beat entries.
-6. Production rollout and the first run **before 2026-12-31**: run
+6. Admin polish, beat entries.
+7. Production rollout and the first run **before 2026-12-31**: run
    `fetch_zkill` once (all of 2026, several hours), then `build_month` for
    2025-12 and every month of 2026 - the nightly task only rebuilds the
    running and the previous month.
