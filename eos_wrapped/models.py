@@ -12,7 +12,10 @@ class General(models.Model):
     class Meta:
         managed = False
         default_permissions = ()
-        permissions = (("basic_access", "Can view their own yearly review"),)
+        permissions = (
+            ("basic_access", "Can view their own yearly review"),
+            ("view_status", "Can view the zKillboard and snapshot status"),
+        )
 
 
 class WrappedConfiguration(SingletonModel):
@@ -58,6 +61,19 @@ class Stat(models.Model):
         ]
 
 
+class SnapshotMonth(models.Model):
+    """When a month was last built, for the status page."""
+
+    year = models.PositiveSmallIntegerField()
+    month = models.PositiveSmallIntegerField()
+    built_at = models.DateTimeField(auto_now=True)
+    rows = models.PositiveIntegerField()
+
+    class Meta:
+        default_permissions = ()
+        constraints = [models.UniqueConstraint(fields=["year", "month"], name="eos_wrapped_snapshotmonth_year_month")]
+
+
 class Share(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     year = models.PositiveSmallIntegerField()
@@ -91,3 +107,39 @@ class ZkillKill(models.Model):
             models.UniqueConstraint(fields=["killmail_id", "character_id"], name="eos_wrapped_zkillkill_km_char")
         ]
         indexes = [models.Index(fields=["character_id", "killed_at"])]
+
+
+class ZkillCharacter(models.Model):
+    """The last zKillboard fetch of one character.
+
+    ZkillKill alone cannot tell a character without kills from one that was
+    never fetched.
+    """
+
+    character_id = models.PositiveIntegerField(primary_key=True)
+    fetched_at = models.DateTimeField(null=True, blank=True)
+    # set while the last attempt failed, cleared by the next success
+    failed_at = models.DateTimeField(null=True, blank=True)
+    error = models.CharField(max_length=254, blank=True, default="")
+
+    class Meta:
+        default_permissions = ()
+
+
+class ZkillRun(models.Model):
+    """One run of the fetch_zkill chain, from the first batch to the last."""
+
+    DONE = "done"
+    STOPPED = "stopped"
+
+    started_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    # the last character_id handled; the chain goes through them in order
+    position = models.PositiveIntegerField(default=0)
+    paused_until = models.DateTimeField(null=True, blank=True)
+    # pauses since the last character zKillboard answered for
+    pauses = models.PositiveSmallIntegerField(default=0)
+    result = models.CharField(max_length=16, blank=True, default="")
+
+    class Meta:
+        default_permissions = ()

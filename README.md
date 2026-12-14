@@ -47,6 +47,10 @@ with its virtual environment active.
    alliance whose members get a review.
 6. Give the permission `eos_wrapped | general | Can view their own yearly
    review` to the states or groups that should see the menu entry.
+7. Give `eos_wrapped | general | Can view the zKillboard and snapshot
+   status` to the admins: it adds *Status* to the app's navbar, with the
+   zKillboard run, the characters up to date and missing, the last errors
+   and when each month was built.
 
 Nothing shows until the first run below has finished.
 
@@ -55,8 +59,11 @@ Nothing shows until the first run below has finished.
 Nothing is stored until `eos_wrapped.tasks.build_snapshot` runs. It rebuilds
 the running and the previous month. `eos_wrapped.tasks.fetch_zkill` loads
 kills and losses from zKillboard, about one character a second in small
-batches, so give it a head start of a few hours. Add both nightly in
-`local.py`:
+batches, so give it a head start of a few hours. When zKillboard does not
+answer three characters in a row, it pauses for ten minutes and goes on
+from there; after six pauses in a row it stops until the next night. Only
+one run goes at a time: a start while one is going does nothing. Add both
+nightly in `local.py`:
 
 ```python
 CELERYBEAT_SCHEDULE["eos_wrapped_fetch_zkill"] = {
@@ -89,20 +96,18 @@ previous month. After installing, the older months have to be built once.
    character since 1 January, about one request a second, which takes hours
    with thousands of characters. A start while a run is still going does
    nothing.
-3. Next morning, check that it has finished: the number of killmails stops
-   growing, and the log shows no repeated failures.
-
-   ```bash
-   python manage.py shell -c "from eos_wrapped.models import ZkillKill; print(ZkillKill.objects.count())"
-   ```
+3. Check on the *Status* page that the run has finished and how many
+   characters are still missing. Without that permission, the log tells
+   the same:
 
    ```bash
    grep "eos_wrapped" log/extensions.log | tail -20
    ```
 
    `zKillboard failed for <id>` for single characters is harmless, they
-   are fetched again the next night. `failed 3 times in a row, stopping`
-   means zKillboard was down and the run stopped early: wait for the next
+   are fetched again the next night. `pausing until` means zKillboard did
+   not answer for a while; the run goes on by itself. `stopping` after six
+   pauses means zKillboard was down for about an hour: wait for the next
    night.
 4. Build the December before and every month of the year up to the
    running one. It reads every journal row of the year, so start it in

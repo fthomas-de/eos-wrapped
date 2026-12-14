@@ -35,7 +35,12 @@ one section), not at session start.
    - zKillboard: about one request a second; with ~10k characters the
      first run takes hours (not measured). The beat at 01:00 starts it; a
      manual start on top runs a second chain in `0.0.7` - the lock against
-     that is in `[Unreleased]`, not yet committed.
+     that is in `0.0.8` (committed, not pushed). On 2026-12-14 the user
+     started the first run from the admin; zKillboard read timeouts stopped
+     it after 25 minutes at 84,908 killmails.
+   - `[Unreleased]`: status page, pause-and-resume after zKillboard
+     failures, migration 0002 (not committed; dev migrated). The page was
+     not looked at in a browser: the dev instance runs no web server.
    - The backfill reads the year's ~12 M journal rows (not measured); run
      it in `tmux`.
    - If corptools' `purge_old_wallet_data` is scheduled in production, the

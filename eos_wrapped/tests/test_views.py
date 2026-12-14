@@ -1,16 +1,21 @@
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timedelta
+from datetime import timezone as dt_timezone
 from decimal import Decimal
+from unittest import mock
 
 from corptools.models import TypePrice
 from eve_sde.models import ItemType
 from django.contrib.auth.models import Permission
-from django.test import TestCase
+from django.core.cache import cache
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from eos_wrapped import review as reviews
-from eos_wrapped.models import Share, Stat
-from eos_wrapped.tests.test_snapshot import create_character, create_main
+from eos_wrapped.models import Share, SnapshotMonth, Stat, ZkillCharacter, ZkillRun
+from eos_wrapped.tasks import LOCK_KEY
+from eos_wrapped.tests.test_snapshot import SnapshotTestCase, create_character, create_main
 
 
 def add_stat(user, metric, value, character_id=1, year=2026, month=5, item_id=0, item_name=""):
@@ -167,3 +172,105 @@ class RankingTest(ReviewTestCase):
         response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Character 1")
+
+
+# the page reads the fetch lock from the cache, which is the dev instance's Redis
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+class StatusTest(SnapshotTestCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+        for codename in ("basic_access", "view_status"):
+            self.user.user_permissions.add(
+                Permission.objects.get(codename=codename, content_type__app_label="eos_wrapped")
+            )
+        self.client.force_login(self.user)
+        create_character(self.user, 3)
+        create_character(self.user, 5)
+
+    def page(self):
+        response = self.client.get(reverse("eos_wrapped:status"))
+        self.assertEqual(response.status_code, 200)
+        return response
+
+    def start_run(self, **fields):
+        run = ZkillRun.objects.create(**fields)
+        started = timezone.now() - timedelta(hours=1)
+        ZkillRun.objects.filter(pk=run.pk).update(started_at=started)
+        run.refresh_from_db()
+        return run
+
+    def test_needs_its_own_permission(self):
+        reader, _ = create_main("reader", 7)
+        reader.user_permissions.add(Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped"))
+        self.client.force_login(reader)
+
+        self.assertEqual(self.client.get(reverse("eos_wrapped:status")).status_code, 302)
+        self.assertNotContains(
+            self.client.get(reverse("eos_wrapped:review", args=[2026, reader.pk])), reverse("eos_wrapped:status")
+        )
+
+    def test_navbar_links_the_page_with_the_permission(self):
+        response = self.client.get(reverse("eos_wrapped:review", args=[2026, self.user.pk]))
+
+        self.assertContains(response, reverse("eos_wrapped:status"))
+
+    def test_up_to_date_means_fetched_since_the_latest_run_started(self):
+        run = self.start_run(finished_at=timezone.now(), result=ZkillRun.DONE)
+        ZkillCharacter.objects.create(character_id=1, fetched_at=run.started_at + timedelta(minutes=1))
+        ZkillCharacter.objects.create(character_id=5, fetched_at=run.started_at - timedelta(days=1))
+
+        response = self.page()
+
+        self.assertEqual((response.context["up_to_date"], response.context["missing_count"]), (1, 2))
+        self.assertEqual(list(response.context["missing"]), ["Character 3", "Character 5"])
+        self.assertContains(response, "Finished")
+
+    def test_without_a_run_every_character_is_missing(self):
+        ZkillCharacter.objects.create(character_id=1, fetched_at=timezone.now())
+
+        response = self.page()
+
+        self.assertEqual(response.context["missing_count"], 3)
+        self.assertContains(response, "No run yet.")
+
+    def test_a_running_chain_shows_its_position(self):
+        self.start_run(position=3)
+        cache.add(LOCK_KEY, "lock")
+
+        response = self.page()
+
+        self.assertContains(response, "2 of 3 characters")
+
+    def test_a_paused_chain_shows_until_when(self):
+        self.start_run(paused_until=datetime(2026, 12, 14, 13, 45, tzinfo=dt_timezone.utc))
+        cache.add(LOCK_KEY, "lock")
+
+        self.assertContains(self.page(), "until 13:45")
+
+    def test_an_unfinished_run_without_its_lock_was_aborted(self):
+        # a worker restart killed the chain: finished_at never got set
+        self.start_run(position=3)
+
+        self.assertContains(self.page(), "Aborted")
+
+    def test_lists_the_last_errors_with_the_character_name(self):
+        ZkillCharacter.objects.create(character_id=3, failed_at=timezone.now(), error="Read timed out.")
+        ZkillCharacter.objects.create(character_id=5, fetched_at=timezone.now())
+
+        response = self.page()
+
+        self.assertEqual([(name, f.error) for name, f in response.context["failures"]], [("Character 3", "Read timed out.")])
+
+    def test_shows_built_and_missing_months(self):
+        SnapshotMonth.objects.create(year=2026, month=5, rows=1234)
+
+        with mock.patch("eos_wrapped.views.timezone.now", return_value=datetime(2026, 6, 2, tzinfo=dt_timezone.utc)):
+            response = self.page()
+
+        self.assertEqual(
+            [(year, month, bool(built)) for year, month, built in response.context["snapshots"]],
+            [(2025, 12, False), (2026, 1, False), (2026, 2, False), (2026, 3, False), (2026, 4, False), (2026, 5, True), (2026, 6, False)],
+        )
+        self.assertContains(response, "1,234")
+        self.assertContains(response, "Not built")

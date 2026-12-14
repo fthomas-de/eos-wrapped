@@ -11,6 +11,12 @@
     {% url "eos_wrapped:ranking" year as ranking_url %}
     {% translate "Ranking" as ranking_title %}
     {% include "eos_wrapped/partials/nav-item.html" with nav_url=ranking_url nav_title=ranking_title nav_view="eos_wrapped:ranking" %}
+
+    {% if perms.eos_wrapped.view_status %}
+        {% url "eos_wrapped:status" as status_url %}
+        {% translate "Status" as status_title %}
+        {% include "eos_wrapped/partials/nav-item.html" with nav_url=status_url nav_title=status_title nav_view="eos_wrapped:status" %}
+    {% endif %}
 {% endblock %}
 
 {% block content %}

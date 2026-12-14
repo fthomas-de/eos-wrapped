@@ -19,7 +19,7 @@ from django.db.models.functions import TruncHour
 
 from allianceauth.eveonline.models import EveCharacter
 
-from eos_wrapped.models import Stat, WrappedConfiguration, ZkillKill
+from eos_wrapped.models import SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
 
 # transfers, also between alts, would count the same ISK twice
 TRANSFER_REF_TYPES = ("player_donation", "corporation_account_withdrawal", "gm_cash_transfer")
@@ -318,4 +318,5 @@ def build_month(year, month):
     with transaction.atomic():
         Stat.objects.filter(year=year, month=month).delete()
         Stat.objects.bulk_create(stats, batch_size=1000)
+        SnapshotMonth.objects.update_or_create(year=year, month=month, defaults={"rows": len(stats)})
     return len(stats)

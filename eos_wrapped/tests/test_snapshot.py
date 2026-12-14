@@ -18,7 +18,7 @@ from eve_sde.models import ItemType, SolarSystem
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
-from eos_wrapped.models import Stat, WrappedConfiguration, ZkillKill
+from eos_wrapped.models import SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
 from eos_wrapped.snapshot import build_month
 
 ALLIANCE_ID = 99000001
@@ -462,3 +462,18 @@ class ActivityTest(SnapshotTestCase):
             sorted(Stat.objects.filter(metric="active_slot").values_list("item_id", "value")),
             [(1 * 24 + 21, 1), (2 * 24 + 8, 1), (6 * 24 + 20, 2)],
         )
+
+
+class SnapshotMonthTest(SnapshotTestCase):
+    def test_records_rows_and_time_of_each_build(self):
+        add_entry(self.main, 100)
+        build_month(2026, 5)
+        first = SnapshotMonth.objects.get(year=2026, month=5)
+
+        add_entry(self.main, 100, "agent_mission_reward")
+        build_month(2026, 5)
+
+        again = SnapshotMonth.objects.get(year=2026, month=5)
+        self.assertEqual(again.rows, Stat.objects.filter(year=2026, month=5).count())
+        self.assertGreater(again.rows, first.rows)
+        self.assertGreaterEqual(again.built_at, first.built_at)

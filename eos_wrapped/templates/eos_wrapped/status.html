@@ -1,0 +1,132 @@
+{% extends "eos_wrapped/base.html" %}
+{% load i18n %}
+
+{% block details %}
+    <div class="row row-cols-1 row-cols-xl-2 g-3">
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header">{% translate "zKillboard" %}</div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <td>{% translate "Current run" %}</td>
+                                <td class="text-end">
+                                    {% if not run %}
+                                        <span class="text-body-secondary">{% translate "No run yet." %}</span>
+                                    {% elif running and run.paused_until %}
+                                        <span class="badge text-bg-warning">{% translate "Paused" %}</span>
+                                        {% blocktranslate with until=run.paused_until|date:"H:i" %}until {{ until }}{% endblocktranslate %}
+                                    {% elif running %}
+                                        <span class="badge text-bg-info">{% translate "Running" %}</span>
+                                        {% blocktranslate with position=position|floatformat:"0g" total=total|floatformat:"0g" %}{{ position }} of {{ total }} characters{% endblocktranslate %}
+                                    {% elif run.result == "done" %}
+                                        <span class="badge text-bg-success">{% translate "Finished" %}</span>
+                                    {% elif run.result == "stopped" %}
+                                        <span class="badge text-bg-danger">{% translate "Stopped, zKillboard did not answer" %}</span>
+                                    {% else %}
+                                        <span class="badge text-bg-danger">{% translate "Aborted" %}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% if run %}
+                                <tr>
+                                    <td>{% translate "Started" %}</td>
+                                    <td class="text-end">{{ run.started_at|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <td>{% translate "Finished" %}</td>
+                                    <td class="text-end">{{ run.finished_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                                </tr>
+                            {% endif %}
+                            <tr>
+                                <td>{% translate "Characters up to date" %}</td>
+                                <td class="text-end">{{ up_to_date|floatformat:"0g" }} / {{ total|floatformat:"0g" }}</td>
+                            </tr>
+                            <tr>
+                                <td>{% translate "Characters missing" %}</td>
+                                <td class="text-end">{{ missing_count|floatformat:"0g" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-body-secondary small mb-0">{% translate "Up to date: fetched since the latest run started." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header">{% translate "Snapshots" %}</div>
+                <div class="card-body">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>{% translate "Month" %}</th>
+                                <th class="text-end">{% translate "Rows" %}</th>
+                                <th class="text-end">{% translate "Built" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for year, month, snapshot in snapshots %}
+                                <tr>
+                                    <td>{{ year }}-{{ month|stringformat:"02d" }}</td>
+                                    {% if snapshot %}
+                                        <td class="text-end">{{ snapshot.rows|floatformat:"0g" }}</td>
+                                        <td class="text-end">{{ snapshot.built_at|date:"Y-m-d H:i" }}</td>
+                                    {% else %}
+                                        <td class="text-end" colspan="2"><span class="badge text-bg-secondary">{% translate "Not built" %}</span></td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header">{% translate "Last errors" %}</div>
+                <div class="card-body">
+                    {% if failures %}
+                        <table class="table table-sm mb-0">
+                            <tbody>
+                                {% for name, failure in failures %}
+                                    <tr>
+                                        <td class="text-nowrap">{{ name }}</td>
+                                        <td class="text-nowrap">{{ failure.failed_at|date:"Y-m-d H:i" }}</td>
+                                        <td class="small text-break">{{ failure.error }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <span class="text-body-secondary">{% translate "None." %}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header">{% translate "Characters missing" %}</div>
+                <div class="card-body">
+                    {% if missing %}
+                        <ul class="list-unstyled mb-0">
+                            {% for name in missing %}
+                                <li>{{ name }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% if missing_count > missing|length %}
+                            <p class="text-body-secondary small mt-2 mb-0">
+                                {% blocktranslate with count=missing|length %}The first {{ count }} only.{% endblocktranslate %}
+                            </p>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-body-secondary">{% translate "None." %}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

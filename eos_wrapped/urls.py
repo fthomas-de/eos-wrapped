@@ -9,4 +9,5 @@ urlpatterns = [
     path("<int:year>/user/<int:user_id>/", views.review, name="review"),
     path("<int:year>/ranking/", views.ranking, name="ranking"),
     path("<int:year>/share/", views.share, name="share"),
+    path("status/", views.status, name="status"),
 ]

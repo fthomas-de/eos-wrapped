@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 10:57+0000\n"
+"POT-Creation-Date: 2026-12-14 16:15+0000\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: auth_hooks.py:11 templates/eos_wrapped/base.html:4
-#: templates/eos_wrapped/base.html:17
+#: templates/eos_wrapped/base.html:23
 msgid "Wrapped"
 msgstr "Wrapped"
 
@@ -210,6 +210,10 @@ msgstr "我的一年"
 msgid "Ranking"
 msgstr "排行榜"
 
+#: templates/eos_wrapped/base.html:17
+msgid "Status"
+msgstr "状态"
+
 #: templates/eos_wrapped/ranking.html:5
 msgid "Only players who shared their review are listed."
 msgstr "只列出已分享年度回顾的玩家。"
@@ -278,10 +282,101 @@ msgstr "按 Character"
 msgid "Character"
 msgstr "Character"
 
-#: views.py:57
+#: templates/eos_wrapped/status.html:8
+msgid "zKillboard"
+msgstr "zKillboard"
+
+#: templates/eos_wrapped/status.html:13
+msgid "Current run"
+msgstr "当前运行"
+
+#: templates/eos_wrapped/status.html:16
+msgid "No run yet."
+msgstr "尚无运行记录。"
+
+#: templates/eos_wrapped/status.html:18
+msgid "Paused"
+msgstr "已暂停"
+
+#: templates/eos_wrapped/status.html:19
+#, python-format
+msgid "until %(until)s"
+msgstr "直到 %(until)s"
+
+#: templates/eos_wrapped/status.html:21
+msgid "Running"
+msgstr "运行中"
+
+#: templates/eos_wrapped/status.html:22
+#, python-format
+msgid "%(position)s of %(total)s characters"
+msgstr "%(position)s / %(total)s 个 Character"
+
+#: templates/eos_wrapped/status.html:24 templates/eos_wrapped/status.html:38
+msgid "Finished"
+msgstr "已完成"
+
+#: templates/eos_wrapped/status.html:26
+msgid "Stopped, zKillboard did not answer"
+msgstr "已停止，zKillboard 无响应"
+
+#: templates/eos_wrapped/status.html:28
+msgid "Aborted"
+msgstr "已中断"
+
+#: templates/eos_wrapped/status.html:34
+msgid "Started"
+msgstr "开始"
+
+#: templates/eos_wrapped/status.html:43
+msgid "Characters up to date"
+msgstr "已更新的 Character"
+
+#: templates/eos_wrapped/status.html:47 templates/eos_wrapped/status.html:112
+msgid "Characters missing"
+msgstr "缺失的 Character"
+
+#: templates/eos_wrapped/status.html:52
+msgid "Up to date: fetched since the latest run started."
+msgstr "已更新：自上次运行开始后已获取。"
+
+#: templates/eos_wrapped/status.html:59
+msgid "Snapshots"
+msgstr "快照"
+
+#: templates/eos_wrapped/status.html:64
+msgid "Month"
+msgstr "月份"
+
+#: templates/eos_wrapped/status.html:65
+msgid "Rows"
+msgstr "行数"
+
+#: templates/eos_wrapped/status.html:66
+msgid "Built"
+msgstr "生成时间"
+
+#: templates/eos_wrapped/status.html:77
+msgid "Not built"
+msgstr "未生成"
+
+#: templates/eos_wrapped/status.html:89
+msgid "Last errors"
+msgstr "最近错误"
+
+#: templates/eos_wrapped/status.html:104 templates/eos_wrapped/status.html:126
+msgid "None."
+msgstr "无。"
+
+#: templates/eos_wrapped/status.html:122
+#, python-format
+msgid "The first %(count)s only."
+msgstr "仅显示前 %(count)s 个。"
+
+#: views.py:103
 msgid "Your review is private again."
 msgstr "你的年度回顾已恢复为私密。"
 
-#: views.py:60
+#: views.py:106
 msgid "Your review is shared with everyone in Auth."
 msgstr "你的年度回顾已与 Auth 中的所有人分享。"

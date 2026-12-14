@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.9] - 2026-12-14
+
+### Added
+
+- A *Status* page in the app's navbar for the new permission `view_status`:
+  the state of the zKillboard run (running at x of N characters, paused
+  until, finished, stopped, aborted), the characters fetched since the
+  latest run started and the ones missing, the last errors per character,
+  and rows and build time of every month of the year. Before, the run
+  could only be followed in the log, and a character without kills looked
+  the same as one never fetched.
+- Migration 0002: `ZkillCharacter` (last fetch and last error per
+  character), `ZkillRun` (one row per run) and `SnapshotMonth` (when a
+  month was last built, how many rows).
+
+### Changed
+
+- `fetch_zkill` pauses for ten minutes when zKillboard does not answer
+  three characters in a row, then goes on from the first of them; after
+  six pauses in a row it stops until the next run. Before, the first such
+  streak ended the run until the next night: on 2026-12-14, zKillboard not
+  answering for a minute and a half stopped the first production run after
+  25 minutes.
+
 ## [0.0.8] - 2026-12-14
 
 ### Fixed

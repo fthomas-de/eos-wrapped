@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 10:57+0000\n"
+"POT-Creation-Date: 2026-12-14 16:15+0000\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,7 +11,7 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: auth_hooks.py:11 templates/eos_wrapped/base.html:4
-#: templates/eos_wrapped/base.html:17
+#: templates/eos_wrapped/base.html:23
 msgid "Wrapped"
 msgstr "Wrapped"
 
@@ -211,6 +211,10 @@ msgstr "Мой год"
 msgid "Ranking"
 msgstr "Рейтинг"
 
+#: templates/eos_wrapped/base.html:17
+msgid "Status"
+msgstr "Статус"
+
 #: templates/eos_wrapped/ranking.html:5
 msgid "Only players who shared their review are listed."
 msgstr "Показаны только игроки, которые поделились своим итогом года."
@@ -281,10 +285,101 @@ msgstr "По Character"
 msgid "Character"
 msgstr "Character"
 
-#: views.py:57
+#: templates/eos_wrapped/status.html:8
+msgid "zKillboard"
+msgstr "zKillboard"
+
+#: templates/eos_wrapped/status.html:13
+msgid "Current run"
+msgstr "Текущий запуск"
+
+#: templates/eos_wrapped/status.html:16
+msgid "No run yet."
+msgstr "Запусков пока не было."
+
+#: templates/eos_wrapped/status.html:18
+msgid "Paused"
+msgstr "Пауза"
+
+#: templates/eos_wrapped/status.html:19
+#, python-format
+msgid "until %(until)s"
+msgstr "до %(until)s"
+
+#: templates/eos_wrapped/status.html:21
+msgid "Running"
+msgstr "Выполняется"
+
+#: templates/eos_wrapped/status.html:22
+#, python-format
+msgid "%(position)s of %(total)s characters"
+msgstr "%(position)s из %(total)s Characters"
+
+#: templates/eos_wrapped/status.html:24 templates/eos_wrapped/status.html:38
+msgid "Finished"
+msgstr "Завершён"
+
+#: templates/eos_wrapped/status.html:26
+msgid "Stopped, zKillboard did not answer"
+msgstr "Остановлен, zKillboard не ответил"
+
+#: templates/eos_wrapped/status.html:28
+msgid "Aborted"
+msgstr "Прерван"
+
+#: templates/eos_wrapped/status.html:34
+msgid "Started"
+msgstr "Начат"
+
+#: templates/eos_wrapped/status.html:43
+msgid "Characters up to date"
+msgstr "Актуальные Characters"
+
+#: templates/eos_wrapped/status.html:47 templates/eos_wrapped/status.html:112
+msgid "Characters missing"
+msgstr "Отсутствующие Characters"
+
+#: templates/eos_wrapped/status.html:52
+msgid "Up to date: fetched since the latest run started."
+msgstr "Актуальные: получены после начала последнего запуска."
+
+#: templates/eos_wrapped/status.html:59
+msgid "Snapshots"
+msgstr "Снимки"
+
+#: templates/eos_wrapped/status.html:64
+msgid "Month"
+msgstr "Месяц"
+
+#: templates/eos_wrapped/status.html:65
+msgid "Rows"
+msgstr "Строки"
+
+#: templates/eos_wrapped/status.html:66
+msgid "Built"
+msgstr "Построен"
+
+#: templates/eos_wrapped/status.html:77
+msgid "Not built"
+msgstr "Не построен"
+
+#: templates/eos_wrapped/status.html:89
+msgid "Last errors"
+msgstr "Последние ошибки"
+
+#: templates/eos_wrapped/status.html:104 templates/eos_wrapped/status.html:126
+msgid "None."
+msgstr "Нет."
+
+#: templates/eos_wrapped/status.html:122
+#, python-format
+msgid "The first %(count)s only."
+msgstr "Показаны только первые %(count)s."
+
+#: views.py:103
 msgid "Your review is private again."
 msgstr "Ваш итог года снова виден только вам."
 
-#: views.py:60
+#: views.py:106
 msgid "Your review is shared with everyone in Auth."
 msgstr "Ваш итог года виден всем в Auth."

@@ -1,14 +1,23 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from allianceauth.eveonline.models import EveCharacter
+
 from eos_wrapped import review as reviews
-from eos_wrapped.models import Share
+from eos_wrapped.models import Share, SnapshotMonth, ZkillCharacter, ZkillRun
+from eos_wrapped.snapshot import included_users
+from eos_wrapped.tasks import LOCK_KEY
+
+# the first run lists every character as missing; a page of thousands helps nobody
+MISSING_SHOWN = 200
+FAILURES_SHOWN = 50
 
 
 def access(view):
@@ -47,6 +56,43 @@ def review(request, year, user_id):
 @access
 def ranking(request, year):
     return render(request, "eos_wrapped/ranking.html", {"year": year, "rankings": reviews.ranking(year)})
+
+
+@login_required
+@permission_required("eos_wrapped.view_status")
+def status(request):
+    today = timezone.now().date()
+    characters = EveCharacter.objects.filter(character_ownership__user__in=included_users())
+    run = ZkillRun.objects.order_by("-pk").first()
+    # up to date: fetched since the latest run started
+    fetched = ZkillCharacter.objects.filter(fetched_at__gte=run.started_at) if run else ZkillCharacter.objects.none()
+    missing = characters.exclude(character_id__in=fetched.values("character_id")).order_by("character_name")
+    total = characters.count()
+    missing_count = missing.count()
+    # the lock, not finished_at, says whether a chain is alive: a worker restart kills one unfinished
+    running = run is not None and run.finished_at is None and cache.get(LOCK_KEY) is not None
+    failures = list(ZkillCharacter.objects.filter(failed_at__isnull=False).order_by("-failed_at")[:FAILURES_SHOWN])
+    names = dict(
+        EveCharacter.objects.filter(character_id__in=[f.character_id for f in failures]).values_list(
+            "character_id", "character_name"
+        )
+    )
+    built = {(m.year, m.month): m for m in SnapshotMonth.objects.filter(year__gte=today.year - 1)}
+    # the December before holds the skill total the year's gain is measured from
+    months = [(today.year - 1, 12)] + [(today.year, month) for month in range(1, today.month + 1)]
+    context = {
+        "year": today.year,
+        "run": run,
+        "running": running,
+        "position": characters.filter(character_id__lte=run.position).count() if running else 0,
+        "total": total,
+        "up_to_date": total - missing_count,
+        "missing_count": missing_count,
+        "missing": missing.values_list("character_name", flat=True)[:MISSING_SHOWN],
+        "failures": [(names.get(f.character_id, f.character_id), f) for f in failures],
+        "snapshots": [(year, month, built.get((year, month))) for year, month in months],
+    }
+    return render(request, "eos_wrapped/status.html", context)
 
 
 @access
