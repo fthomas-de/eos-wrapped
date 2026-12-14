@@ -253,7 +253,9 @@ class BannerTest(ReviewTestCase):
             self.assertContains(response, "eos_wrapped/banner-2026.")
             self.assertNotContains(response, "aa-page-header")
 
-    def test_a_year_without_its_own_file_shows_the_page_header(self):
+    # mocked rather than a year picked without a file: every banner added later would break the test
+    @mock.patch("eos_wrapped.views.finders.find", return_value=None)
+    def test_a_year_without_its_own_file_shows_the_page_header(self, _find):
         for url in (
             reverse("eos_wrapped:review", args=[2025, self.user.pk]),
             reverse("eos_wrapped:ranking", args=[2025]),

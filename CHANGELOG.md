@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.11] - 2026-12-14
+
+### Added
+
+- Banners for 2025, 2027 and 2028, so those years show their own picture
+  instead of the plain page header. They are half the resolution of the
+  2026 banner (998 px wide instead of 2000) and look softer on wide
+  screens; better files are to follow. Needs `collectstatic` on install.
+  The test for a year without a banner used 2025 and broke with it; it
+  now mocks the missing file, so a banner added later cannot break it.
+
 ## [0.0.10] - 2026-12-14
 
 ### Added
