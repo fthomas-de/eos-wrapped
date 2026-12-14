@@ -1,5 +1,6 @@
 {% extends "eos_wrapped/base.html" %}
 {% load i18n %}
+{% load eos_wrapped %}
 
 {% block details %}
     <div class="row row-cols-1 row-cols-xl-2 g-3">
@@ -19,7 +20,7 @@
                                         {% blocktranslate with until=run.paused_until|date:"H:i" %}until {{ until }}{% endblocktranslate %}
                                     {% elif running %}
                                         <span class="badge text-bg-info">{% translate "Running" %}</span>
-                                        {% blocktranslate with position=position|floatformat:"0g" total=total|floatformat:"0g" %}{{ position }} of {{ total }} characters{% endblocktranslate %}
+                                        {% blocktranslate with position=position|dotted total=total|dotted %}{{ position }} of {{ total }} characters{% endblocktranslate %}
                                     {% elif run.result == "done" %}
                                         <span class="badge text-bg-success">{% translate "Finished" %}</span>
                                     {% elif run.result == "stopped" %}
@@ -41,11 +42,11 @@
                             {% endif %}
                             <tr>
                                 <td>{% translate "Characters up to date" %}</td>
-                                <td class="text-end">{{ up_to_date|floatformat:"0g" }} / {{ total|floatformat:"0g" }}</td>
+                                <td class="text-end">{{ up_to_date|dotted }} / {{ total|dotted }}</td>
                             </tr>
                             <tr>
                                 <td>{% translate "Characters missing" %}</td>
-                                <td class="text-end">{{ missing_count|floatformat:"0g" }}</td>
+                                <td class="text-end">{{ missing_count|dotted }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -71,7 +72,7 @@
                                 <tr>
                                     <td>{{ year }}-{{ month|stringformat:"02d" }}</td>
                                     {% if snapshot %}
-                                        <td class="text-end">{{ snapshot.rows|floatformat:"0g" }}</td>
+                                        <td class="text-end">{{ snapshot.rows|dotted }}</td>
                                         <td class="text-end">{{ snapshot.built_at|date:"Y-m-d H:i" }}</td>
                                     {% else %}
                                         <td class="text-end" colspan="2"><span class="badge text-bg-secondary">{% translate "Not built" %}</span></td>

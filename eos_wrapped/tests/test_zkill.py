@@ -31,7 +31,7 @@ def response(status=200, data=(), headers=None):
 def stored():
     return list(
         ZkillKill.objects.order_by("killmail_id").values_list(
-            "killmail_id", "is_loss", "value", "ship_type_id", "weapon_type_id"
+            "killmail_id", "is_loss", "value", "ship_type_id", "weapon_type_id", "victim_ship_type_id"
         )
     )
 
@@ -39,12 +39,12 @@ def stored():
 @mock.patch("eos_wrapped.zkill.sleep")
 @mock.patch("eos_wrapped.zkill.requests.get")
 class FetchCharacterTest(TestCase):
-    def test_stores_kills_with_own_ship_and_weapon_and_losses_without_weapon(self, get, sleep):
+    def test_stores_own_ship_and_weapon_and_the_victim_ship_and_losses_without_weapon(self, get, sleep):
         get.return_value = response(data=[killmail(2, "05-02"), killmail(1, "05-01", loss=True)])
 
         fetch_character(ME)
 
-        self.assertEqual(stored(), [(1, True, 1000, 587, None), (2, False, 1000, 587, 2873)])
+        self.assertEqual(stored(), [(1, True, 1000, 587, None, 587), (2, False, 1000, 587, 2873, 670)])
 
     @mock.patch("eos_wrapped.zkill.PAGE_SIZE", 2)
     def test_pages_until_a_page_is_not_full(self, get, sleep):
@@ -73,7 +73,7 @@ class FetchCharacterTest(TestCase):
     def test_looks_back_a_week_past_the_newest_stored_killmail(self, get, sleep):
         ZkillKill.objects.create(
             killmail_id=10, killmail_hash="h", character_id=ME, is_loss=False, value=1,
-            killed_at=datetime(2026, 5, 20, tzinfo=timezone.utc),
+            killed_at=datetime(2026, 5, 20, tzinfo=timezone.utc), victim_ship_type_id=670,
         )
         # 11 is new, 9 came in late within the week, 8 is older than a week
         get.side_effect = [
@@ -85,6 +85,24 @@ class FetchCharacterTest(TestCase):
 
         self.assertEqual(get.call_count, 2)
         self.assertEqual([row[0] for row in stored()], [9, 10, 11])
+
+    @mock.patch("eos_wrapped.zkill.PAGE_SIZE", 2)
+    def test_fetches_again_from_the_first_year_and_fills_in_the_victim_ship(self, get, sleep):
+        # stored before the victim's ship was: it must not count as had
+        ZkillKill.objects.create(
+            killmail_id=10, killmail_hash="h", character_id=ME, is_loss=False, value=1000,
+            killed_at=datetime(2026, 5, 20, tzinfo=timezone.utc), ship_type_id=587, weapon_type_id=2873,
+        )
+        get.side_effect = [
+            response(data=[killmail(11, "05-21"), killmail(10, "05-20")]),
+            response(data=[killmail(9, "05-14"), killmail(8, "02-12")]),
+            response(data=[]),
+        ]
+
+        fetch_character(ME)
+
+        self.assertEqual(get.call_count, 3)
+        self.assertEqual([(row[0], row[5]) for row in stored()], [(8, 670), (9, 670), (10, 670), (11, 670)])
 
     def test_waits_and_retries_once_when_rate_limited(self, get, sleep):
         get.side_effect = [response(429, headers={"Retry-After": "3"}), response(data=[killmail(1, "05-01")])]

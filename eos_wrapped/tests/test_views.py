@@ -10,11 +10,12 @@ from django.contrib.auth.models import Permission
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from eos_wrapped import review as reviews
 from eos_wrapped.models import Share, SnapshotMonth, Stat, ZkillCharacter, ZkillRun
 from eos_wrapped.tasks import LOCK_KEY
+from eos_wrapped.templatetags.eos_wrapped import dotted
 from eos_wrapped.tests.test_snapshot import SnapshotTestCase, create_character, create_main
 
 
@@ -152,6 +153,57 @@ class FigureTest(ReviewTestCase):
     def test_no_breakdown_for_others(self):
         add_stat(self.user, "isk_earned", 100)
         self.assertNotIn("characters", reviews.page(self.user, 2026, own=False)["cards"][0])
+
+
+class HighlightsTest(ReviewTestCase):
+    def highlights(self):
+        return [
+            (str(label), str(detail), value, str(unit))
+            for label, detail, value, unit in reviews.page(self.user, 2026, True)["highlights"]
+        ]
+
+    def test_records_take_the_largest_month_and_the_streak_crosses_months(self):
+        create_character(self.user, 11)
+        for month, day in ((4, 29), (4, 30), (5, 1), (5, 2), (5, 10)):
+            add_stat(self.user, "active_day", 1, month=month, item_id=day)
+        add_stat(self.user, "active_hours", 5, month=4)
+        add_stat(self.user, "active_hours", 7, month=5)
+        add_stat(self.user, "pvp_biggest_kill", 900, month=4, item_id=24690, item_name="Vulture")
+        add_stat(self.user, "pvp_biggest_kill", 500, month=5, item_id=24690, item_name="Vulture")
+        add_stat(self.user, "market_biggest_sale", 300, item_name="Tritanium")
+        add_stat(self.user, "market_biggest_sale", 800, character_id=11)
+        # another year
+        add_stat(self.user, "pvp_biggest_loss", 99, year=2025)
+
+        self.assertEqual(
+            self.highlights(),
+            [
+                ("Longest streak", "", 4, "days"),
+                ("Most active month", "May", 7, "hours"),
+                ("Biggest kill", "Vulture", 900, "ISK"),
+                ("Biggest sale", "", 800, "ISK"),
+            ],
+        )
+
+    def test_a_tie_goes_to_the_earlier_month_and_one_day_is_singular(self):
+        add_stat(self.user, "active_day", 1, month=9, item_id=3)
+        add_stat(self.user, "active_hours", 1, month=9)
+        add_stat(self.user, "active_hours", 1, month=2)
+
+        self.assertEqual(
+            self.highlights(), [("Longest streak", "", 1, "day"), ("Most active month", "February", 1, "hour")]
+        )
+
+    def test_shown_as_a_card_and_a_slide_after_the_intro(self):
+        add_stat(self.user, "isk_earned", 100)
+        add_stat(self.user, "pvp_biggest_kill", 900, item_id=24690, item_name="Vulture")
+
+        response = self.client.get(self.review_url(self.user))
+
+        self.assertContains(response, "Highlights", count=2)
+        self.assertContains(response, "Vulture", count=2)
+        # intro, highlights, ISK earned, end
+        self.assertContains(response, 'class="carousel-item', count=4)
 
 
 class RankingTest(ReviewTestCase):
@@ -367,5 +419,15 @@ class StatusTest(SnapshotTestCase):
             [(year, month, bool(built)) for year, month, built in response.context["snapshots"]],
             [(2025, 12, False), (2026, 1, False), (2026, 2, False), (2026, 3, False), (2026, 4, False), (2026, 5, True), (2026, 6, False)],
         )
-        self.assertContains(response, "1,234")
+        self.assertContains(response, '<td class="text-end">1.234</td>', html=True)
         self.assertContains(response, "Not built")
+
+
+class DottedTests(TestCase):
+    def test_groups_whole_numbers_with_dots_in_every_language(self):
+        for language in ("en", "de"):
+            with translation.override(language):
+                self.assertEqual(
+                    [dotted(v) for v in (1234567, Decimal("2499.5"), -1000, 0, None, "")],
+                    ["1.234.567", "2.500", "-1.000", "0", "", ""],
+                )

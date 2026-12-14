@@ -100,6 +100,9 @@ class ZkillKill(models.Model):
     # null when the killmail does not name them; no weapon on a loss
     ship_type_id = models.PositiveIntegerField(null=True, blank=True)
     weapon_type_id = models.PositiveIntegerField(null=True, blank=True)
+    # the biggest kill names it; on a loss it is our own ship. Null: fetched
+    # before it was stored, so the next fetch takes the killmail again
+    victim_ship_type_id = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         default_permissions = ()

@@ -1,15 +1,16 @@
 """The yearly review read from the monthly snapshots."""
 
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 from typing import NamedTuple
 
 from corptools.models import TypePrice
 from eve_sde.models import ItemType
 from django.contrib.auth.models import User
 from django.db.models import Sum
-from django.utils.dates import WEEKDAYS
+from django.utils.dates import MONTHS, WEEKDAYS
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from eos_wrapped.models import Share, Stat
 
@@ -110,6 +111,16 @@ CARDS = (
     ),
 )
 
+# (label, metric): the largest single value of the year, not the sum of its months
+BIGGEST = (
+    (_("Biggest kill"), "pvp_biggest_kill"),
+    (_("Biggest loss"), "pvp_biggest_loss"),
+    (_("Biggest purchase"), "market_biggest_buy"),
+    (_("Biggest sale"), "market_biggest_sale"),
+)
+# read by highlights() only: a sum over the months would be meaningless
+RECORDS = ("active_day", *(metric for _, metric in BIGGEST))
+
 RANKINGS = (
     Figure(_("ISK earned"), "isk_earned", ISK),
     Figure(_("Ratting ISK"), "ratting_isk", ISK),
@@ -133,7 +144,13 @@ def year_sums(stats, year, by):
     total before the year.
     """
     sums = defaultdict(lambda: defaultdict(Counter))
-    rows = stats.filter(year=year).values(by, "metric", "item_id", "item_name").annotate(total=Sum("value")).order_by()
+    rows = (
+        stats.filter(year=year)
+        .exclude(metric__in=RECORDS)
+        .values(by, "metric", "item_id", "item_name")
+        .annotate(total=Sum("value"))
+        .order_by()
+    )
     for row in rows:
         sums[row[by]][row["metric"]][row["item_id"], row["item_name"]] += row["total"]
     return sums, add_mining(sums), add_skill_gain(sums, stats, year, by)
@@ -194,6 +211,41 @@ def favourite_time(slots):
     return {"weekday": WEEKDAYS[slot // 24], "hour": slot % 24, "until": slot % 24 + 1}
 
 
+def longest_streak(days):
+    best = run = 0
+    previous = None
+    for day in sorted(days):
+        run = run + 1 if previous == day - timedelta(days=1) else 1
+        best = max(best, run)
+        previous = day
+    return best
+
+
+def highlights(stats, year):
+    """(label, detail, value, unit) for each record of the year the main has."""
+    days, hours, best = set(), Counter(), {}
+    rows = stats.filter(year=year, metric__in=(*RECORDS, "active_hours")).values_list(
+        "metric", "month", "item_id", "item_name", "value"
+    )
+    for metric, month, item_id, item_name, value in rows:
+        if metric == "active_day":
+            days.add(date(year, month, item_id))
+        elif metric == "active_hours":
+            hours[month] += value
+        elif value > best.get(metric, ("", 0))[1]:
+            best[metric] = item_name, value
+    records = []
+    if days:
+        streak = longest_streak(days)
+        records.append((_("Longest streak"), "", streak, ngettext("day", "days", streak)))
+    if hours:
+        # a tie goes to the earlier month, not to whichever row came first
+        month = max(sorted(hours), key=hours.get)
+        records.append((_("Most active month"), MONTHS[month], hours[month], ngettext("hour", "hours", hours[month])))
+    records += [(label, *best[metric], ISK) for label, metric in BIGGEST if metric in best]
+    return records
+
+
 def page(user, year, own):
     """Everything the review page of one main shows; per character only on its own page."""
     stats = Stat.objects.filter(user=user)
@@ -224,6 +276,7 @@ def page(user, year, own):
         "has_data": bool(by_character),
         "cards": cards,
         "favourite_time": favourite_time(total["active_slot"]),
+        "highlights": highlights(stats, year),
         "skills_since": min(since.values(), default=None),
         "unpriced": sorted(unpriced),
     }

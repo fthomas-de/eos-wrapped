@@ -93,6 +93,23 @@ section.
   December 2025 as well.
 - Favourite NPC: kills per NPC type from `CharacterBountyStat`, month by
   the date of its journal entry.
+- Highlights (2026-12-14), a card of their own and a slide after the
+  intro. Records are the largest single value of the year, never a sum of
+  months:
+  - Longest streak: consecutive active days (the activity rules above,
+    no login history exists), across months; the snapshot stores each
+    active day (`active_day`, item_id = day of the month).
+  - Most active month: the month with the most active hours; a tie goes
+    to the earlier month.
+  - Biggest kill and loss: the most valuable killmail per main, with the
+    victim's ship (on a loss our own). The ship is stored per killmail
+    (`victim_ship_type_id`); killmails fetched before it are fetched again
+    once and filled in, none is deleted.
+  - Biggest purchase and sale: the largest single `market_transaction`
+    entry per character (quantity × price, as booked). The item comes from
+    the text corptools writes into the entry's reason
+    ("<quantity>x <item> @ <price> ISK") when it matched ESI's
+    transactions; without it only the amount shows.
 
 ## Production
 

@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-14
+
+### Added
+
+- The story turns with the mouse wheel and the touchpad, not only with the
+  arrows and arrow keys; Bootstrap's carousel ignores the wheel. One
+  touchpad swipe fires dozens of wheel events, so a gesture (events less
+  than 300 ms apart) turns at most one slide, and the rest of it does not
+  scroll the new slide. A slide taller than the window scrolls first: only
+  a gesture that starts at its top or bottom turns it. Needs
+  `collectstatic` on install.
+- Highlights, as a card and as a story slide after the intro: longest
+  streak of active days, most active month, biggest kill and loss
+  (zKillboard, with the ship) and biggest single purchase and sale on the
+  market. They are the largest value of the year, not a sum: the page
+  reads them apart from the cards, which add up the months. The streak
+  runs across months, so the snapshot now stores each active day, not
+  only their number. The market item comes from the text corptools
+  writes into a matched transaction; without it the amount shows alone.
+  Needs a backfill of the year's months on install.
+- The victim's ship is stored per killmail (migration 0003). Killmails
+  fetched before had none and would never get it, since a fetch stops at
+  what it already has; such rows no longer count as had, so the next run
+  fetches each character from the start of the year again once and fills
+  them in (`bulk_create` with `update_conflicts` instead of
+  `ignore_conflicts`). Nothing is deleted.
+
+### Changed
+
+- Numbers are grouped with dots (1.234.567) in every language; they
+  followed the user's language before, which gave commas in English. A
+  filter of our own (`dotted`) replaces `floatformat:"0g"` on the review,
+  the story, the ranking and the Status page. The Status test now looks
+  for the table cell: `1.234` alone also occurred elsewhere on the page
+  and passed with commas.
+
 ## [0.0.11] - 2026-12-14
 
 ### Added

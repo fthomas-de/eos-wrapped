@@ -379,7 +379,7 @@ class NpcKillsTest(SnapshotTestCase):
 
 
 class PvpTest(SnapshotTestCase):
-    def kill(self, character_id, killmail_id, is_loss=False, value=100, ship=587, weapon=2873, at=MAY):
+    def kill(self, character_id, killmail_id, is_loss=False, value=100, ship=587, weapon=2873, at=MAY, victim=None):
         ZkillKill.objects.create(
             killmail_id=killmail_id,
             killmail_hash="h",
@@ -389,6 +389,7 @@ class PvpTest(SnapshotTestCase):
             value=value,
             ship_type_id=ship,
             weapon_type_id=None if is_loss else weapon,
+            victim_ship_type_id=victim,
         )
 
     def setUp(self):
@@ -416,6 +417,22 @@ class PvpTest(SnapshotTestCase):
         self.assertEqual(stats("pvp_isk_lost"), [("pilot", 1, "", 40)])
         self.assertEqual(stats("pvp_ships"), [("pilot", 1, "", 1), ("pilot", 1, "Rifter", 1)])
         self.assertEqual(stats("pvp_weapons"), [("pilot", 1, "Autocannon", 2)])
+
+    def test_keeps_the_biggest_kill_and_loss_with_the_victim_ship_on_the_main(self):
+        ItemType.objects.create(id=670, name="Capsule")
+        ItemType.objects.create(id=24690, name="Vulture")
+        self.kill(1, 10, value=500, victim=670)
+        self.kill(2, 11, value=900, victim=24690)
+        self.kill(2, 12, is_loss=True, value=40, victim=587)
+        self.kill(1, 13, is_loss=True, value=60, victim=587)
+        # fetched before the victim's ship was stored
+        self.kill(1, 14, is_loss=True, value=30)
+        self.kill(1, 15, value=9999, at=JUNE, victim=670)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("pvp_biggest_kill"), [("pilot", 1, "Vulture", 900)])
+        self.assertEqual(stats("pvp_biggest_loss"), [("pilot", 1, "Rifter", 60)])
 
 
 def at(day, hour, minute=0):
@@ -459,9 +476,37 @@ class ActivityTest(SnapshotTestCase):
         self.assertEqual(stats("active_days"), [("pilot", 1, "", 5)])
         self.assertEqual(stats("active_hours"), [("pilot", 1, "", 4)])
         self.assertEqual(
+            sorted(Stat.objects.filter(metric="active_day").values_list("character_id", "item_id", "value")),
+            [(1, 10, 1), (1, 12, 1), (1, 13, 1), (1, 14, 1), (1, 17, 1)],
+        )
+        self.assertEqual(
             sorted(Stat.objects.filter(metric="active_slot").values_list("item_id", "value")),
             [(1 * 24 + 21, 1), (2 * 24 + 8, 1), (6 * 24 + 20, 2)],
         )
+
+
+class MarketTest(SnapshotTestCase):
+    def trade(self, audit, amount, reason=None, ref_type="market_transaction", date=MAY):
+        entry = add_entry(audit, amount, ref_type, date=date)
+        entry.reason = reason
+        entry.save()
+
+    def test_keeps_the_biggest_sale_and_purchase_per_character_with_the_item(self):
+        alt = create_character(self.user, 2, OTHER_ALLIANCE_ID)
+        self.trade(self.main, 500, "5x Tritanium @ 100.00 ISK")
+        self.trade(self.main, 2000, "1x Rifter @ 2,000.00 ISK")
+        self.trade(self.main, -300, "3x Pyerite @ 100.00 ISK")
+        self.trade(self.main, -700)
+        self.trade(alt, 800, "")
+        # not a single trade, or not in the month
+        self.trade(self.main, 9999, "", ref_type="player_donation")
+        self.trade(self.main, -9999, "", ref_type="contract_price")
+        self.trade(self.main, 9999, "1x Raven @ 9,999.00 ISK", date=JUNE)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("market_biggest_sale"), [("pilot", 1, "Rifter", 2000), ("pilot", 2, "", 800)])
+        self.assertEqual(stats("market_biggest_buy"), [("pilot", 1, "", 700)])
 
 
 class SnapshotMonthTest(SnapshotTestCase):

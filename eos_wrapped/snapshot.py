@@ -1,3 +1,4 @@
+import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
@@ -224,14 +225,18 @@ def pvp_stats(users, start, end):
     makes it one.
     """
     mains = mains_of(users)
-    kills =ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end).values_list(
-        "character_id", "killmail_id", "is_loss", "value", "ship_type_id", "weapon_type_id"
+    kills = ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end).values_list(
+        "character_id", "killmail_id", "is_loss", "value", "ship_type_id", "weapon_type_id", "victim_ship_type_id"
     )
     sides = {}
     flown = set()
-    for character_id, killmail_id, is_loss, value, ship_type_id, weapon_type_id in kills:
+    biggest = {}
+    for character_id, killmail_id, is_loss, value, ship_type_id, weapon_type_id, victim_ship_type_id in kills:
         main_character = mains[character_id]
         sides[main_character, killmail_id, is_loss] = value
+        record = main_character, "pvp_biggest_loss" if is_loss else "pvp_biggest_kill"
+        if value > biggest.get(record, (0,))[0]:
+            biggest[record] = value, victim_ship_type_id or 0
         if not is_loss:
             flown.add((main_character, killmail_id, "pvp_ships", ship_type_id))
             flown.add((main_character, killmail_id, "pvp_weapons", weapon_type_id))
@@ -243,6 +248,8 @@ def pvp_stats(users, start, end):
     for main_character, _, metric, type_id in flown:
         if type_id:
             totals[main_character, metric, type_id] += 1
+    for (main_character, metric), (value, type_id) in biggest.items():
+        totals[main_character, metric, type_id] = value
     # the sums carry type 0, which the SDE has too, as "#System"
     names = dict(ItemType.objects.filter(id__in={key[2] for key in totals if key[2]}).values_list("id", "name"))
     for (main_character, metric, type_id), value in totals.items():
@@ -257,7 +264,9 @@ def distinct(queryset, *fields):
 def activity_stats(users, start, end):
     """Active days and hours, once per main and stored on the main.
 
-    An hour with two alts online is one hour. active_slot counts the active
+    An hour with two alts online is one hour. active_day marks each active
+    day (item_id = day of the month), for the longest streak across months.
+    active_slot counts the active
     hours per weekday and hour (EVE time), item_id = weekday * 24 + hour,
     Monday = 0; the page takes the largest as the favourite time.
     """
@@ -283,11 +292,63 @@ def activity_stats(users, start, end):
         days[main].update(hour.date() for hour in main_hours)
     for main, main_days in days.items():
         yield stat(main, "active_days", len(main_days))
+        for day in main_days:
+            yield stat(main, "active_day", 1, item_id=day.day)
         main_hours = hours.get(main, ())
         if main_hours:
             yield stat(main, "active_hours", len(main_hours))
         for slot, count in Counter(hour.weekday() * 24 + hour.hour for hour in main_hours).items():
             yield stat(main, "active_slot", count, item_id=slot)
+
+
+def item_traded(reason):
+    """The item from corptools' text "<quantity>x <item> @ <price> ISK"; "" when it wrote none."""
+    match = re.match(r"\d+x (.+) @ ", reason or "")
+    return match[1] if match else ""
+
+
+def market_stats(users, start, end):
+    """The largest single sale and purchase per character.
+
+    The journal has no item: corptools writes it into the reason of the
+    market transactions it matched with ESI's transaction list, the others
+    stay without one.
+    """
+    trades = CharacterWalletJournalEntry.objects.filter(
+        character=OuterRef("pk"), ref_type="market_transaction", date__gte=start, date__lt=end
+    )
+    # pk settles a tie, so amount and reason come from the same entry
+    sale = trades.filter(amount__gt=0).order_by("-amount", "pk")
+    purchase = trades.filter(amount__lt=0).order_by("amount", "pk")
+    rows = (
+        CharacterAudit.objects.filter(character__character_ownership__user__in=users)
+        .annotate(
+            sale=Subquery(sale.values("amount")[:1]),
+            sale_reason=Subquery(sale.values("reason")[:1]),
+            purchase=Subquery(purchase.values("amount")[:1]),
+            purchase_reason=Subquery(purchase.values("reason")[:1]),
+        )
+        .filter(Q(sale__isnull=False) | Q(purchase__isnull=False))
+        .values(
+            "character__character_ownership__user_id",
+            "character__character_id",
+            "character__character_name",
+            "sale",
+            "sale_reason",
+            "purchase",
+            "purchase_reason",
+        )
+    )
+    for row in rows:
+        character = (
+            row["character__character_ownership__user_id"],
+            row["character__character_id"],
+            row["character__character_name"],
+        )
+        if row["sale"]:
+            yield stat(character, "market_biggest_sale", row["sale"], item_traded(row["sale_reason"]))
+        if row["purchase"]:
+            yield stat(character, "market_biggest_buy", -row["purchase"], item_traded(row["purchase_reason"]))
 
 
 def stat(character, metric, value, item_name="", item_id=0):
@@ -310,7 +371,17 @@ def build_month(year, month):
     users = included_users()
     stats = [
         row
-        for source in (journal_stats, mining_stats, industry_stats, contract_stats, skill_stats, npc_stats, pvp_stats, activity_stats)
+        for source in (
+            journal_stats,
+            mining_stats,
+            industry_stats,
+            contract_stats,
+            skill_stats,
+            npc_stats,
+            pvp_stats,
+            activity_stats,
+            market_stats,
+        )
         for row in source(users, start, end)
     ]
     for row in stats:

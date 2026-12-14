@@ -47,12 +47,17 @@ def to_row(character_id, killmail):
         value=round(killmail["zkb"]["totalValue"]),
         ship_type_id=me.get("ship_type_id"),
         weapon_type_id=None if is_loss else me.get("weapon_type_id"),
+        victim_ship_type_id=victim.get("ship_type_id"),
     )
 
 
 def fetch_character(character_id):
     """Store the character's new kills and losses; newest first, so stop at what we have."""
-    newest = ZkillKill.objects.filter(character_id=character_id).aggregate(Max("killed_at"))["killed_at__max"]
+    # rows from before the victim's ship was stored do not count as had: the
+    # next fetch takes them again and fills it in
+    newest = ZkillKill.objects.filter(character_id=character_id, victim_ship_type_id__isnull=False).aggregate(
+        Max("killed_at")
+    )["killed_at__max"]
     since = max(FIRST_DAY, newest - LATE) if newest else FIRST_DAY
     rows = []
     for page in range(1, MAX_PAGES + 1):
@@ -60,4 +65,9 @@ def fetch_character(character_id):
         if len(rows) < page * PAGE_SIZE or rows[-1].killed_at < since:
             break
     # all pages first: a failed page stores nothing, so the next run starts from the same point
-    ZkillKill.objects.bulk_create([r for r in rows if r.killed_at >= since], batch_size=1000, ignore_conflicts=True)
+    ZkillKill.objects.bulk_create(
+        [r for r in rows if r.killed_at >= since],
+        batch_size=1000,
+        update_conflicts=True,
+        update_fields=["victim_ship_type_id"],
+    )

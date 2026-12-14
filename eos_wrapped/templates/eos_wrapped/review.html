@@ -1,5 +1,6 @@
 {% extends "eos_wrapped/base.html" %}
 {% load i18n %}
+{% load eos_wrapped %}
 {% load evelinks %}
 {% load static %}
 {% load sri %}
@@ -74,6 +75,25 @@
         <div class="alert alert-info">{% translate "There is no data for this year yet. The review is built every night." %}</div>
     {% else %}
         <div class="row row-cols-1 row-cols-lg-2 g-3">
+            {% if highlights %}
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-header">{% translate "Highlights" %}</div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                {% for label, detail, value, unit in highlights %}
+                                    <dt class="col-5">{{ label }}</dt>
+                                    <dd class="col-7 text-end">
+                                        {% if detail %}<span class="text-body-secondary">{{ detail }}</span>{% endif %}
+                                        <span class="text-nowrap">{{ value|dotted }} {{ unit }}</span>
+                                    </dd>
+                                {% endfor %}
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
             {% for entry in cards %}
                 <div class="col">
                     <div class="card h-100">
@@ -82,7 +102,7 @@
                             <dl class="row mb-0">
                                 {% for label, value, unit in entry.figures %}
                                     <dt class="col-7">{{ label }}</dt>
-                                    <dd class="col-5 text-end text-nowrap">{{ value|floatformat:"0g" }} {{ unit }}</dd>
+                                    <dd class="col-5 text-end text-nowrap">{{ value|dotted }} {{ unit }}</dd>
                                 {% endfor %}
 
                                 {% if entry.card.key == "skills" and skills_since %}
@@ -121,7 +141,7 @@
                                             {% for item_id, name, value in rows %}
                                                 <tr>
                                                     <td>{{ name }}</td>
-                                                    <td class="text-end text-nowrap">{{ value|floatformat:"0g" }}</td>
+                                                    <td class="text-end text-nowrap">{{ value|dotted }}</td>
                                                 </tr>
                                             {% endfor %}
                                         </tbody>
@@ -150,7 +170,7 @@
                                                 <tr>
                                                     <td>{{ name }}</td>
                                                     {% for value in values %}
-                                                        <td class="text-end">{{ value|floatformat:"0g" }}</td>
+                                                        <td class="text-end">{{ value|dotted }}</td>
                                                     {% endfor %}
                                                 </tr>
                                             {% endfor %}
@@ -183,6 +203,22 @@
                                 </div>
                             </div>
 
+                            {% if highlights %}
+                                <div class="carousel-item">
+                                    <div class="eos-wrapped-story-slide">
+                                        <p class="eos-wrapped-story-kicker">{% translate "Highlights" %}</p>
+                                        <div class="eos-wrapped-story-figures">
+                                            {% for label, detail, value, unit in highlights %}
+                                                <div class="eos-wrapped-story-figure">
+                                                    <span class="eos-wrapped-story-number">{{ value|dotted }} {{ unit }}</span>
+                                                    <span class="eos-wrapped-story-label">{{ label }}{% if detail %}: {{ detail }}{% endif %}</span>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
                             {% for entry in cards %}
                                 {% if not entry.empty %}
                                     <div class="carousel-item">
@@ -192,7 +228,7 @@
                                                 {% for label, value, unit in entry.figures %}
                                                     {% if value %}
                                                         <div class="eos-wrapped-story-figure">
-                                                            <span class="eos-wrapped-story-number">{{ value|floatformat:"0g" }} {{ unit }}</span>
+                                                            <span class="eos-wrapped-story-number">{{ value|dotted }} {{ unit }}</span>
                                                             <span class="eos-wrapped-story-label">{{ label }}</span>
                                                         </div>
                                                     {% endif %}

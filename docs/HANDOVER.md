@@ -17,7 +17,9 @@ one section), not at session start.
   `basic_access`; beat confirmed both tasks enabled). `purge_old_wallet_data`
   is not scheduled there.
 - Not deployed yet: `0.0.8` to `0.0.11`. Prod steps, all at once:
-  install `v0.0.11`, `python manage.py migrate eos_wrapped` (0002),
+  install `v0.0.11`, `python manage.py migrate eos_wrapped` (0002; the
+  unreleased highlights add 0003, and the next zKillboard run then fetches
+  every character from 2026-01-01 again to fill in the victim's ship),
   `collectstatic` (the banners for 2025-2028 and the story's
   `story.js`/`story.css` are new), restart AA, workers and beat, then give `eos_wrapped | general |
   Can view the zKillboard and snapshot status` to the admins.
