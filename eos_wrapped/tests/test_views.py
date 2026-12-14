@@ -164,7 +164,10 @@ class RankingTest(ReviewTestCase):
         Share.objects.create(user=third, year=2026)
         figure, rows = reviews.ranking(2026)[0]
         self.assertEqual(figure.metric, "isk_earned")
-        self.assertEqual([(name, value) for _, name, value in rows], [("Character 3", 300), ("Character 1", 100)])
+        self.assertEqual(
+            [(character_id, name, value) for _, character_id, name, value in rows],
+            [(3, "Character 3", 300), (1, "Character 1", 100)],
+        )
 
     def test_page_renders(self):
         Share.objects.create(user=self.user, year=2026)
@@ -172,6 +175,92 @@ class RankingTest(ReviewTestCase):
         response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Character 1")
+        # the navbar shows the logged-in user's portrait too, but at size 64
+        self.assertContains(response, "characters/1/portrait?size=32")
+
+
+class FavouriteShipTest(ReviewTestCase):
+    def test_shows_the_most_flown_ship_large(self):
+        # without a figure the PvP card counts as empty and is hidden
+        add_stat(self.user, "pvp_kills", 4)
+        add_stat(self.user, "pvp_ships", 1, item_id=603, item_name="Merlin")
+        add_stat(self.user, "pvp_ships", 3, item_id=587, item_name="Rifter")
+        response = self.client.get(self.review_url(self.user))
+        self.assertContains(response, "types/587/render?size=256")
+        self.assertNotContains(response, "types/603/render")
+
+
+class StoryTest(ReviewTestCase):
+    def test_one_slide_per_card_with_data_between_intro_and_end(self):
+        add_stat(self.user, "isk_earned", 100)
+        add_stat(self.user, "pvp_kills", 4)
+        add_stat(self.user, "pvp_ships", 3, item_id=587, item_name="Rifter")
+        # with the empty cards shown too: they still get no slide
+        response = self.client.get(self.review_url(self.user) + "?empty=1")
+        self.assertContains(response, 'data-bs-target="#eos-wrapped-story"')
+        self.assertContains(response, 'class="carousel-item', count=4)
+        # once in the PvP card, once on its slide
+        self.assertContains(response, "types/587/render?size=256", count=2)
+
+    def test_activity_slide_shows_the_favourite_time(self):
+        add_stat(self.user, "active_hours", 3)
+        add_stat(self.user, "active_slot", 3, item_id=2 * 24 + 20)
+        response = self.client.get(self.review_url(self.user))
+        self.assertContains(response, "20:00-21:00", count=2)
+
+    def test_shared_page_has_it_too(self):
+        add_stat(self.other, "isk_earned", 100, character_id=2)
+        Share.objects.create(user=self.other, year=2026)
+        response = self.client.get(self.review_url(self.other))
+        self.assertContains(response, 'id="eos-wrapped-story"')
+
+    def test_scripts_carry_their_hash(self):
+        # sri_static writes the attributes in no fixed order
+        add_stat(self.user, "isk_earned", 100)
+        content = self.client.get(self.review_url(self.user)).content.decode()
+        self.assertRegex(content, r'<script(?=[^>]*integrity="sha)[^>]*eos_wrapped/story\.[0-9a-f]+\.js"')
+        self.assertRegex(content, r'<link(?=[^>]*integrity="sha)[^>]*eos_wrapped/story\.[0-9a-f]+\.css"')
+
+    def test_nothing_without_data(self):
+        response = self.client.get(self.review_url(self.user))
+        self.assertNotContains(response, "eos-wrapped-story")
+        self.assertNotContains(response, "eos_wrapped/story")
+
+
+class HeaderTest(ReviewTestCase):
+    def test_shows_portrait_and_logos_of_the_main(self):
+        response = self.client.get(self.review_url(self.user))
+        # the navbar shows the logged-in main at size 64; the header's sizes are its own
+        self.assertContains(response, "images.evetech.net/characters/1/portrait?size=128")
+        self.assertContains(response, "images.evetech.net/corporations/98000001/logo?size=32")
+        self.assertContains(response, "images.evetech.net/alliances/")
+
+    def test_no_alliance_logo_without_an_alliance(self):
+        loner, _ = create_main("loner", 4, alliance_id=None)
+        loner.user_permissions.add(Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped"))
+        self.client.force_login(loner)
+        response = self.client.get(self.review_url(loner))
+        self.assertContains(response, "images.evetech.net/characters/4/portrait?size=128")
+        # the filter gives an empty URL for no alliance: a broken image, not a missing one
+        self.assertNotContains(response, 'src=""')
+
+
+class BannerTest(ReviewTestCase):
+    def test_review_and_ranking_show_the_years_banner_instead_of_the_page_header(self):
+        for url in (self.review_url(self.user), reverse("eos_wrapped:ranking", args=[2026])):
+            response = self.client.get(url)
+            # the manifest storage puts a hash between name and extension
+            self.assertContains(response, "eos_wrapped/banner-2026.")
+            self.assertNotContains(response, "aa-page-header")
+
+    def test_a_year_without_its_own_file_shows_the_page_header(self):
+        for url in (
+            reverse("eos_wrapped:review", args=[2025, self.user.pk]),
+            reverse("eos_wrapped:ranking", args=[2025]),
+        ):
+            response = self.client.get(url)
+            self.assertNotContains(response, "banner-")
+            self.assertContains(response, "aa-page-header")
 
 
 # the page reads the fetch lock from the cache, which is the dev instance's Redis
@@ -209,6 +298,10 @@ class StatusTest(SnapshotTestCase):
         self.assertNotContains(
             self.client.get(reverse("eos_wrapped:review", args=[2026, reader.pk])), reverse("eos_wrapped:status")
         )
+
+    @mock.patch("eos_wrapped.views.finders.find", return_value="/any/banner.webp")
+    def test_shows_no_banner(self, _find):
+        self.assertNotContains(self.page(), "banner-")
 
     def test_navbar_links_the_page_with_the_permission(self):
         response = self.client.get(reverse("eos_wrapped:review", args=[2026, self.user.pk]))

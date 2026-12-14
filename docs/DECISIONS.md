@@ -103,6 +103,23 @@ section.
   separate rollout file). Older months are built with the management
   command `eos_wrapped_backfill`, not a shell one-liner.
 
+## Story mode
+
+- Full-screen slides in the style of Spotify Wrapped in front of the
+  review's cards. They have a look of their own (gradients, large type,
+  a fade-in) - a deliberate exception to "No custom theme" in `CLAUDE.md`,
+  limited to the overlay: every rule in `story.css` is scoped to
+  `.eos-wrapped-story`, the rest of the page stays Alliance Auth standard.
+  The mechanics are Bootstrap's (fullscreen modal, carousel), which bring
+  keyboard, swipe and focus handling and drop their transitions under
+  `prefers-reduced-motion`; the fade-in only runs without it.
+- One slide per card with data, built from the same cards as the page, so
+  a new card gets its slide on its own; an intro (portrait, banner) before,
+  an end slide after.
+- Starts on its own on the first visit of a page in a browser
+  (`localStorage`), afterwards with "Play story"; "Skip" ends it at any
+  time. On the own page and on shared pages alike.
+
 ## Later
 
 - Logins and LP are current values only (`CharacterAudit.total_logins`,

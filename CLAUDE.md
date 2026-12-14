@@ -86,7 +86,8 @@ English everywhere in the code, including comments and docstrings.
 
 Templates use the Alliance Auth standard style unchanged: its Bootstrap 5
 classes, its bundles, `{% load sri %}` with `{% sri_static %}` for our own
-scripts. No custom theme. Prefer an Alliance Auth or corptools pattern over
+scripts. No custom theme (one exception: the story mode, see
+`docs/DECISIONS.md`). Prefer an Alliance Auth or corptools pattern over
 inventing one.
 
 JavaScript and CSS live in `eos_wrapped/static/eos_wrapped/`, never inline in a

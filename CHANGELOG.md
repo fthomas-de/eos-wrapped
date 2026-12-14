@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.10] - 2026-12-14
+
+### Added
+
+- A banner above the review and the ranking page. The year is part of the
+  picture, so each year has its own file
+  (`static/eos_wrapped/banner-<year>.webp`); a year without one shows no
+  banner instead of the wrong year. The banner replaces the page header
+  ("Wrapped" and the year), which would only repeat it; a year without a
+  banner keeps the header. The Status page shows none. Needs
+  `collectstatic` on install.
+- The review page's header shows the main's portrait, with the logo and
+  name of its Corporation and Alliance, from the EVE image server through
+  Alliance Auth's `evelinks` filters. A main without an Alliance gets no
+  Alliance logo rather than an empty image.
+- The PvP card shows the most flown ship as a large render above
+  "Favourite ships". The top lists now keep the type id the snapshot
+  stores instead of dropping it, which the image server needs.
+- The ranking shows a small portrait of each main next to its name.
+- Story mode: full-screen slides in front of the review, one per card with
+  data, between an intro with the main's portrait and an end slide. Plays
+  on the first visit of a page in a browser, then with "Play story";
+  "Skip" ends it. Without animation under `prefers-reduced-motion`. Its
+  own look is limited to the overlay (`docs/DECISIONS.md`, *Story mode*).
+  Needs `collectstatic` on install.
+
 ## [0.0.9] - 2026-12-14
 
 ### Added

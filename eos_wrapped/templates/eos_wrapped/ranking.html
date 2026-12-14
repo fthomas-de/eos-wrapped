@@ -1,5 +1,6 @@
 {% extends "eos_wrapped/base.html" %}
 {% load i18n %}
+{% load evelinks %}
 
 {% block details %}
     <p class="text-body-secondary">{% translate "Only players who shared their review are listed." %}</p>
@@ -13,11 +14,15 @@
                         {% if rows %}
                             <table class="table table-sm mb-0">
                                 <tbody>
-                                    {% for user_id, name, value in rows %}
+                                    {% for user_id, character_id, name, value in rows %}
                                         <tr>
                                             <td>{{ forloop.counter }}.</td>
                                             {# w-100 keeps the rank and value columns as narrow as their content #}
-                                            <td class="w-100"><a href="{% url 'eos_wrapped:review' year user_id %}">{{ name }}</a></td>
+                                            <td class="w-100">
+                                                {# the name follows the portrait: alt text would only repeat it #}
+                                                <img src="{{ character_id|character_portrait_url:32 }}" class="rounded-circle me-1" width="24" height="24" alt="">
+                                                <a href="{% url 'eos_wrapped:review' year user_id %}">{{ name }}</a>
+                                            </td>
                                             <td class="text-end text-nowrap">{{ value|floatformat:"0g" }} {{ figure.unit }}</td>
                                         </tr>
                                     {% endfor %}

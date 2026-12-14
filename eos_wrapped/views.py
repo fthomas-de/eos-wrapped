@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.models import User
+from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -24,6 +25,12 @@ def access(view):
     return login_required(permission_required("eos_wrapped.basic_access")(view))
 
 
+def banner(year):
+    # the year is part of the picture: a year without its own file shows none rather than the wrong one
+    path = f"eos_wrapped/banner-{year}.webp"
+    return path if finders.find(path) else None
+
+
 @access
 def index(request):
     return redirect("eos_wrapped:review", timezone.now().year, request.user.pk)
@@ -42,8 +49,10 @@ def review(request, year, user_id):
     show_empty = request.GET.get("empty") == "1"
     context = {
         "year": year,
+        "banner": banner(year),
         "own": own,
         "shared": shared,
+        "main": main,
         "main_name": main.character_name if main else user.username,
         **page,
         "cards": [entry for entry in page["cards"] if show_empty or not entry["empty"]],
@@ -55,7 +64,8 @@ def review(request, year, user_id):
 
 @access
 def ranking(request, year):
-    return render(request, "eos_wrapped/ranking.html", {"year": year, "rankings": reviews.ranking(year)})
+    context = {"year": year, "banner": banner(year), "rankings": reviews.ranking(year)}
+    return render(request, "eos_wrapped/ranking.html", context)
 
 
 @login_required

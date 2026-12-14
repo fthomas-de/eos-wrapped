@@ -183,7 +183,7 @@ def figure_value(metrics, figure):
 
 
 def top(items, count):
-    return sorted(((name, value) for (_, name), value in items.items() if value), key=lambda row: -row[1])[:count]
+    return sorted(((item_id, name, value) for (item_id, name), value in items.items() if value), key=lambda row: -row[2])[:count]
 
 
 def favourite_time(slots):
@@ -209,7 +209,7 @@ def page(user, year, own):
         entry = {
             "card": card,
             "figures": [(figure.label, figure_value(total, figure), figure.unit) for figure in card.figures],
-            "tops": [(title, top(total[metric], TOP)) for metric, title in card.tops],
+            "tops": [(metric, title, top(total[metric], TOP)) for metric, title in card.tops],
         }
         # every top list is a breakdown of one of the card's figures
         entry["empty"] = not any(value for _, value, _ in entry["figures"])
@@ -233,10 +233,15 @@ def ranking(year):
     """The best mains among those who shared, per figure."""
     shared = Share.objects.filter(year=year).values("user")
     by_user, _, _ = year_sums(Stat.objects.filter(user__in=shared), year, "user")
-    mains = dict(User.objects.filter(pk__in=by_user).values_list("pk", "profile__main_character__character_name"))
+    mains = {
+        pk: (character_id, name)
+        for pk, character_id, name in User.objects.filter(pk__in=by_user).values_list(
+            "pk", "profile__main_character__character_id", "profile__main_character__character_name"
+        )
+    }
     rankings = []
     for figure in RANKINGS:
         values = ((figure_value(metrics, figure), user_id) for user_id, metrics in by_user.items())
         best = sorted((row for row in values if row[0]), reverse=True)[:RANKED]
-        rankings.append((figure, [(user_id, mains[user_id], value) for value, user_id in best]))
+        rankings.append((figure, [(user_id, *mains[user_id], value) for value, user_id in best]))
     return rankings

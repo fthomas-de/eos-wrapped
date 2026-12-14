@@ -1,5 +1,6 @@
 {% extends "allianceauth/base-bs5.html" %}
 {% load i18n %}
+{% load static %}
 
 {% block page_title %}{% translate "Wrapped" %}{% endblock %}
 
@@ -20,8 +21,13 @@
 {% endblock %}
 
 {% block content %}
-    {% translate "Wrapped" as app_title %}
-    {% include "framework/header/page-header.html" with title=app_title subtitle=year %}
+    {# the banner carries title and year itself: the page header would only repeat them #}
+    {% if banner %}
+        <img src="{% static banner %}" class="img-fluid w-100 rounded mb-3" alt="{% blocktranslate %}My Wrapped {{ year }}{% endblocktranslate %}">
+    {% else %}
+        {% translate "Wrapped" as app_title %}
+        {% include "framework/header/page-header.html" with title=app_title subtitle=year %}
+    {% endif %}
 
     {% block details %}{% endblock %}
 {% endblock %}
