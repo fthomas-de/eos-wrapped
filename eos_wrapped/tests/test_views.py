@@ -6,6 +6,7 @@ from unittest import mock
 
 from corptools.models import TypePrice
 from eve_sde.models import ItemType
+from kombu.exceptions import OperationalError
 from django.contrib.auth.models import Permission
 from django.core.cache import cache
 from django.test import TestCase, override_settings
@@ -14,6 +15,7 @@ from django.utils import timezone, translation
 
 from eos_wrapped import review as reviews
 from eos_wrapped.models import Share, SnapshotMonth, Stat, ZkillCharacter, ZkillRun
+from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
 from eos_wrapped.tasks import LOCK_KEY
 from eos_wrapped.templatetags.eos_wrapped import dotted
 from eos_wrapped.tests.test_snapshot import SnapshotTestCase, create_character, create_main
@@ -437,6 +439,42 @@ class StatusTest(SnapshotTestCase):
         )
         self.assertContains(response, '<td class="text-end">1.234</td>', html=True)
         self.assertContains(response, "Not built")
+
+    def test_buttons_start_their_job(self):
+        for job, task in (("zkill", "fetch_zkill"), ("snapshot", "build_year")):
+            url = reverse("eos_wrapped:start_job", args=[job])
+            with self.subTest(job), mock.patch(f"eos_wrapped.views.{task}.delay") as delay:
+                self.assertContains(self.page(), f'action="{url}"')
+                self.assertContains(self.client.post(url, follow=True), "The job is queued.")
+                delay.assert_called_once_with()
+
+    def test_a_running_job_is_not_started_again(self):
+        self.start_run()
+        for job, task, lock in (("zkill", "fetch_zkill", LOCK_KEY), ("snapshot", "build_year", SNAPSHOT_LOCK_KEY)):
+            cache.add(lock, "lock")
+            with self.subTest(job), mock.patch(f"eos_wrapped.views.{task}.delay") as delay:
+                response = self.client.post(reverse("eos_wrapped:start_job", args=[job]), follow=True)
+                self.assertContains(response, "This job is already running.")
+                delay.assert_not_called()
+        self.assertContains(self.page(), " disabled>", count=2)
+
+    @mock.patch("eos_wrapped.views.fetch_zkill.delay", side_effect=OperationalError)
+    def test_a_dead_queue_is_reported(self, _delay):
+        response = self.client.post(reverse("eos_wrapped:start_job", args=["zkill"]), follow=True)
+
+        self.assertContains(response, "could not be started")
+
+    @mock.patch("eos_wrapped.views.build_year.delay")
+    def test_starting_needs_post_and_the_permission(self, delay):
+        url = reverse("eos_wrapped:start_job", args=["snapshot"])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertEqual(self.client.post(reverse("eos_wrapped:start_job", args=["other"])).status_code, 404)
+
+        reader, _ = create_main("reader", 7)
+        reader.user_permissions.add(Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped"))
+        self.client.force_login(reader)
+        self.assertEqual(self.client.post(url).status_code, 302)
+        delay.assert_not_called()
 
 
 class DottedTests(TestCase):

@@ -10,7 +10,7 @@ from allianceauth.eveonline.models import EveCharacter
 from allianceauth.services.hooks import get_extension_logger
 
 from eos_wrapped.models import ZkillCharacter, ZkillRun
-from eos_wrapped.snapshot import build_month, included_users
+from eos_wrapped.snapshot import build_months, included_users, year_months
 from eos_wrapped.zkill import fetch_character
 
 logger = get_extension_logger(__name__)
@@ -42,9 +42,14 @@ def build_snapshot():
     """
     today = timezone.now().date()
     previous = today.replace(day=1) - timedelta(days=1)
-    for day in (previous, today):
-        count = build_month(day.year, day.month)
-        logger.info("eos_wrapped: %s-%02d rebuilt, %s stats", day.year, day.month, count)
+    list(build_months([(previous.year, previous.month), (today.year, today.month)]))
+
+
+@shared_task
+def build_year():
+    """Rebuild every month of the running year, closed ones too; only ever started by hand."""
+    today = timezone.now().date()
+    list(build_months(year_months(today.year, today)))
 
 
 @shared_task

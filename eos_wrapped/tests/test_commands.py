@@ -2,12 +2,20 @@ from datetime import datetime, timezone
 from io import StringIO
 from unittest import mock
 
-from django.core.management import call_command
-from django.test import SimpleTestCase
+from django.core.cache import cache
+from django.core.management import CommandError, call_command
+from django.test import SimpleTestCase, override_settings
+
+from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
 
 
-@mock.patch("eos_wrapped.management.commands.eos_wrapped_backfill.build_month", return_value=7)
+@mock.patch("eos_wrapped.snapshot.build_month", return_value=7)
+# the lock lives in the cache, which is the dev instance's Redis
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
 class BackfillTest(SimpleTestCase):
+    def setUp(self):
+        cache.clear()
+
     def run_at(self, now, build_month):
         out = StringIO()
         with mock.patch("eos_wrapped.management.commands.eos_wrapped_backfill.timezone.now", return_value=now):
@@ -28,3 +36,10 @@ class BackfillTest(SimpleTestCase):
         _, out = self.run_at(datetime(2026, 1, 5, tzinfo=timezone.utc), build_month)
 
         self.assertEqual(out, "2025-12: 7 stats\n2026-01: 7 stats\n")
+
+    def test_says_so_when_another_build_runs(self, build_month):
+        cache.add(SNAPSHOT_LOCK_KEY, "lock")
+
+        with self.assertRaises(CommandError):
+            self.run_at(datetime(2026, 1, 5, tzinfo=timezone.utc), build_month)
+        build_month.assert_not_called()

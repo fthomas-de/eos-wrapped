@@ -14,13 +14,22 @@ from corptools.models import (
 from eve_sde.models import ItemType
 
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Count, F, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import TruncDate, TruncHour
 
 from allianceauth.eveonline.models import EveCharacter
+from allianceauth.services.hooks import get_extension_logger
 
 from eos_wrapped.models import SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
+
+logger = get_extension_logger(__name__)
+
+# two builds of one month at once would store its rows twice; renewed per month,
+# so a build killed by a worker restart blocks the next one for an hour at most
+SNAPSHOT_LOCK_KEY = "eos_wrapped-build_snapshot"
+SNAPSHOT_LOCK_TIMEOUT = 60 * 60
 
 # transfers, also between alts, would count the same ISK twice
 TRANSFER_REF_TYPES = ("player_donation", "corporation_account_withdrawal", "gm_cash_transfer")
@@ -439,3 +448,25 @@ def build_month(year, month):
         Stat.objects.bulk_create(stats, batch_size=1000)
         SnapshotMonth.objects.update_or_create(year=year, month=month, defaults={"rows": len(stats)})
     return len(stats)
+
+
+def year_months(year, today):
+    """The months of a year's review, up to the running one."""
+    # the December before gives the skill total the year's gain is measured from
+    months = [(year - 1, 12)] + [(year, month) for month in range(1, 13)]
+    return [month for month in months if month <= (today.year, today.month)]
+
+
+def build_months(months):
+    """Build month after month, yielding (year, month, count); nothing while another build runs."""
+    if not cache.add(SNAPSHOT_LOCK_KEY, "lock", SNAPSHOT_LOCK_TIMEOUT):
+        logger.info("eos_wrapped: a snapshot build is already running, not started a second time")
+        return
+    try:
+        for year, month in months:
+            cache.set(SNAPSHOT_LOCK_KEY, "lock", SNAPSHOT_LOCK_TIMEOUT)
+            count = build_month(year, month)
+            logger.info("eos_wrapped: %s-%02d rebuilt, %s stats", year, month, count)
+            yield year, month, count
+    finally:
+        cache.delete(SNAPSHOT_LOCK_KEY)

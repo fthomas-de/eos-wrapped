@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.14] - 2026-12-15
+
+### Added
+
+- Two buttons on the *Status* page start the jobs by hand, for everyone
+  with `view_status`: *Start run* the zKillboard run, *Rebuild <year>* every
+  month of the running year (the same months as `eos_wrapped_backfill`).
+  Until now that took the admin's periodic tasks or a console. The rebuild
+  asks first, because it overwrites closed months: players who left the
+  alliance and purged wallet entries are then gone from them. Restart the
+  Celery workers on install, they need the new task `build_year`.
+
+### Fixed
+
+- Two snapshot builds at once, for example the nightly one during a
+  backfill, could store a month's rows twice and double its sums. All
+  builds now share a lock: the second task does nothing, and
+  `eos_wrapped_backfill` ends with an error message.
+
+- The README's installation still named the tag `v0.0.7`, so a fresh
+  install following it got a release without the highlights and the story
+  mode; it now names `v0.0.13`.
+
 ## [0.0.13] - 2026-12-14
 
 ### Added

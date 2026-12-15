@@ -1,7 +1,7 @@
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
-from eos_wrapped.snapshot import build_month
+from eos_wrapped.snapshot import build_months, year_months
 
 
 class Command(BaseCommand):
@@ -11,10 +11,10 @@ class Command(BaseCommand):
         parser.add_argument("year", type=int)
 
     def handle(self, *args, year, **options):
-        today = timezone.now().date()
-        # the December before gives the skill total the year's gain is measured from
-        for month_year, month in [(year - 1, 12)] + [(year, month) for month in range(1, 13)]:
-            if (month_year, month) > (today.year, today.month):
-                break
-            count = build_month(month_year, month)
+        months = year_months(year, timezone.now().date())
+        built = 0
+        for month_year, month, count in build_months(months):
             self.stdout.write(f"{month_year}-{month:02d}: {count} stats")
+            built += 1
+        if months and not built:
+            raise CommandError("Another snapshot build is running, try again when it has finished.")

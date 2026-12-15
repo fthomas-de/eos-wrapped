@@ -6,7 +6,13 @@
     <div class="row row-cols-1 row-cols-xl-2 g-3">
         <div class="col">
             <div class="card h-100">
-                <div class="card-header">{% translate "zKillboard" %}</div>
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    {% translate "zKillboard" %}
+                    <form method="post" action="{% url 'eos_wrapped:start_job' 'zkill' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-primary"{% if running %} disabled{% endif %}>{% translate "Start run" %}</button>
+                    </form>
+                </div>
                 <div class="card-body">
                     <table class="table table-sm">
                         <tbody>
@@ -57,7 +63,13 @@
 
         <div class="col">
             <div class="card h-100">
-                <div class="card-header">{% translate "Snapshots" %}</div>
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    {% translate "Snapshots" %}
+                    {# the button only opens the question; the modal's own button sends the form #}
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#eos-wrapped-rebuild"{% if building %} disabled{% endif %}>
+                        {% if building %}{% translate "Running" %}{% else %}{% blocktranslate %}Rebuild {{ year }}{% endblocktranslate %}{% endif %}
+                    </button>
+                </div>
                 <div class="card-body">
                     <table class="table table-sm mb-0">
                         <thead>
@@ -128,6 +140,25 @@
                     {% endif %}
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="eos-wrapped-rebuild" tabindex="-1" aria-labelledby="eos-wrapped-rebuild-title" aria-hidden="true">
+        <div class="modal-dialog">
+            <form method="post" action="{% url 'eos_wrapped:start_job' 'snapshot' %}" class="modal-content">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="eos-wrapped-rebuild-title">{% blocktranslate %}Rebuild {{ year }}{% endblocktranslate %}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Cancel' %}"></button>
+                </div>
+                <div class="modal-body">
+                    {% blocktranslate %}Every month listed is built again and overwritten, closed ones too. Players who have left the alliance since, and wallet entries corptools has purged since, are then missing from them for good.{% endblocktranslate %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+                    <button type="submit" class="btn btn-danger">{% blocktranslate %}Rebuild {{ year }}{% endblocktranslate %}</button>
+                </div>
+            </form>
         </div>
     </div>
 {% endblock %}

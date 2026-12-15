@@ -26,7 +26,7 @@ with its virtual environment active.
 1. Install a release tag:
 
    ```bash
-   pip install git+https://github.com/fthomas-de/eos-wrapped.git@v0.0.7
+   pip install git+https://github.com/fthomas-de/eos-wrapped.git@v0.0.13
    ```
 
 2. Add `"eos_wrapped",` to `INSTALLED_APPS` in `local.py`, and both
@@ -50,7 +50,8 @@ with its virtual environment active.
 7. Give `eos_wrapped | general | Can view the zKillboard and snapshot
    status` to the admins: it adds *Status* to the app's navbar, with the
    zKillboard run, the characters up to date and missing, the last errors
-   and when each month was built.
+   and when each month was built. The same permission allows starting both
+   jobs there by hand.
 
 Nothing shows until the first run below has finished.
 
@@ -91,8 +92,8 @@ previous month. After installing, the older months have to be built once.
    ```
 
 2. Start the first zKillboard run: wait for the nightly `fetch_zkill` at
-   01:00, or start it at once in the admin (*Periodic tasks*, select
-   `eos_wrapped_fetch_zkill`, action *Run selected tasks*). It fetches every
+   01:00, or start it at once with *Start run* on the *Status* page. It
+   fetches every
    character since 1 January, about one request a second, which takes hours
    with thousands of characters. A start while a run is still going does
    nothing.
@@ -110,8 +111,10 @@ previous month. After installing, the older months have to be built once.
    pauses means zKillboard was down for about an hour: wait for the next
    night.
 4. Build the December before and every month of the year up to the
-   running one. It reads every journal row of the year, so start it in
-   `tmux` or `screen`; it prints one line per finished month.
+   running one: *Rebuild <year>* on the *Status* page, or in the console. It
+   reads every journal row of the year, so start the command in `tmux` or
+   `screen`; it prints one line per finished month. Both overwrite months
+   that exist.
 
    ```bash
    python manage.py eos_wrapped_backfill 2026

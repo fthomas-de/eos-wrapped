@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 22:52+0000\n"
+"POT-Creation-Date: 2026-12-15 10:16+0000\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -366,101 +366,138 @@ msgstr "Anterior"
 msgid "Next"
 msgstr "Siguiente"
 
-#: templates/eos_wrapped/status.html:9
+#: templates/eos_wrapped/status.html:10
 msgid "zKillboard"
 msgstr "zKillboard"
 
-#: templates/eos_wrapped/status.html:14
+#: templates/eos_wrapped/status.html:13
+msgid "Start run"
+msgstr "Iniciar ejecución"
+
+#: templates/eos_wrapped/status.html:20
 msgid "Current run"
 msgstr "Ejecución actual"
 
-#: templates/eos_wrapped/status.html:17
+#: templates/eos_wrapped/status.html:23
 msgid "No run yet."
 msgstr "Aún no hay ejecuciones."
 
-#: templates/eos_wrapped/status.html:19
+#: templates/eos_wrapped/status.html:25
 msgid "Paused"
 msgstr "En pausa"
 
-#: templates/eos_wrapped/status.html:20
+#: templates/eos_wrapped/status.html:26
 #, python-format
 msgid "until %(until)s"
 msgstr "hasta las %(until)s"
 
-#: templates/eos_wrapped/status.html:22
+#: templates/eos_wrapped/status.html:28 templates/eos_wrapped/status.html:70
 msgid "Running"
 msgstr "En curso"
 
-#: templates/eos_wrapped/status.html:23
+#: templates/eos_wrapped/status.html:29
 #, python-format
 msgid "%(position)s of %(total)s characters"
 msgstr "%(position)s de %(total)s Characters"
 
-#: templates/eos_wrapped/status.html:25 templates/eos_wrapped/status.html:39
+#: templates/eos_wrapped/status.html:31 templates/eos_wrapped/status.html:45
 msgid "Finished"
 msgstr "Terminada"
 
-#: templates/eos_wrapped/status.html:27
+#: templates/eos_wrapped/status.html:33
 msgid "Stopped, zKillboard did not answer"
 msgstr "Detenida, zKillboard no respondió"
 
-#: templates/eos_wrapped/status.html:29
+#: templates/eos_wrapped/status.html:35
 msgid "Aborted"
 msgstr "Interrumpida"
 
-#: templates/eos_wrapped/status.html:35
+#: templates/eos_wrapped/status.html:41
 msgid "Started"
 msgstr "Iniciada"
 
-#: templates/eos_wrapped/status.html:44
+#: templates/eos_wrapped/status.html:50
 msgid "Characters up to date"
 msgstr "Characters al día"
 
-#: templates/eos_wrapped/status.html:48 templates/eos_wrapped/status.html:113
+#: templates/eos_wrapped/status.html:54 templates/eos_wrapped/status.html:125
 msgid "Characters missing"
 msgstr "Characters pendientes"
 
-#: templates/eos_wrapped/status.html:53
+#: templates/eos_wrapped/status.html:59
 msgid "Up to date: fetched since the latest run started."
 msgstr "Al día: obtenidos desde el inicio de la última ejecución."
 
-#: templates/eos_wrapped/status.html:60
+#: templates/eos_wrapped/status.html:67
 msgid "Snapshots"
 msgstr "Snapshots"
 
-#: templates/eos_wrapped/status.html:65
+#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:151
+#: templates/eos_wrapped/status.html:159
+#, python-format
+msgid "Rebuild %(year)s"
+msgstr "Regenerar %(year)s"
+
+#: templates/eos_wrapped/status.html:77
 msgid "Month"
 msgstr "Mes"
 
-#: templates/eos_wrapped/status.html:66
+#: templates/eos_wrapped/status.html:78
 msgid "Rows"
 msgstr "Filas"
 
-#: templates/eos_wrapped/status.html:67
+#: templates/eos_wrapped/status.html:79
 msgid "Built"
 msgstr "Generado"
 
-#: templates/eos_wrapped/status.html:78
+#: templates/eos_wrapped/status.html:90
 msgid "Not built"
 msgstr "No generado"
 
-#: templates/eos_wrapped/status.html:90
+#: templates/eos_wrapped/status.html:102
 msgid "Last errors"
 msgstr "Últimos errores"
 
-#: templates/eos_wrapped/status.html:105 templates/eos_wrapped/status.html:127
+#: templates/eos_wrapped/status.html:117 templates/eos_wrapped/status.html:139
 msgid "None."
 msgstr "Ninguno."
 
-#: templates/eos_wrapped/status.html:123
+#: templates/eos_wrapped/status.html:135
 #, python-format
 msgid "The first %(count)s only."
 msgstr "Solo los primeros %(count)s."
 
-#: views.py:113
+#: templates/eos_wrapped/status.html:152 templates/eos_wrapped/status.html:158
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: templates/eos_wrapped/status.html:155
+msgid ""
+"Every month listed is built again and overwritten, closed ones too. Players "
+"who have left the alliance since, and wallet entries corptools has purged "
+"since, are then missing from them for good."
+msgstr ""
+"Todos los meses de la lista se generan de nuevo y se sobrescriben, también "
+"los cerrados. Los jugadores que hayan dejado la Alliance desde entonces y "
+"las entradas de la wallet que corptools haya eliminado faltarán en ellos "
+"para siempre."
+
+#: views.py:119
+msgid "This job is already running."
+msgstr "Esta tarea ya está en curso."
+
+#: views.py:124
+msgid "The job could not be started: the task queue does not answer."
+msgstr "No se pudo iniciar la tarea: la cola de tareas no responde."
+
+#: views.py:126
+msgid "The job is queued. Reload this page to follow it."
+msgstr "La tarea está en cola. Recarga esta página para seguirla."
+
+#: views.py:135
 msgid "Your review is private again."
 msgstr "Tu resumen vuelve a ser privado."
 
-#: views.py:116
+#: views.py:138
 msgid "Your review is shared with everyone in Auth."
 msgstr "Tu resumen está compartido con todos en Auth."

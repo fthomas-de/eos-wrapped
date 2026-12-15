@@ -7,15 +7,21 @@ from django.core.cache import cache
 from django.test import SimpleTestCase, override_settings
 
 from eos_wrapped.models import ZkillCharacter, ZkillRun
-from eos_wrapped.tasks import LOCK_KEY, MAX_PAUSES, build_snapshot, fetch_zkill
+from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
+from eos_wrapped.tasks import LOCK_KEY, MAX_PAUSES, build_snapshot, build_year, fetch_zkill
 from eos_wrapped.tests.test_snapshot import OTHER_ALLIANCE_ID, SnapshotTestCase, create_character, create_main
 
 
-@mock.patch("eos_wrapped.tasks.build_month", return_value=0)
+@mock.patch("eos_wrapped.snapshot.build_month", return_value=0)
+# the lock lives in the cache, which is the dev instance's Redis
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
 class BuildSnapshotTest(SimpleTestCase):
-    def run_at(self, now, build_month):
+    def setUp(self):
+        cache.clear()
+
+    def run_at(self, now, build_month, task=build_snapshot):
         with mock.patch("eos_wrapped.tasks.timezone.now", return_value=now):
-            build_snapshot()
+            task()
         return [c.args for c in build_month.call_args_list]
 
     def test_rebuilds_the_previous_and_the_running_month(self, build_month):
@@ -27,6 +33,30 @@ class BuildSnapshotTest(SimpleTestCase):
         months = self.run_at(datetime(2027, 1, 31, 23, tzinfo=timezone.utc), build_month)
 
         self.assertEqual(months, [(2026, 12), (2027, 1)])
+
+    def test_build_year_takes_every_month_up_to_the_running_one(self, build_month):
+        months = self.run_at(datetime(2026, 3, 5, tzinfo=timezone.utc), build_month, build_year)
+
+        self.assertEqual(months, [(2025, 12), (2026, 1), (2026, 2), (2026, 3)])
+
+    def test_no_second_build_while_one_runs(self, build_month):
+        cache.add(SNAPSHOT_LOCK_KEY, "lock")
+
+        for task in (build_snapshot, build_year):
+            self.assertEqual(self.run_at(datetime(2026, 3, 5, tzinfo=timezone.utc), build_month, task), [])
+        # the lock belongs to the other build
+        self.assertIsNotNone(cache.get(SNAPSHOT_LOCK_KEY))
+
+    def test_holds_the_lock_while_building_and_releases_it_after_an_error(self, build_month):
+        def fail(*_args):
+            self.assertIsNotNone(cache.get(SNAPSHOT_LOCK_KEY))
+            raise ValueError
+
+        build_month.side_effect = fail
+
+        with self.assertRaises(ValueError):
+            build_year()
+        self.assertIsNone(cache.get(SNAPSHOT_LOCK_KEY))
 
 
 @mock.patch("eos_wrapped.tasks.BATCH_SIZE", 2)

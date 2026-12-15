@@ -1,3 +1,5 @@
+from kombu.exceptions import OperationalError
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.models import User
@@ -13,8 +15,8 @@ from allianceauth.eveonline.models import EveCharacter
 
 from eos_wrapped import review as reviews
 from eos_wrapped.models import Share, SnapshotMonth, ZkillCharacter, ZkillRun
-from eos_wrapped.snapshot import included_users
-from eos_wrapped.tasks import LOCK_KEY
+from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY, included_users, year_months
+from eos_wrapped.tasks import LOCK_KEY, build_year, fetch_zkill
 
 # the first run lists every character as missing; a page of thousands helps nobody
 MISSING_SHOWN = 200
@@ -88,8 +90,6 @@ def status(request):
         )
     )
     built = {(m.year, m.month): m for m in SnapshotMonth.objects.filter(year__gte=today.year - 1)}
-    # the December before holds the skill total the year's gain is measured from
-    months = [(today.year - 1, 12)] + [(today.year, month) for month in range(1, today.month + 1)]
     context = {
         "year": today.year,
         "run": run,
@@ -100,9 +100,31 @@ def status(request):
         "missing_count": missing_count,
         "missing": missing.values_list("character_name", flat=True)[:MISSING_SHOWN],
         "failures": [(names.get(f.character_id, f.character_id), f) for f in failures],
-        "snapshots": [(year, month, built.get((year, month))) for year, month in months],
+        "snapshots": [(year, month, built.get((year, month))) for year, month in year_months(today.year, today)],
+        "building": cache.get(SNAPSHOT_LOCK_KEY) is not None,
     }
     return render(request, "eos_wrapped/status.html", context)
+
+
+@login_required
+@permission_required("eos_wrapped.view_status")
+@require_POST
+def start_job(request, job):
+    jobs = {"zkill": (fetch_zkill, LOCK_KEY), "snapshot": (build_year, SNAPSHOT_LOCK_KEY)}
+    if job not in jobs:
+        raise Http404
+    task, lock = jobs[job]
+    # only for the message: the task itself takes the lock
+    if cache.get(lock) is not None:
+        messages.warning(request, _("This job is already running."))
+        return redirect("eos_wrapped:status")
+    try:
+        task.delay()
+    except OperationalError:
+        messages.error(request, _("The job could not be started: the task queue does not answer."))
+    else:
+        messages.success(request, _("The job is queued. Reload this page to follow it."))
+    return redirect("eos_wrapped:status")
 
 
 @access
