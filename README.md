@@ -26,7 +26,7 @@ with its virtual environment active.
 1. Install a release tag:
 
    ```bash
-   pip install git+https://github.com/fthomas-de/eos-wrapped.git@v0.0.14
+   pip install git+https://github.com/fthomas-de/eos-wrapped.git@v0.0.16
    ```
 
 2. Add `"eos_wrapped",` to `INSTALLED_APPS` in `local.py`, and both
@@ -124,3 +124,10 @@ previous month. After installing, the older months have to be built once.
 
 A month built before its kills were fetched is not wrong for long: the
 nightly `build_snapshot` rebuilds the running and the previous month.
+
+## Sharing the link
+
+`https://<your auth>/eos_wrapped/2026/?story=1` leads everyone to their own
+review of 2026 and starts the story, after the login if needed. Without
+`?story=1` the story starts only on the first visit in a browser. It needs
+the permission from step 6 of the installation and data for the year.

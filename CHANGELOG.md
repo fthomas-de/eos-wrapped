@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.16] - 2026-12-15
+
+### Added
+
+- A link to post for everyone: `/eos_wrapped/<year>/` leads each player to
+  their own review of that year, without an id in it. `/eos_wrapped/` did
+  that already, but always for the running year, so a link posted in
+  December would show the empty new year from 1 January on.
+- `?story=1` on that link, on `/eos_wrapped/` or on a review page starts the
+  story on every visit. Without it the story still starts on its own only on
+  the first visit in a browser.
+
+### Fixed
+
+- The README's installation still named the tag `v0.0.14`; it now names
+  this version, so a fresh install does not start behind.
+
 ## [0.0.15] - 2026-12-15
 
 ### Added

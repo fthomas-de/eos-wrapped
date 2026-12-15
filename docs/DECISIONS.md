@@ -152,7 +152,8 @@ section.
   an end slide after.
 - Starts on its own on the first visit of a page in a browser
   (`localStorage`), afterwards with "Play story"; "Skip" ends it at any
-  time. On the own page and on shared pages alike.
+  time. On the own page and on shared pages alike. `?story=1` starts it on
+  every visit, for links posted in Discord.
 
 ## Later
 

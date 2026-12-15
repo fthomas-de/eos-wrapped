@@ -98,6 +98,27 @@ class AccessTest(ReviewTestCase):
         self.assertEqual(self.client.get(self.review_url(self.other)).status_code, 404)
 
 
+class LinkTest(ReviewTestCase):
+    def test_index_leads_to_the_running_year(self):
+        with mock.patch("eos_wrapped.views.timezone.now", return_value=datetime(2027, 1, 1, tzinfo=dt_timezone.utc)):
+            response = self.client.get(reverse("eos_wrapped:index"))
+        self.assertRedirects(
+            response, reverse("eos_wrapped:review", args=[2027, self.user.pk]), fetch_redirect_response=False
+        )
+
+    def test_year_link_leads_everyone_to_their_own_page_of_that_year(self):
+        url = reverse("eos_wrapped:index_year", args=[2026])
+        with mock.patch("eos_wrapped.views.timezone.now", return_value=datetime(2027, 1, 1, tzinfo=dt_timezone.utc)):
+            for user in (self.user, self.other):
+                self.client.force_login(user)
+                self.assertRedirects(self.client.get(url), self.review_url(user), fetch_redirect_response=False)
+
+    def test_story_parameter_survives_the_redirect(self):
+        for url in (reverse("eos_wrapped:index_year", args=[2026]), reverse("eos_wrapped:index")):
+            response = self.client.get(url, {"story": "1"})
+            self.assertTrue(response.url.endswith(f"/user/{self.user.pk}/?story=1"), response.url)
+
+
 class ShareTest(ReviewTestCase):
     def test_post_toggles(self):
         url = reverse("eos_wrapped:share", args=[2026])

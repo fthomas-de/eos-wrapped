@@ -7,6 +7,7 @@ from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -34,8 +35,10 @@ def banner(year):
 
 
 @access
-def index(request):
-    return redirect("eos_wrapped:review", timezone.now().year, request.user.pk)
+def index(request, year=None):
+    url = reverse("eos_wrapped:review", args=[year or timezone.now().year, request.user.pk])
+    # story.js reads it on the review page: a redirect drops the query string
+    return redirect(f"{url}?story=1" if request.GET.get("story") == "1" else url)
 
 
 @access

@@ -6,6 +6,7 @@ app_name = "eos_wrapped"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("<int:year>/", views.index, name="index_year"),
     path("<int:year>/user/<int:user_id>/", views.review, name="review"),
     path("<int:year>/ranking/", views.ranking, name="ranking"),
     path("<int:year>/share/", views.share, name="share"),

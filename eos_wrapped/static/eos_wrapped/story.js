@@ -1,4 +1,4 @@
-// Plays the story on the first visit of a review page; "Play story" replays it.
+// Plays the story on the first visit of a review page, and on every visit with ?story=1; "Play story" replays it.
 document.addEventListener("DOMContentLoaded", () => {
     const story = document.getElementById("eos-wrapped-story");
     if (!story) {
@@ -50,14 +50,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const key = `eos_wrapped_story:${location.pathname}`;
+    let play = new URLSearchParams(location.search).get("story") === "1";
     try {
-        if (localStorage.getItem(key)) {
-            return;
-        }
+        const firstVisit = !localStorage.getItem(key);
         localStorage.setItem(key, "1");
+        play ||= firstVisit;
     } catch {
-        // storage blocked (private mode): the button still plays it, nothing starts on its own
-        return;
+        // storage blocked (private mode): only the button and ?story=1 play it
     }
-    bootstrap.Modal.getOrCreateInstance(story).show();
+    if (play) {
+        bootstrap.Modal.getOrCreateInstance(story).show();
+    }
 });
