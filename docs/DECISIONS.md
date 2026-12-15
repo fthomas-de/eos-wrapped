@@ -32,6 +32,14 @@ section.
   previous month are recomputed (ESI delivers late); older months stay as
   they are, so corptools' purge of old journal entries cannot change a
   review, and 2027 can be compared with 2026.
+- The exception is by hand: *Rebuild <year>* on the Status page rebuilds
+  every month of the running year, closed ones too, like
+  `eos_wrapped_backfill`. Chosen over rebuilding only the nightly two
+  months or only missing ones; it asks first.
+- Whoever sees the Status page (`view_status`) may start both jobs there; no
+  permission of its own.
+- The snapshot has no status line of its own (running, finished, aborted, as
+  zKillboard has): the disabled button and the *Built* times are enough.
 
 ## Categories
 

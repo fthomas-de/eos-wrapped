@@ -11,15 +11,16 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.13`, 2026-12-14, tag `v0.0.13`
+- Version: `0.0.14`, 2026-12-15, tag `v0.0.14`
 - Production runs `0.0.7` (installed 2026-12-14 by the README's
   *Installation*: settings, both beat entries, migration 0001, alliance,
   `basic_access`; beat confirmed both tasks enabled). `purge_old_wallet_data`
   is not scheduled there.
-- Not deployed yet: `0.0.8` to `0.0.13`. Prod steps, all at once:
-  install `v0.0.13`, `python manage.py migrate eos_wrapped` (0002, 0003),
+- Not deployed yet: `0.0.8` to `0.0.14`. Prod steps, all at once:
+  install `v0.0.14`, `python manage.py migrate eos_wrapped` (0002, 0003),
   `collectstatic` (banners for 2025-2028, the story's `story.js` and
-  `story.css`), restart AA, workers and beat, then give `eos_wrapped |
+  `story.css`), restart AA, workers and beat (the workers need the new
+  task `build_year`), then give `eos_wrapped |
   general | Can view the zKillboard and snapshot status` to the admins.
   The next zKillboard run then fetches every character from 2026-01-01
   again once (killmails without the victim's ship no longer count as had)
@@ -35,7 +36,9 @@ one section), not at session start.
   card with data; arrows, arrow keys, mouse wheel). Numbers use dots as
   thousands separator in every language (filter `dotted`). A *Status* page
   (permission `view_status`) shows the zKillboard run, characters up to
-  date and missing, the last errors and when each month was built.
+  date and missing, the last errors and when each month was built, and
+  starts both jobs by hand: *Start run* (`fetch_zkill`) and *Rebuild <year>*
+  (`build_year`, asks first). All snapshot builds share one lock.
 
 ## Open
 
@@ -48,10 +51,14 @@ one section), not at session start.
      instead of stopping on timeout streaks).
    - On `0.0.7` there is no lock: a start by hand must not overlap the
      01:00 beat run.
-   - Then `python manage.py eos_wrapped_backfill 2026` in `tmux`; measure
+   - After the install the run can be started with *Start run* on the
+     Status page.
+   - Then build the year: *Rebuild 2026* on the Status page, or `python
+     manage.py eos_wrapped_backfill 2026` in `tmux`, which can be measured
      with `/usr/bin/time -v` (peak memory estimated 200-400 MB per month,
-     not measured). The backfill overwrites months that exist; a later
-     re-run would drop mains who left the alliance since.
+     not measured; with the button it is the worker's memory). Both
+     overwrite months that exist; a later re-run drops mains who left the
+     alliance since.
 2. Market highlights, not verified: aa_dev has no `market_transaction`
    entries. Not known whether fills of one's own buy orders are booked as
    `market_transaction` or `market_escrow`, nor how often corptools filled
@@ -60,8 +67,9 @@ one section), not at session start.
    2026); decide after its numbers.
 3. After the rollout: watch the Status page and `log/extensions.log`
    (`eos_wrapped` lines); look at the page with production amounts. The
-   Status page has never been looked at in a browser; its content is
-   covered by the view tests.
+   Status page, its buttons and the rebuild question were looked at as a
+   static copy of the dev page only. No job has been started through a
+   button with a real worker yet; the tests mock the queue.
 4. Story mode, seen in Chrome on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
@@ -81,8 +89,8 @@ one section), not at session start.
    (2026: 2000 x 750) and look soft on wide screens. The user will send
    better files: replace `static/eos_wrapped/banner-<year>.webp` under the
    same name, run `collectstatic`, CHANGELOG entry.
-6. Offered, not decided: the backfill could skip months that exist unless
-   `--force`, so a re-run cannot overwrite closed months.
+6. The README's installation names `v0.0.13`; raise it to the current tag
+   with the next commit.
 7. Known limit: three characters zKillboard always fails on, in a row,
    stop the run at the same place every night (six pauses, then stop).
 8. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
@@ -95,10 +103,12 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 
 - Installed editable, listed in `local.py` with both beat entries,
   migrations 0001-0003 applied, `collectstatic` run for `0.0.12` (0.0.13
-  added no static files).
+  and 0.0.14 added no static files).
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
-- A dev server runs at `http://127.0.0.1:8000` (inside WSL); the user is logged in there in Chrome. New static files need
+- The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
+  in there in Chrome) and the Celery worker were both down at the end of
+  2026-12-15: start them before trying the buttons. New static files need
   `collectstatic` before the page renders them (manifest storage); a new
   template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters. The 2026

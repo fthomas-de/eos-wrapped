@@ -75,7 +75,8 @@ is the reference, not the dev database.
   `wallet_journal_retention_days` (default 365), among them
   `daily_goal_payouts` and `structure_gate_jump` (`WALLET_NPC_TYPES` in
   `corptools/task_helpers/housekeeping_tasks.py`). That is why snapshots are
-  stored per month and a closed month is never recomputed.
+  stored per month and a closed month is never recomputed on its own, only
+  by hand (`build_year`, `eos_wrapped_backfill`).
 
 ## Code
 
