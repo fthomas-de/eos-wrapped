@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 10:16+0000\n"
+"POT-Creation-Date: 2026-12-15 15:09+0000\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,7 +14,7 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:41 review.py:132
+#: review.py:41 review.py:135
 msgid "ISK earned"
 msgstr "ISK guadagnati"
 
@@ -34,7 +34,7 @@ msgstr "Spese principali"
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:46 review.py:133
+#: review.py:46 review.py:136
 msgid "Ratting ISK"
 msgstr "ISK da ratting"
 
@@ -50,7 +50,7 @@ msgstr "NPC preferiti"
 msgid "Missions and daily goals"
 msgstr "Missioni e obiettivi giornalieri"
 
-#: review.py:53 review.py:139
+#: review.py:53 review.py:142
 msgid "Missions"
 msgstr "Missioni"
 
@@ -58,7 +58,7 @@ msgstr "Missioni"
 msgid "Mission ISK"
 msgstr "ISK da missioni"
 
-#: review.py:55 review.py:140
+#: review.py:55 review.py:143
 msgid "Daily goals"
 msgstr "Obiettivi giornalieri"
 
@@ -86,7 +86,7 @@ msgstr "Minerali principali"
 msgid "Skills"
 msgstr "Skill"
 
-#: review.py:65 review.py:135
+#: review.py:65 review.py:138
 msgid "Skill points gained"
 msgstr "Punti skill guadagnati"
 
@@ -162,7 +162,7 @@ msgstr "Kill"
 msgid "Losses"
 msgstr "Perdite"
 
-#: review.py:100 review.py:137
+#: review.py:100 review.py:140
 msgid "ISK destroyed"
 msgstr "ISK distrutti"
 
@@ -186,7 +186,7 @@ msgstr "Attività"
 msgid "Active days"
 msgstr "Giorni attivi"
 
-#: review.py:109 review.py:141
+#: review.py:109 review.py:144
 msgid "Active hours"
 msgstr "Ore attive"
 
@@ -218,39 +218,39 @@ msgstr "Più NPC in un tick"
 msgid "Biggest bounty tick"
 msgstr "Tick di bounty più grande"
 
-#: review.py:134
+#: review.py:137
 msgid "Mining value"
 msgstr "Valore del mining"
 
-#: review.py:136
+#: review.py:139
 msgid "PvP kills"
 msgstr "Kill PvP"
 
-#: review.py:138
+#: review.py:141
 msgid "Industry runs"
 msgstr "Run di industria"
 
-#: review.py:250
+#: review.py:259 review.py:332
 msgid "Longest streak"
 msgstr "Serie più lunga"
 
-#: review.py:250
+#: review.py:259 review.py:332
 msgid "day"
 msgid_plural "days"
 msgstr[0] "giorno"
 msgstr[1] "giorni"
 
-#: review.py:254
+#: review.py:263
 msgid "Most active month"
 msgstr "Mese più attivo"
 
-#: review.py:254
+#: review.py:263
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "ora"
 msgstr[1] "ore"
 
-#: review.py:259
+#: review.py:268 review.py:337
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
@@ -273,11 +273,11 @@ msgstr "Stato"
 msgid "My Wrapped %(year)s"
 msgstr "Il mio Wrapped %(year)s"
 
-#: templates/eos_wrapped/ranking.html:7
-msgid "Only players who shared their review are listed."
-msgstr "Compaiono solo i giocatori che hanno condiviso il loro riepilogo."
+#: templates/eos_wrapped/ranking.html:31
+msgid "Anonymous"
+msgstr "Anonimo"
 
-#: templates/eos_wrapped/ranking.html:33
+#: templates/eos_wrapped/ranking.html:41
 msgid "Nobody yet."
 msgstr "Ancora nessuno."
 
@@ -323,6 +323,7 @@ msgstr ""
 "Non ci sono ancora dati per quest'anno. Il riepilogo viene creato ogni notte."
 
 #: templates/eos_wrapped/review.html:81 templates/eos_wrapped/review.html:209
+#: views.py:71
 msgid "Highlights"
 msgstr "In evidenza"
 
@@ -482,23 +483,37 @@ msgstr ""
 "chiusi. I giocatori che nel frattempo hanno lasciato l'Alliance e le voci "
 "del wallet eliminate nel frattempo da corptools vi mancheranno per sempre."
 
-#: views.py:119
+#: views.py:71
+msgid ""
+"All players count. Names are shown only for players who shared their review."
+msgstr ""
+"Contano tutti i giocatori. Sono visibili solo i nomi di chi ha condiviso il "
+"proprio riepilogo."
+
+#: views.py:72
+msgid "Year totals"
+msgstr "Totali dell'anno"
+
+#: views.py:72
+msgid "Only players who shared their review are listed."
+msgstr "Compaiono solo i giocatori che hanno condiviso il loro riepilogo."
+
+#: views.py:124
 msgid "This job is already running."
 msgstr "Questa attività è già in corso."
 
-#: views.py:124
+#: views.py:129
 msgid "The job could not be started: the task queue does not answer."
-msgstr ""
-"Impossibile avviare l'attività: la coda delle attività non risponde."
+msgstr "Impossibile avviare l'attività: la coda delle attività non risponde."
 
-#: views.py:126
+#: views.py:131
 msgid "The job is queued. Reload this page to follow it."
 msgstr "L'attività è in coda. Ricarica questa pagina per seguirla."
 
-#: views.py:135
+#: views.py:140
 msgid "Your review is private again."
 msgstr "Il tuo riepilogo è di nuovo privato."
 
-#: views.py:138
+#: views.py:143
 msgid "Your review is shared with everyone in Auth."
 msgstr "Il tuo riepilogo è condiviso con tutti in Auth."

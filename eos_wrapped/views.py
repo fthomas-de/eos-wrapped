@@ -66,7 +66,12 @@ def review(request, year, user_id):
 
 @access
 def ranking(request, year):
-    context = {"year": year, "banner": banner(year), "rankings": reviews.ranking(year)}
+    records, sums = reviews.ranking(year)
+    sections = [
+        (_("Highlights"), _("All players count. Names are shown only for players who shared their review."), records),
+        (_("Year totals"), _("Only players who shared their review are listed."), sums),
+    ]
+    context = {"year": year, "banner": banner(year), "sections": sections}
     return render(request, "eos_wrapped/ranking.html", context)
 
 

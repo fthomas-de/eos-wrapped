@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 10:16+0000\n"
+"POT-Creation-Date: 2026-12-15 15:09+0000\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,7 +14,7 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:41 review.py:132
+#: review.py:41 review.py:135
 msgid "ISK earned"
 msgstr "ISK gagnés"
 
@@ -34,7 +34,7 @@ msgstr "Principales dépenses"
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:46 review.py:133
+#: review.py:46 review.py:136
 msgid "Ratting ISK"
 msgstr "ISK de ratting"
 
@@ -50,7 +50,7 @@ msgstr "NPCs préférés"
 msgid "Missions and daily goals"
 msgstr "Missions et objectifs quotidiens"
 
-#: review.py:53 review.py:139
+#: review.py:53 review.py:142
 msgid "Missions"
 msgstr "Missions"
 
@@ -58,7 +58,7 @@ msgstr "Missions"
 msgid "Mission ISK"
 msgstr "ISK de missions"
 
-#: review.py:55 review.py:140
+#: review.py:55 review.py:143
 msgid "Daily goals"
 msgstr "Objectifs quotidiens"
 
@@ -86,7 +86,7 @@ msgstr "Principaux minerais"
 msgid "Skills"
 msgstr "Skills"
 
-#: review.py:65 review.py:135
+#: review.py:65 review.py:138
 msgid "Skill points gained"
 msgstr "Points de skill gagnés"
 
@@ -162,7 +162,7 @@ msgstr "Kills"
 msgid "Losses"
 msgstr "Pertes"
 
-#: review.py:100 review.py:137
+#: review.py:100 review.py:140
 msgid "ISK destroyed"
 msgstr "ISK détruits"
 
@@ -186,7 +186,7 @@ msgstr "Activité"
 msgid "Active days"
 msgstr "Jours actifs"
 
-#: review.py:109 review.py:141
+#: review.py:109 review.py:144
 msgid "Active hours"
 msgstr "Heures actives"
 
@@ -218,39 +218,39 @@ msgstr "Le plus de NPCs en un tick"
 msgid "Biggest bounty tick"
 msgstr "Plus gros tick de bounties"
 
-#: review.py:134
+#: review.py:137
 msgid "Mining value"
 msgstr "Valeur du minage"
 
-#: review.py:136
+#: review.py:139
 msgid "PvP kills"
 msgstr "Kills PvP"
 
-#: review.py:138
+#: review.py:141
 msgid "Industry runs"
 msgstr "Runs d'industrie"
 
-#: review.py:250
+#: review.py:259 review.py:332
 msgid "Longest streak"
 msgstr "Plus longue série"
 
-#: review.py:250
+#: review.py:259 review.py:332
 msgid "day"
 msgid_plural "days"
 msgstr[0] "jour"
 msgstr[1] "jours"
 
-#: review.py:254
+#: review.py:263
 msgid "Most active month"
 msgstr "Mois le plus actif"
 
-#: review.py:254
+#: review.py:263
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "heure"
 msgstr[1] "heures"
 
-#: review.py:259
+#: review.py:268 review.py:337
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
@@ -273,11 +273,11 @@ msgstr "Statut"
 msgid "My Wrapped %(year)s"
 msgstr "Mon Wrapped %(year)s"
 
-#: templates/eos_wrapped/ranking.html:7
-msgid "Only players who shared their review are listed."
-msgstr "Seuls les joueurs qui ont partagé leur bilan apparaissent ici."
+#: templates/eos_wrapped/ranking.html:31
+msgid "Anonymous"
+msgstr "Anonyme"
 
-#: templates/eos_wrapped/ranking.html:33
+#: templates/eos_wrapped/ranking.html:41
 msgid "Nobody yet."
 msgstr "Personne pour l'instant."
 
@@ -323,6 +323,7 @@ msgstr ""
 "Pas encore de données pour cette année. Le bilan est calculé chaque nuit."
 
 #: templates/eos_wrapped/review.html:81 templates/eos_wrapped/review.html:209
+#: views.py:71
 msgid "Highlights"
 msgstr "Temps forts"
 
@@ -478,29 +479,42 @@ msgid ""
 "who have left the alliance since, and wallet entries corptools has purged "
 "since, are then missing from them for good."
 msgstr ""
-"Chaque mois de la liste est généré à nouveau et écrasé, même les mois "
-"clos. Les joueurs qui ont quitté l'Alliance depuis et les entrées de "
-"wallet que corptools a supprimées depuis y manqueront définitivement."
+"Chaque mois de la liste est généré à nouveau et écrasé, même les mois clos. "
+"Les joueurs qui ont quitté l'Alliance depuis et les entrées de wallet que "
+"corptools a supprimées depuis y manqueront définitivement."
 
-#: views.py:119
+#: views.py:71
+msgid ""
+"All players count. Names are shown only for players who shared their review."
+msgstr ""
+"Tous les joueurs comptent. Seuls les noms des joueurs qui ont partagé leur "
+"bilan sont affichés."
+
+#: views.py:72
+msgid "Year totals"
+msgstr "Totaux de l'année"
+
+#: views.py:72
+msgid "Only players who shared their review are listed."
+msgstr "Seuls les joueurs qui ont partagé leur bilan apparaissent ici."
+
+#: views.py:124
 msgid "This job is already running."
 msgstr "Cette tâche est déjà en cours."
 
-#: views.py:124
+#: views.py:129
 msgid "The job could not be started: the task queue does not answer."
 msgstr ""
-"La tâche n'a pas pu être lancée : la file d'attente des tâches ne répond "
-"pas."
+"La tâche n'a pas pu être lancée : la file d'attente des tâches ne répond pas."
 
-#: views.py:126
+#: views.py:131
 msgid "The job is queued. Reload this page to follow it."
-msgstr ""
-"La tâche est en file d'attente. Rechargez cette page pour la suivre."
+msgstr "La tâche est en file d'attente. Rechargez cette page pour la suivre."
 
-#: views.py:135
+#: views.py:140
 msgid "Your review is private again."
 msgstr "Votre bilan est de nouveau privé."
 
-#: views.py:138
+#: views.py:143
 msgid "Your review is shared with everyone in Auth."
 msgstr "Votre bilan est partagé avec tout le monde dans Auth."

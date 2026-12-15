@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 10:16+0000\n"
+"POT-Creation-Date: 2026-12-15 15:09+0000\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,7 +14,7 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:41 review.py:132
+#: review.py:41 review.py:135
 msgid "ISK earned"
 msgstr "赚取的 ISK"
 
@@ -34,7 +34,7 @@ msgstr "主要支出"
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:46 review.py:133
+#: review.py:46 review.py:136
 msgid "Ratting ISK"
 msgstr "Ratting ISK"
 
@@ -50,7 +50,7 @@ msgstr "最常击杀的 NPC"
 msgid "Missions and daily goals"
 msgstr "任务与每日目标"
 
-#: review.py:53 review.py:139
+#: review.py:53 review.py:142
 msgid "Missions"
 msgstr "任务"
 
@@ -58,7 +58,7 @@ msgstr "任务"
 msgid "Mission ISK"
 msgstr "任务 ISK"
 
-#: review.py:55 review.py:140
+#: review.py:55 review.py:143
 msgid "Daily goals"
 msgstr "每日目标"
 
@@ -86,7 +86,7 @@ msgstr "主要矿石"
 msgid "Skills"
 msgstr "技能"
 
-#: review.py:65 review.py:135
+#: review.py:65 review.py:138
 msgid "Skill points gained"
 msgstr "获得的技能点"
 
@@ -162,7 +162,7 @@ msgstr "击杀"
 msgid "Losses"
 msgstr "损失"
 
-#: review.py:100 review.py:137
+#: review.py:100 review.py:140
 msgid "ISK destroyed"
 msgstr "摧毁的 ISK"
 
@@ -186,7 +186,7 @@ msgstr "活跃度"
 msgid "Active days"
 msgstr "活跃天数"
 
-#: review.py:109 review.py:141
+#: review.py:109 review.py:144
 msgid "Active hours"
 msgstr "活跃小时数"
 
@@ -218,37 +218,37 @@ msgstr "单次 tick 最多 NPC"
 msgid "Biggest bounty tick"
 msgstr "最大赏金 tick"
 
-#: review.py:134
+#: review.py:137
 msgid "Mining value"
 msgstr "采矿价值"
 
-#: review.py:136
+#: review.py:139
 msgid "PvP kills"
 msgstr "PvP 击杀"
 
-#: review.py:138
+#: review.py:141
 msgid "Industry runs"
 msgstr "工业流程数"
 
-#: review.py:250
+#: review.py:259 review.py:332
 msgid "Longest streak"
 msgstr "最长连续活跃"
 
-#: review.py:250
+#: review.py:259 review.py:332
 msgid "day"
 msgid_plural "days"
 msgstr[0] "天"
 
-#: review.py:254
+#: review.py:263
 msgid "Most active month"
 msgstr "最活跃月份"
 
-#: review.py:254
+#: review.py:263
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "小时"
 
-#: review.py:259
+#: review.py:268 review.py:337
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
@@ -270,11 +270,11 @@ msgstr "状态"
 msgid "My Wrapped %(year)s"
 msgstr "我的 Wrapped %(year)s"
 
-#: templates/eos_wrapped/ranking.html:7
-msgid "Only players who shared their review are listed."
-msgstr "只列出已分享年度回顾的玩家。"
+#: templates/eos_wrapped/ranking.html:31
+msgid "Anonymous"
+msgstr "匿名"
 
-#: templates/eos_wrapped/ranking.html:33
+#: templates/eos_wrapped/ranking.html:41
 msgid "Nobody yet."
 msgstr "暂时还没有人。"
 
@@ -318,6 +318,7 @@ msgid "There is no data for this year yet. The review is built every night."
 msgstr "今年还没有数据。年度回顾每晚生成。"
 
 #: templates/eos_wrapped/review.html:81 templates/eos_wrapped/review.html:209
+#: views.py:71
 msgid "Highlights"
 msgstr "亮点"
 
@@ -476,22 +477,35 @@ msgstr ""
 "列表中的每个月都会重新生成并被覆盖，包括已结束的月份。此后离开 Alliance 的玩"
 "家以及 corptools 已清除的钱包记录将永久从中消失。"
 
-#: views.py:119
+#: views.py:71
+msgid ""
+"All players count. Names are shown only for players who shared their review."
+msgstr "所有玩家都计入排名。只显示已分享年度回顾的玩家的名字。"
+
+#: views.py:72
+msgid "Year totals"
+msgstr "年度总计"
+
+#: views.py:72
+msgid "Only players who shared their review are listed."
+msgstr "只列出已分享年度回顾的玩家。"
+
+#: views.py:124
 msgid "This job is already running."
 msgstr "此任务已在运行。"
 
-#: views.py:124
+#: views.py:129
 msgid "The job could not be started: the task queue does not answer."
 msgstr "无法启动任务：任务队列没有响应。"
 
-#: views.py:126
+#: views.py:131
 msgid "The job is queued. Reload this page to follow it."
 msgstr "任务已加入队列。刷新此页面即可查看进度。"
 
-#: views.py:135
+#: views.py:140
 msgid "Your review is private again."
 msgstr "你的年度回顾已恢复为私密。"
 
-#: views.py:138
+#: views.py:143
 msgid "Your review is shared with everyone in Auth."
 msgstr "你的年度回顾已与 Auth 中的所有人分享。"

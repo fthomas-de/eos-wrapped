@@ -4,37 +4,46 @@
 {% load evelinks %}
 
 {% block details %}
-    <p class="text-body-secondary">{% translate "Only players who shared their review are listed." %}</p>
-
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
-        {% for figure, rows in rankings %}
-            <div class="col">
-                <div class="card h-100">
-                    <div class="card-header">{{ figure.label }}</div>
-                    <div class="card-body">
-                        {% if rows %}
-                            <table class="table table-sm mb-0">
-                                <tbody>
-                                    {% for user_id, character_id, name, value in rows %}
-                                        <tr>
-                                            <td>{{ forloop.counter }}.</td>
-                                            {# w-100 keeps the rank and value columns as narrow as their content #}
-                                            <td class="w-100">
-                                                {# the name follows the portrait: alt text would only repeat it #}
-                                                <img src="{{ character_id|character_portrait_url:32 }}" class="rounded-circle me-1" width="24" height="24" alt="">
-                                                <a href="{% url 'eos_wrapped:review' year user_id %}">{{ name }}</a>
-                                            </td>
-                                            <td class="text-end text-nowrap">{{ value|dotted }} {{ figure.unit }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        {% else %}
-                            <span class="text-body-secondary">{% translate "Nobody yet." %}</span>
-                        {% endif %}
+    {% for title, note, cards in sections %}
+        <h5>{{ title }}</h5>
+        <p class="text-body-secondary">{{ note }}</p>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
+            {% for label, rows in cards %}
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-header">{{ label }}</div>
+                        <div class="card-body">
+                            {% if rows %}
+                                <table class="table table-sm mb-0">
+                                    <tbody>
+                                        {% for user_id, character_id, name, detail, value, unit in rows %}
+                                            <tr>
+                                                <td>{{ forloop.counter }}.</td>
+                                                {# w-100 keeps the rank and value columns as narrow as their content #}
+                                                <td class="w-100">
+                                                    {# the name follows the portrait: alt text would only repeat it #}
+                                                    {% if character_id %}
+                                                        <img src="{{ character_id|character_portrait_url:32 }}" class="rounded-circle me-1" width="24" height="24" alt="">
+                                                    {% endif %}
+                                                    {% if user_id %}
+                                                        <a href="{% url 'eos_wrapped:review' year user_id %}">{{ name }}</a>
+                                                    {% else %}
+                                                        <span class="text-body-secondary">{% translate "Anonymous" %}</span>
+                                                    {% endif %}
+                                                    {% if detail %}<div class="small text-body-secondary">{{ detail }}</div>{% endif %}
+                                                </td>
+                                                <td class="text-end text-nowrap">{{ value|dotted }} {{ unit }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            {% else %}
+                                <span class="text-body-secondary">{% translate "Nobody yet." %}</span>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
-            </div>
-        {% endfor %}
-    </div>
+            {% endfor %}
+        </div>
+    {% endfor %}
 {% endblock %}

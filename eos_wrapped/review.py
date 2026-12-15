@@ -125,8 +125,11 @@ BEST_DAYS = (
     (_("Biggest bounty tick"), "npc_biggest_tick_isk", ISK),
 )
 DAY_METRICS = {metric for _, metric, _unit in BEST_DAYS}
-# read by highlights() only: a sum over the months would be meaningless
+# read by year_records() only: a sum over the months would be meaningless
 RECORDS = ("active_day", *(metric for _, metric in BIGGEST), *DAY_METRICS)
+
+# without the market records: whether they are right is not verified on production data yet
+RANKED_RECORDS = (*((label, metric, ISK) for label, metric in BIGGEST if metric.startswith("pvp_")), *BEST_DAYS)
 
 RANKINGS = (
     Figure(_("ISK earned"), "isk_earned", ISK),
@@ -228,22 +231,28 @@ def longest_streak(days):
     return best
 
 
-def highlights(stats, year):
-    """(label, detail, value, unit) for each record of the year the main has."""
-    days, hours, best = set(), Counter(), {}
+def year_records(stats, year):
+    """{user_id: (active days, {month: active hours}, {metric: (detail, value)})} of one year."""
+    records = defaultdict(lambda: (set(), Counter(), {}))
     # by day, so a tie keeps the earlier one
     rows = (
         stats.filter(year=year, metric__in=(*RECORDS, "active_hours"))
-        .values_list("metric", "month", "item_id", "item_name", "value")
+        .values_list("user", "metric", "month", "item_id", "item_name", "value")
         .order_by("month", "item_id")
     )
-    for metric, month, item_id, item_name, value in rows:
+    for user_id, metric, month, item_id, item_name, value in rows:
+        days, hours, best = records[user_id]
         if metric == "active_day":
             days.add(date(year, month, item_id))
         elif metric == "active_hours":
             hours[month] += value
         elif value > best.get(metric, ("", 0))[1]:
             best[metric] = (date(year, month, item_id) if metric in DAY_METRICS else item_name), value
+    return records
+
+
+def highlights(days, hours, best):
+    """(label, detail, value, unit) for each record of the year the main has."""
     records = []
     if days:
         streak = longest_streak(days)
@@ -290,25 +299,45 @@ def page(user, year, own):
         "has_data": bool(by_character),
         "cards": cards,
         "favourite_time": favourite_time(total["active_slot"]),
-        "highlights": highlights(stats, year),
+        "highlights": highlights(*year_records(stats, year)[user.pk]),
         "skills_since": min(since.values(), default=None),
         "unpriced": sorted(unpriced),
     }
 
 
 def ranking(year):
-    """The best mains among those who shared, per figure."""
+    """(records, sums), each a list of (label, rows) with the best mains.
+
+    The sums rank those who shared; the records rank everyone, and whoever
+    has not shared carries neither user, character nor name.
+    """
     shared = Share.objects.filter(year=year).values("user")
-    by_user, _, _ = year_sums(Stat.objects.filter(user__in=shared), year, "user")
+    by_user, _unpriced, _since = year_sums(Stat.objects.filter(user__in=shared), year, "user")
+    records = year_records(Stat.objects.all(), year)
     mains = {
-        pk: (character_id, name)
-        for pk, character_id, name in User.objects.filter(pk__in=by_user).values_list(
-            "pk", "profile__main_character__character_id", "profile__main_character__character_name"
+        # without a main the username, as on the review page
+        pk: (pk, character_id, name or username)
+        for pk, username, character_id, name in User.objects.filter(pk__in=shared).values_list(
+            "pk", "username", "profile__main_character__character_id", "profile__main_character__character_name"
         )
     }
-    rankings = []
-    for figure in RANKINGS:
-        values = ((figure_value(metrics, figure), user_id) for user_id, metrics in by_user.items())
-        best = sorted((row for row in values if row[0]), reverse=True)[:RANKED]
-        rankings.append((figure, [(user_id, *mains[user_id], value) for value, user_id in best]))
-    return rankings
+
+    def best_of(values):
+        """The rows of one card from (value, user_id, detail, unit)."""
+        best = sorted((row for row in values if row[0]), key=lambda row: row[:2], reverse=True)[:RANKED]
+        return [(*mains.get(user_id, (None, None, None)), detail, value, unit) for value, user_id, detail, unit in best]
+
+    streaks = ((longest_streak(days), user_id) for user_id, (days, _hours, _best) in records.items())
+    record_cards = [
+        (_("Longest streak"), best_of((streak, user_id, "", ngettext("day", "days", streak)) for streak, user_id in streaks))
+    ]
+    for label, metric, unit in RANKED_RECORDS:
+        held = ((user_id, *best[metric]) for user_id, (_days, _hours, best) in records.items() if metric in best)
+        record_cards.append(
+            (label, best_of((value, user_id, detail, unit or ngettext("NPC", "NPCs", value)) for user_id, detail, value in held))
+        )
+    sum_cards = [
+        (figure.label, best_of((figure_value(metrics, figure), user_id, "", figure.unit) for user_id, metrics in by_user.items()))
+        for figure in RANKINGS
+    ]
+    return record_cards, sum_cards

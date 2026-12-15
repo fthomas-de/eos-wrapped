@@ -23,7 +23,9 @@ section.
   every logged-in Auth user. No public link.
 - Others see the main's name and the sums, never the per-character
   breakdown - it would reveal alts.
-- The ranking lists only players who have shared.
+- The ranking's year totals list only players who have shared. Its
+  highlights (records) rank everyone (2026-12-15): who has not shared shows
+  as "Anonymous", without portrait and link, but with value, ship and day.
 
 ## Snapshot
 

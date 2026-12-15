@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.15] - 2026-12-15
+
+### Added
+
+- The ranking has a *Highlights* section above the sums: longest streak,
+  biggest kill and loss with the ship, and with their day the most NPCs in a
+  day, the most NPCs in one tick and the biggest bounty tick. The records came with
+  0.0.12 and 0.0.13, but only the review page showed them. The biggest
+  purchase and sale stay out until production data confirms them. The
+  records rank all players; who has not shared their review shows as
+  "Anonymous", without portrait and link. The sums still list only players
+  who shared. Needs no migration and no new backfill.
+
+### Fixed
+
+- A shared player without a main character was listed as "None" in the
+  ranking, with a broken portrait; the username now stands there, as on the
+  review page.
+
+- The README's installation still named the tag `v0.0.13`; it now names
+  `v0.0.14`.
+
 ## [0.0.14] - 2026-12-15
 
 ### Added

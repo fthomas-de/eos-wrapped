@@ -232,12 +232,67 @@ class RankingTest(ReviewTestCase):
         add_stat(third, "isk_earned", 300, character_id=3)
         Share.objects.create(user=self.user, year=2026)
         Share.objects.create(user=third, year=2026)
-        figure, rows = reviews.ranking(2026)[0]
-        self.assertEqual(figure.metric, "isk_earned")
+        _records, sums = reviews.ranking(2026)
+        label, rows = sums[0]
+        self.assertEqual(label, "ISK earned")
         self.assertEqual(
-            [(character_id, name, value) for _, character_id, name, value in rows],
-            [(3, "Character 3", 300), (1, "Character 1", 100)],
+            rows, [(third.pk, 3, "Character 3", "", 300, "ISK"), (self.user.pk, 1, "Character 1", "", 100, "ISK")]
         )
+
+    def test_records_are_single_values_of_everyone_without_the_names_not_shared(self):
+        third, _ = create_main("third", 3)
+        for user in (self.user, third):
+            Share.objects.create(user=user, year=2026)
+        # across the turn of the month; the other has not shared: ranked, but nothing says who it is
+        for month, day in ((5, 31), (6, 1)):
+            add_stat(self.user, "active_day", 1, month=month, item_id=day)
+        add_stat(third, "active_day", 1, character_id=3, item_id=7)
+        for day in (1, 2, 3):
+            add_stat(self.other, "active_day", 1, character_id=2, item_id=day)
+        # neither their sum nor the later one, but the bigger one
+        for month, value in ((5, 60), (6, 50)):
+            add_stat(self.user, "pvp_biggest_kill", value, month=month, item_id=587, item_name="Rifter")
+        add_stat(third, "pvp_biggest_kill", 100, character_id=3, item_id=603, item_name="Merlin")
+        add_stat(third, "npc_best_day", 1, character_id=3, item_id=7)
+        # only the records with a place in the ranking
+        add_stat(third, "market_biggest_sale", 999, character_id=3)
+        records, _sums = reviews.ranking(2026)
+        mine, thirds = (self.user.pk, 1, "Character 1"), (third.pk, 3, "Character 3")
+        self.assertEqual(
+            [(str(label), rows) for label, rows in records],
+            [
+                ("Longest streak", [(None, None, None, "", 3, "days"), (*mine, "", 2, "days"), (*thirds, "", 1, "day")]),
+                ("Biggest kill", [(*thirds, "Merlin", 100, "ISK"), (*mine, "Rifter", 60, "ISK")]),
+                ("Biggest loss", []),
+                ("Most NPCs in a day", [(*thirds, date(2026, 5, 7), 1, "NPC")]),
+                ("Most NPCs in one tick", []),
+                ("Biggest bounty tick", []),
+            ],
+        )
+
+    def test_page_hides_who_holds_a_record_until_shared(self):
+        add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_id=587, item_name="Rifter")
+        url = reverse("eos_wrapped:ranking", args=[2026])
+        response = self.client.get(url)
+        self.assertContains(response, "Anonymous")
+        self.assertContains(response, "60 ISK")
+        for trace in ("Character 2", "characters/2/", self.review_url(self.other)):
+            self.assertNotContains(response, trace)
+        Share.objects.create(user=self.other, year=2026)
+        response = self.client.get(url)
+        self.assertNotContains(response, "Anonymous")
+        self.assertContains(response, "Character 2")
+
+    def test_player_without_a_main_is_listed_by_username(self):
+        Share.objects.create(user=self.other, year=2026)
+        add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_id=587, item_name="Rifter")
+        self.other.profile.main_character = None
+        self.other.profile.save()
+        response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
+        self.assertContains(response, f">{self.other.username}</a>")
+        self.assertContains(response, "Rifter")
+        # the navbar shows the logged-in user's portrait, so look at the table only
+        self.assertNotIn("<img", response.content.decode().split("<tbody>")[1].split("</tbody>")[0])
 
     def test_page_renders(self):
         Share.objects.create(user=self.user, year=2026)
