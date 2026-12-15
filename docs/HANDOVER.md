@@ -11,13 +11,13 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.14`, 2026-12-15, tag `v0.0.14`
+- Version: `0.0.15`, 2026-12-15, tag `v0.0.15`
 - Production runs `0.0.7` (installed 2026-12-14 by the README's
   *Installation*: settings, both beat entries, migration 0001, alliance,
   `basic_access`; beat confirmed both tasks enabled). `purge_old_wallet_data`
   is not scheduled there.
-- Not deployed yet: `0.0.8` to `0.0.14`. Prod steps, all at once:
-  install `v0.0.14`, `python manage.py migrate eos_wrapped` (0002, 0003),
+- Not deployed yet: `0.0.8` to `0.0.15`. Prod steps, all at once:
+  install `v0.0.15`, `python manage.py migrate eos_wrapped` (0002, 0003),
   `collectstatic` (banners for 2025-2028, the story's `story.js` and
   `story.css`), restart AA, workers and beat (the workers need the new
   task `build_year`), then give `eos_wrapped |
@@ -30,8 +30,9 @@ one section), not at session start.
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
   active days, most active month, biggest kill/loss with ship, biggest
   single market purchase/sale, most NPCs in a day, biggest bounty tick by
-  kills and by ISK); sharing per year and a ranking of shared
-  players. Banner per year, the main's portrait, the most flown ship as a
+  kills and by ISK); sharing per year and a ranking: the
+  records of all players ("Anonymous" unless shared) above the year totals
+  of those who shared. Banner per year, the main's portrait, the most flown ship as a
   render and a story mode (full-screen slides: intro, highlights, one per
   card with data; arrows, arrow keys, mouse wheel). Numbers use dots as
   thousands separator in every language (filter `dotted`). A *Status* page
@@ -65,6 +66,8 @@ one section), not at session start.
    the item text into `reason`. The user was given a read-only shell query
    for production (counts per ref_type, with text, positive/negative in
    2026); decide after its numbers.
+   Until then the ranking leaves the biggest purchase and sale out
+   (`RANKED_RECORDS` in `review.py`); the review page shows them.
 3. After the rollout: watch the Status page and `log/extensions.log`
    (`eos_wrapped` lines); look at the page with production amounts. The
    Status page, its buttons and the rebuild question were looked at as a
@@ -89,8 +92,8 @@ one section), not at session start.
    (2026: 2000 x 750) and look soft on wide screens. The user will send
    better files: replace `static/eos_wrapped/banner-<year>.webp` under the
    same name, run `collectstatic`, CHANGELOG entry.
-6. The README's installation names `v0.0.13`; raise it to the current tag
-   with the next commit.
+6. The README's installation names `v0.0.14`, one behind: install `v0.0.15`
+   on production, and raise the README with the next commit.
 7. Known limit: three characters zKillboard always fails on, in a row,
    stop the run at the same place every night (six pauses, then stop).
 8. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
@@ -103,7 +106,7 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 
 - Installed editable, listed in `local.py` with both beat entries,
   migrations 0001-0003 applied, `collectstatic` run for `0.0.12` (0.0.13
-  and 0.0.14 added no static files).
+  to 0.0.15 added no static files).
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
