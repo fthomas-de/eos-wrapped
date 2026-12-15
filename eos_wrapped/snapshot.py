@@ -31,6 +31,8 @@ logger = get_extension_logger(__name__)
 SNAPSHOT_LOCK_KEY = "eos_wrapped-build_snapshot"
 SNAPSHOT_LOCK_TIMEOUT = 60 * 60
 
+SHIP_CATEGORY_ID = 6
+
 # transfers, also between alts, would count the same ISK twice
 TRANSFER_REF_TYPES = ("player_donation", "corporation_account_withdrawal", "gm_cash_transfer")
 
@@ -284,6 +286,12 @@ def pvp_stats(users, start, end):
     kills = ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end).values_list(
         "character_id", "killmail_id", "is_loss", "value", "ship_type_id", "weapon_type_id", "victim_ship_type_id"
     )
+    # a structure would outbid every ship; a victim the SDE does not know still counts
+    not_ships = set(
+        ItemType.objects.filter(id__in={kill[-1] for kill in kills if kill[-1]})
+        .exclude(group__category=SHIP_CATEGORY_ID)
+        .values_list("id", flat=True)
+    )
     sides = {}
     flown = set()
     biggest = {}
@@ -291,7 +299,7 @@ def pvp_stats(users, start, end):
         main_character = mains[character_id]
         sides[main_character, killmail_id, is_loss] = value
         record = main_character, "pvp_biggest_loss" if is_loss else "pvp_biggest_kill"
-        if value > biggest.get(record, (0,))[0]:
+        if value > biggest.get(record, (0,))[0] and (is_loss or victim_ship_type_id not in not_ships):
             biggest[record] = value, victim_ship_type_id or 0
         if not is_loss:
             flown.add((main_character, killmail_id, "pvp_ships", ship_type_id))

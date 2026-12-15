@@ -114,7 +114,9 @@ section.
   - Biggest kill and loss: the most valuable killmail per main, with the
     victim's ship (on a loss our own). The ship is stored per killmail
     (`victim_ship_type_id`); killmails fetched before it are fetched again
-    once and filled in, none is deleted.
+    once and filled in, none is deleted. The biggest kill counts ships
+    only, no structures or deployables (2026-12-15), everywhere it shows;
+    sums and the biggest loss still count them.
   - Biggest purchase and sale: the largest single `market_transaction`
     entry per character (quantity × price, as booked). The item comes from
     the text corptools writes into the entry's reason

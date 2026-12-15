@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.17] - 2026-12-15
+
+### Changed
+
+- The biggest kill is now the most valuable *ship*: structures (also
+  starbases, sovereignty structures, customs offices and deployables)
+  outbid every ship and filled the ranking. Each month stores only one
+  biggest kill, so the build leaves them out, not the ranking; review
+  page and story show the same kill. The kill count, ISK destroyed and
+  the biggest loss are unchanged. Months built before need a rebuild
+  (*Rebuild <year>* or `eos_wrapped_backfill`).
+
 ## [0.0.16] - 2026-12-15
 
 ### Added

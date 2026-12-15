@@ -14,7 +14,7 @@ from corptools.models import (
     EveName,
     SkillTotalHistory,
 )
-from eve_sde.models import ItemType, SolarSystem
+from eve_sde.models import ItemCategory, ItemGroup, ItemType, SolarSystem
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
@@ -457,8 +457,9 @@ class PvpTest(SnapshotTestCase):
         self.assertEqual(stats("pvp_weapons"), [("pilot", 1, "Autocannon", 2)])
 
     def test_keeps_the_biggest_kill_and_loss_with_the_victim_ship_on_the_main(self):
-        ItemType.objects.create(id=670, name="Capsule")
-        ItemType.objects.create(id=24690, name="Vulture")
+        ships = ItemGroup.objects.create(id=540, name="Command Ship", category=ItemCategory.objects.create(id=6, name="Ship"))
+        ItemType.objects.create(id=670, name="Capsule", group=ships)
+        ItemType.objects.create(id=24690, name="Vulture", group=ships)
         self.kill(1, 10, value=500, victim=670)
         self.kill(2, 11, value=900, victim=24690)
         self.kill(2, 12, is_loss=True, value=40, victim=587)
@@ -471,6 +472,31 @@ class PvpTest(SnapshotTestCase):
 
         self.assertEqual(stats("pvp_biggest_kill"), [("pilot", 1, "Vulture", 900)])
         self.assertEqual(stats("pvp_biggest_loss"), [("pilot", 1, "Rifter", 60)])
+
+    def test_the_biggest_kill_is_a_ship_not_a_structure(self):
+        ships = ItemGroup.objects.create(id=25, name="Frigate", category=ItemCategory.objects.create(id=6, name="Ship"))
+        citadels = ItemGroup.objects.create(id=1657, name="Citadel", category=ItemCategory.objects.create(id=65, name="Structure"))
+        ItemType.objects.filter(id=587).update(group=ships)
+        ItemType.objects.create(id=35832, name="Astrahus", group=citadels)
+        self.kill(1, 10, value=900, victim=35832)
+        self.kill(1, 11, value=50, victim=587)
+        # a loss keeps whatever was lost
+        self.kill(1, 12, is_loss=True, value=70, victim=35832)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("pvp_biggest_kill"), [("pilot", 1, "Rifter", 50)])
+        self.assertEqual(stats("pvp_biggest_loss"), [("pilot", 1, "Astrahus", 70)])
+        # the sums still count the structure
+        self.assertEqual(stats("pvp_isk_destroyed"), [("pilot", 1, "", 950)])
+
+    def test_a_victim_the_sde_does_not_know_still_counts_as_the_biggest_kill(self):
+        self.kill(1, 10, value=50)
+        self.kill(1, 11, value=90, victim=99999)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("pvp_biggest_kill"), [("pilot", 1, "", 90)])
 
 
 def at(day, hour, minute=0):
