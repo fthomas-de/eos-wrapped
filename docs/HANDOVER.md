@@ -11,13 +11,13 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.16`, 2026-12-15, tag `v0.0.16`
+- Version: `0.0.17`, 2026-12-15, tag `v0.0.17`
 - Production runs `0.0.7` (installed 2026-12-14 by the README's
   *Installation*: settings, both beat entries, migration 0001, alliance,
   `basic_access`; beat confirmed both tasks enabled). `purge_old_wallet_data`
   is not scheduled there.
-- Not deployed yet: `0.0.8` to `0.0.16`. Prod steps, all at once:
-  install `v0.0.16`, `python manage.py migrate eos_wrapped` (0002, 0003),
+- Not deployed yet: `0.0.8` to `0.0.17`. Prod steps, all at once:
+  install `v0.0.17`, `python manage.py migrate eos_wrapped` (0002, 0003),
   `collectstatic` (banners for 2025-2028, the story's `story.js` and
   `story.css`), restart AA, workers and beat (the workers need the new
   task `build_year`), then give `eos_wrapped |
@@ -25,10 +25,13 @@ one section), not at session start.
   The next zKillboard run then fetches every character from 2026-01-01
   again once (killmails without the victim's ship no longer count as had)
   and fills in the ship; only after it the backfill (see Open 1).
+  A structure is only recognised by that ship: built earlier, it can
+  still stand as the biggest kill.
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
-  active days, most active month, biggest kill/loss with ship, biggest
+  active days, most active month, biggest kill (ships only, no
+  structures) and biggest loss with ship, biggest
   single market purchase/sale, most NPCs in a day, biggest bounty tick by
   kills and by ISK); sharing per year and a ranking: the
   records of all players ("Anonymous" unless shared) above the year totals
@@ -64,7 +67,7 @@ one section), not at session start.
      alliance since.
    - Once the year is built, the user posts
      `https://<auth>/eos_wrapped/2026/?story=1` in Discord (README,
-     *Sharing the link*); it needs `0.0.16` on production.
+     *Sharing the link*); it needs `0.0.16` or later on production.
 2. Market highlights, not verified: aa_dev has no `market_transaction`
    entries. Not known whether fills of one's own buy orders are booked as
    `market_transaction` or `market_escrow`, nor how often corptools filled
@@ -119,7 +122,7 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
   `collectstatic` before the page renders them (manifest storage); a new
   template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters. The 2026
-  snapshots were rebuilt with `eos_wrapped_backfill 2026` on 0.0.13
+  snapshots were rebuilt with `eos_wrapped_backfill 2026` on 0.0.13, not since
   (data in 2026-01, -09, -10, no NPC records; `SnapshotMonth` rows for 2025-12 to
   2026-12). Main E 'o (user 2) shows highlights: streak 1 day, most active
   month September, biggest kill and loss 19,716 ISK without ship.
