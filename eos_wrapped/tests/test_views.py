@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from datetime import date, datetime, timedelta
 from datetime import timezone as dt_timezone
@@ -181,8 +182,8 @@ class FigureTest(ReviewTestCase):
 class HighlightsTest(ReviewTestCase):
     def highlights(self):
         return [
-            (str(label), str(detail), value, str(unit))
-            for label, detail, value, unit in reviews.page(self.user, 2026, True)["highlights"]
+            (str(label), type_id, str(detail), value, str(unit))
+            for label, type_id, detail, value, unit in reviews.page(self.user, 2026, True)["highlights"]
         ]
 
     def test_records_take_the_largest_month_and_the_streak_crosses_months(self):
@@ -201,10 +202,10 @@ class HighlightsTest(ReviewTestCase):
         self.assertEqual(
             self.highlights(),
             [
-                ("Longest streak", "", 4, "days"),
-                ("Most active month", "May", 7, "hours"),
-                ("Biggest kill", "Vulture", 900, "ISK"),
-                ("Biggest sale", "", 800, "ISK"),
+                ("Longest streak", 0, "", 4, "days"),
+                ("Most active month", 0, "May", 7, "hours"),
+                ("Biggest kill", 24690, "Vulture", 900, "ISK"),
+                ("Biggest sale", 0, "", 800, "ISK"),
             ],
         )
 
@@ -214,7 +215,7 @@ class HighlightsTest(ReviewTestCase):
         add_stat(self.user, "active_hours", 1, month=2)
 
         self.assertEqual(
-            self.highlights(), [("Longest streak", "", 1, "day"), ("Most active month", "February", 1, "hour")]
+            self.highlights(), [("Longest streak", 0, "", 1, "day"), ("Most active month", 0, "February", 1, "hour")]
         )
 
     def test_npc_records_with_their_day(self):
@@ -227,9 +228,9 @@ class HighlightsTest(ReviewTestCase):
         self.assertEqual(
             self.highlights(),
             [
-                ("Most NPCs in a day", "2026-05-03", 12, "NPCs"),
-                ("Most NPCs in one tick", "2026-05-07", 1, "NPC"),
-                ("Biggest bounty tick", "2026-06-01", 900, "ISK"),
+                ("Most NPCs in a day", 0, "2026-05-03", 12, "NPCs"),
+                ("Most NPCs in one tick", 0, "2026-05-07", 1, "NPC"),
+                ("Biggest bounty tick", 0, "2026-06-01", 900, "ISK"),
             ],
         )
 
@@ -254,10 +255,10 @@ class RankingTest(ReviewTestCase):
         Share.objects.create(user=self.user, year=2026)
         Share.objects.create(user=third, year=2026)
         _records, sums = reviews.ranking(2026)
-        label, rows = sums[0]
+        label, _icon, rows = sums[0]
         self.assertEqual(label, "ISK earned")
         self.assertEqual(
-            rows, [(third.pk, 3, "Character 3", "", 300, "ISK"), (self.user.pk, 1, "Character 1", "", 100, "ISK")]
+            rows, [(third.pk, 3, "Character 3", 0, "", 300, "ISK"), (self.user.pk, 1, "Character 1", 0, "", 100, "ISK")]
         )
 
     def test_records_are_single_values_of_everyone_without_the_names_not_shared(self):
@@ -280,12 +281,12 @@ class RankingTest(ReviewTestCase):
         records, _sums = reviews.ranking(2026)
         mine, thirds = (self.user.pk, 1, "Character 1"), (third.pk, 3, "Character 3")
         self.assertEqual(
-            [(str(label), rows) for label, rows in records],
+            [(str(label), rows) for label, _icon, rows in records],
             [
-                ("Longest streak", [(None, None, None, "", 3, "days"), (*mine, "", 2, "days"), (*thirds, "", 1, "day")]),
-                ("Biggest kill", [(*thirds, "Merlin", 100, "ISK"), (*mine, "Rifter", 60, "ISK")]),
+                ("Longest streak", [(None, None, None, 0, "", 3, "days"), (*mine, 0, "", 2, "days"), (*thirds, 0, "", 1, "day")]),
+                ("Biggest kill", [(*thirds, 603, "Merlin", 100, "ISK"), (*mine, 587, "Rifter", 60, "ISK")]),
                 ("Biggest loss", []),
-                ("Most NPCs in a day", [(*thirds, date(2026, 5, 7), 1, "NPC")]),
+                ("Most NPCs in a day", [(*thirds, 0, date(2026, 5, 7), 1, "NPC")]),
                 ("Most NPCs in one tick", []),
                 ("Biggest bounty tick", []),
             ],
@@ -313,7 +314,7 @@ class RankingTest(ReviewTestCase):
         self.assertContains(response, f">{self.other.username}</a>")
         self.assertContains(response, "Rifter")
         # the navbar shows the logged-in user's portrait, so look at the table only
-        self.assertNotIn("<img", response.content.decode().split("<tbody>")[1].split("</tbody>")[0])
+        self.assertNotIn("/portrait", response.content.decode().split("<tbody>")[1].split("</tbody>")[0])
 
     def test_page_renders(self):
         Share.objects.create(user=self.user, year=2026)
@@ -334,6 +335,33 @@ class FavouriteShipTest(ReviewTestCase):
         response = self.client.get(self.review_url(self.user))
         self.assertContains(response, "types/587/render?size=256")
         self.assertNotContains(response, "types/603/render")
+
+
+class IconTest(ReviewTestCase):
+    def test_rows_with_a_type_show_its_icon_and_the_others_none(self):
+        add_stat(self.user, "isk_earned", 100, item_name="bounty_prizes")
+        add_stat(self.user, "npc_kills", 5, item_id=2382, item_name="Guristas Arrogator")
+        add_stat(self.user, "pvp_biggest_loss", 60, item_id=587, item_name="Rifter")
+        # item_id is the day of the month here: no type
+        add_stat(self.user, "npc_best_day", 5, item_id=18)
+        for url in (self.review_url(self.user), reverse("eos_wrapped:ranking", args=[2026])):
+            response = self.client.get(url)
+            self.assertContains(response, "types/587/icon?size=32", count=1)
+            self.assertNotContains(response, "types/18/icon")
+            # what the filter makes of type 0: a broken image
+            for broken in ("types/0/icon", 'src=""'):
+                self.assertNotContains(response, broken)
+        self.assertContains(self.client.get(self.review_url(self.user)), "types/2382/icon?size=32", count=1)
+
+    def test_every_card_title_has_a_symbol(self):
+        # the second one brings the highlights card
+        add_stat(self.user, "isk_earned", 100)
+        add_stat(self.user, "active_day", 1, item_id=3)
+        for url in (self.review_url(self.user) + "?empty=1", reverse("eos_wrapped:ranking", args=[2026])):
+            content = self.client.get(url).content.decode()
+            titles = content.count('<div class="card-header">')
+            self.assertGreater(titles, 10)
+            self.assertEqual(len(re.findall(r'<div class="card-header"><i class="fa-solid fa-[a-z]', content)), titles)
 
 
 class StoryTest(ReviewTestCase):

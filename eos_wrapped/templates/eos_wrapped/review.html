@@ -78,12 +78,13 @@
             {% if highlights %}
                 <div class="col">
                     <div class="card h-100">
-                        <div class="card-header">{% translate "Highlights" %}</div>
+                        <div class="card-header"><i class="fa-solid fa-trophy fa-fw me-1" aria-hidden="true"></i>{% translate "Highlights" %}</div>
                         <div class="card-body">
                             <dl class="row mb-0">
-                                {% for label, detail, value, unit in highlights %}
+                                {% for label, type_id, detail, value, unit in highlights %}
                                     <dt class="col-5">{{ label }}</dt>
                                     <dd class="col-7 text-end">
+                                        {% if type_id %}<img src="{{ type_id|type_icon_url:32 }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}
                                         {% if detail %}<span class="text-body-secondary">{{ detail }}</span>{% endif %}
                                         <span class="text-nowrap">{{ value|dotted }} {{ unit }}</span>
                                     </dd>
@@ -97,7 +98,7 @@
             {% for entry in cards %}
                 <div class="col">
                     <div class="card h-100">
-                        <div class="card-header">{{ entry.card.title }}</div>
+                        <div class="card-header"><i class="fa-solid fa-{{ entry.icon }} fa-fw me-1" aria-hidden="true"></i>{{ entry.card.title }}</div>
                         <div class="card-body">
                             <dl class="row mb-0">
                                 {% for label, value, unit in entry.figures %}
@@ -140,7 +141,7 @@
                                         <tbody>
                                             {% for item_id, name, value in rows %}
                                                 <tr>
-                                                    <td>{{ name }}</td>
+                                                    <td>{% if item_id %}<img src="{{ item_id|type_icon_url:32 }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}{{ name }}</td>
                                                     <td class="text-end text-nowrap">{{ value|dotted }}</td>
                                                 </tr>
                                             {% endfor %}
@@ -208,7 +209,7 @@
                                     <div class="eos-wrapped-story-slide">
                                         <p class="eos-wrapped-story-kicker">{% translate "Highlights" %}</p>
                                         <div class="eos-wrapped-story-figures">
-                                            {% for label, detail, value, unit in highlights %}
+                                            {% for label, type_id, detail, value, unit in highlights %}
                                                 <div class="eos-wrapped-story-figure">
                                                     <span class="eos-wrapped-story-number">{{ value|dotted }} {{ unit }}</span>
                                                     <span class="eos-wrapped-story-label">{{ label }}{% if detail %}: {{ detail }}{% endif %}</span>

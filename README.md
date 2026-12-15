@@ -26,7 +26,7 @@ with its virtual environment active.
 1. Install a release tag:
 
    ```bash
-   pip install git+https://github.com/fthomas-de/eos-wrapped.git@v0.0.17
+   pip install git+https://github.com/fthomas-de/eos-wrapped.git@v0.0.18
    ```
 
 2. Add `"eos_wrapped",` to `INSTALLED_APPS` in `local.py`, and both

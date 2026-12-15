@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.18] - 2026-12-15
+
+### Added
+
+- Icons on the review and ranking pages: a symbol in every card title, the
+  ship next to the biggest kill and loss, and the item next to each row of
+  the top lists (ships, weapons, NPCs, ores, products). The ids were in the
+  snapshots already, so no rebuild is needed. Rows without a stored type
+  (ISK sources, contract types, the biggest purchase and sale) stay without.
+
 ## [0.0.17] - 2026-12-15
 
 ### Changed

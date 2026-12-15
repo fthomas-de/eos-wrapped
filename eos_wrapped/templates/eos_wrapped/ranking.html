@@ -8,15 +8,15 @@
         <h5>{{ title }}</h5>
         <p class="text-body-secondary">{{ note }}</p>
         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
-            {% for label, rows in cards %}
+            {% for label, icon, rows in cards %}
                 <div class="col">
                     <div class="card h-100">
-                        <div class="card-header">{{ label }}</div>
+                        <div class="card-header"><i class="fa-solid fa-{{ icon }} fa-fw me-1" aria-hidden="true"></i>{{ label }}</div>
                         <div class="card-body">
                             {% if rows %}
                                 <table class="table table-sm mb-0">
                                     <tbody>
-                                        {% for user_id, character_id, name, detail, value, unit in rows %}
+                                        {% for user_id, character_id, name, type_id, detail, value, unit in rows %}
                                             <tr>
                                                 <td>{{ forloop.counter }}.</td>
                                                 {# w-100 keeps the rank and value columns as narrow as their content #}
@@ -30,7 +30,13 @@
                                                     {% else %}
                                                         <span class="text-body-secondary">{% translate "Anonymous" %}</span>
                                                     {% endif %}
-                                                    {% if detail %}<div class="small text-body-secondary">{{ detail }}</div>{% endif %}
+                                                    {% if detail or type_id %}
+                                                        <div class="small text-body-secondary">
+                                                            {# the ship's name follows its icon #}
+                                                            {% if type_id %}<img src="{{ type_id|type_icon_url:32 }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}
+                                                            {{ detail }}
+                                                        </div>
+                                                    {% endif %}
                                                 </td>
                                                 <td class="text-end text-nowrap">{{ value|dotted }} {{ unit }}</td>
                                             </tr>
