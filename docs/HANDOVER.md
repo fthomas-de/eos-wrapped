@@ -11,13 +11,13 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.15`, 2026-12-15, tag `v0.0.15`
+- Version: `0.0.16`, 2026-12-15, tag `v0.0.16`
 - Production runs `0.0.7` (installed 2026-12-14 by the README's
   *Installation*: settings, both beat entries, migration 0001, alliance,
   `basic_access`; beat confirmed both tasks enabled). `purge_old_wallet_data`
   is not scheduled there.
-- Not deployed yet: `0.0.8` to `0.0.15`. Prod steps, all at once:
-  install `v0.0.15`, `python manage.py migrate eos_wrapped` (0002, 0003),
+- Not deployed yet: `0.0.8` to `0.0.16`. Prod steps, all at once:
+  install `v0.0.16`, `python manage.py migrate eos_wrapped` (0002, 0003),
   `collectstatic` (banners for 2025-2028, the story's `story.js` and
   `story.css`), restart AA, workers and beat (the workers need the new
   task `build_year`), then give `eos_wrapped |
@@ -34,7 +34,9 @@ one section), not at session start.
   records of all players ("Anonymous" unless shared) above the year totals
   of those who shared. Banner per year, the main's portrait, the most flown ship as a
   render and a story mode (full-screen slides: intro, highlights, one per
-  card with data; arrows, arrow keys, mouse wheel). Numbers use dots as
+  card with data; arrows, arrow keys, mouse wheel). `/eos_wrapped/<year>/`
+  leads everyone to their own review of that year, `?story=1` starts the
+  story on every visit. Numbers use dots as
   thousands separator in every language (filter `dotted`). A *Status* page
   (permission `view_status`) shows the zKillboard run, characters up to
   date and missing, the last errors and when each month was built, and
@@ -60,6 +62,9 @@ one section), not at session start.
      not measured; with the button it is the worker's memory). Both
      overwrite months that exist; a later re-run drops mains who left the
      alliance since.
+   - Once the year is built, the user posts
+     `https://<auth>/eos_wrapped/2026/?story=1` in Discord (README,
+     *Sharing the link*); it needs `0.0.16` on production.
 2. Market highlights, not verified: aa_dev has no `market_transaction`
    entries. Not known whether fills of one's own buy orders are booked as
    `market_transaction` or `market_escrow`, nor how often corptools filled
@@ -78,7 +83,9 @@ one section), not at session start.
      no automated test - the Django tests run no JavaScript. The wheel
      handler was checked against a stub of the carousel in a browser
      (scroll first, one slide per gesture, sideways swipe), not yet with a
-     real mouse or touchpad.
+     real mouse or touchpad. The start logic (first visit, `?story=1`,
+     blocked storage) was checked against a stub in Node only, and the
+     link through the EVE SSO login not at all.
    - Highlights card and slide checked only server-side on dev: Claude in
      Chrome refused 127.0.0.1 ("could not verify this site's safety
      category"), the in-app browser has no EVE SSO login. The three
@@ -92,11 +99,9 @@ one section), not at session start.
    (2026: 2000 x 750) and look soft on wide screens. The user will send
    better files: replace `static/eos_wrapped/banner-<year>.webp` under the
    same name, run `collectstatic`, CHANGELOG entry.
-6. The README's installation names `v0.0.14`, one behind: install `v0.0.15`
-   on production, and raise the README with the next commit.
-7. Known limit: three characters zKillboard always fails on, in a row,
+6. Known limit: three characters zKillboard always fails on, in a row,
    stop the run at the same place every night (six pauses, then stop).
-8. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
+7. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
    `--fresh` dropped it; run with `EOS_TEST_DB=test_eos_wrapped` until
    `aa-test` derives the name from the repo (aa-app-skills).
 
@@ -105,8 +110,7 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0003 applied, `collectstatic` run for `0.0.12` (0.0.13
-  to 0.0.15 added no static files).
+  migrations 0001-0003 applied, `collectstatic` run for `0.0.16`.
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
