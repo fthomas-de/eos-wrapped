@@ -27,6 +27,12 @@ section.
   highlights (records) rank everyone (2026-12-15): who has not shared shows
   as "Anonymous", without portrait and link, but with value, ship and day.
 
+## Icons
+
+- A symbol (Font Awesome) in every card title and the item's icon next to
+  its row, on the review and the ranking page. The story stays without: it
+  was offered and not chosen.
+
 ## Snapshot
 
 - Results are stored as a snapshot per month (`year`, `month`), built by a

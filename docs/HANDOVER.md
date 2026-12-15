@@ -11,13 +11,13 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.17`, 2026-12-15, tag `v0.0.17`
+- Version: `0.0.18`, 2026-12-15, tag `v0.0.18`
 - Production runs `0.0.7` (installed 2026-12-14 by the README's
   *Installation*: settings, both beat entries, migration 0001, alliance,
   `basic_access`; beat confirmed both tasks enabled). `purge_old_wallet_data`
   is not scheduled there.
-- Not deployed yet: `0.0.8` to `0.0.17`. Prod steps, all at once:
-  install `v0.0.17`, `python manage.py migrate eos_wrapped` (0002, 0003),
+- Not deployed yet: `0.0.8` to `0.0.18`. Prod steps, all at once:
+  install `v0.0.18`, `python manage.py migrate eos_wrapped` (0002, 0003),
   `collectstatic` (banners for 2025-2028, the story's `story.js` and
   `story.css`), restart AA, workers and beat (the workers need the new
   task `build_year`), then give `eos_wrapped |
@@ -36,7 +36,8 @@ one section), not at session start.
   kills and by ISK); sharing per year and a ranking: the
   records of all players ("Anonymous" unless shared) above the year totals
   of those who shared. Banner per year, the main's portrait, the most flown ship as a
-  render and a story mode (full-screen slides: intro, highlights, one per
+  render, a symbol in every card title and the item's icon next to its row
+  (EVE image server) and a story mode (full-screen slides: intro, highlights, one per
   card with data; arrows, arrow keys, mouse wheel). `/eos_wrapped/<year>/`
   leads everyone to their own review of that year, `?story=1` starts the
   story on every visit. Numbers use dots as
@@ -81,6 +82,9 @@ one section), not at session start.
    Status page, its buttons and the rebuild question were looked at as a
    static copy of the dev page only. No job has been started through a
    button with a real worker yet; the tests mock the queue.
+   The icons (0.0.18) were looked at as a static copy with sample data from
+   the test database only; the ship next to the biggest kill and loss
+   appears once the zKillboard run and the rebuild have filled it in.
 4. Story mode, seen in Chrome on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
