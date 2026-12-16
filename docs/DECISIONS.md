@@ -195,12 +195,16 @@ section.
   (`localStorage`), afterwards with "Play story"; "Skip" ends it at any
   time. On the own page and on shared pages alike. `?story=1` starts it on
   every visit, for links posted in Discord.
+- The dashboard leads to the story with the year's wide banner, above every
+  other widget. The upright intro picture with text beside it was built,
+  looked at and rejected.
 
 ## Later
 
 - Nothing that has no data for 2026 and would have to be recorded from now
   on (user, 2026-12-16). Dropped for that: the longest trained skills
-  (corptools keeps the current queue only, no completions), logins and LP
+  (corptools keeps the current queue only, and ESI has no history of
+  completed skills either, checked 2026-12-16), logins and LP
   (current values only).
 - Signature scans need a counter per character in eos_sig_checker, which
   deletes signatures after two days and keeps only `last_checked_by`.

@@ -11,7 +11,7 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.27`, 2026-12-16, tag `v0.0.27` (`0.0.20`, `0.0.24` and
+- Version: `0.0.28`, 2026-12-16, tag `v0.0.28` (`0.0.20`, `0.0.24` and
   `0.0.25` have no tag)
 - Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
   reported a zKillboard run there (duration 3:24, unit not said) and that
@@ -19,14 +19,15 @@ one section), not at session start.
   the kills of 5 characters are still missing (Open 2). The version it runs
   now was not said; ask. `purge_old_wallet_data` is not scheduled
   there.
-- Not known to be deployed: `0.0.8` to `0.0.27`. Prod steps, all at once:
-  install `v0.0.27`, `python manage.py migrate eos_wrapped` (0002 to 0006;
+- Not known to be deployed: `0.0.8` to `0.0.28`. Prod steps, all at once:
+  install `v0.0.28`, `python manage.py migrate eos_wrapped` (0002 to 0006;
   0005 activates 2026, without it no year opens), `collectstatic` (banners,
-  intro pictures, `banner.css`, `story.js`, `story.css`, `ranking.js`),
+  intro pictures, `banner.css`, `story.js`, `story.css`, `ranking.js`,
+  `status.js`),
   restart AA, workers and beat (the workers need the new tasks `build_year`
   and `fetch_missing`), then give
   `eos_wrapped | general | Can view the zKillboard and snapshot status`
-  to the admins. The first zKillboard run on `0.0.27` fetches every
+  to the admins. The first zKillboard run on `0.0.28` fetches every
   character from 2026-01-01 again once (killmails without zKillboard's solo
   mark do not count as had, also those a version from `0.0.12` on fetched)
   and fills in the mark and the victim's ship. Only after it *Rebuild 2026*
@@ -57,11 +58,15 @@ one section), not at session start.
   highlights and the PvP slide; arrows, arrow keys, mouse wheel).
   `/eos_wrapped/<year>/`
   leads everyone to their own review of that year, `?story=1` starts the
-  story on every visit. Numbers use dots as
+  story on every visit. The year's banner at the top of Alliance Auth's
+  dashboard (`dashboard_story`, order -1) links there for who has
+  `basic_access` and data for the latest active year. Numbers use dots as
   thousands separator in every language (filter `dotted`). A *Status* page
   (permission `view_status`) shows the zKillboard run, characters up to
   date and missing, the last errors and when each month was built, and
-  starts the jobs by hand: *Start run* (`fetch_zkill`), *Fetch missing*
+  shows a progress bar while a run goes on or is paused (`status.js` fetches
+  the page every 15 seconds and swaps the card in; steps of one batch, 30
+  characters), and starts the jobs by hand: *Start run* (`fetch_zkill`), *Fetch missing*
   (`fetch_missing`: the characters the latest run left out, each once, at
   most 30 per click, shown only after a run with characters missing) and
   *Rebuild <year>* (`build_year`, asks first). The first two share a lock.
@@ -75,7 +80,7 @@ one section), not at session start.
    *First run*).
    - zKillboard: the first run on `0.0.7` fetched 84,908 killmails in 25
      minutes, then three read timeouts in a row stopped it. Those rows lack
-     the solo mark, so the next run on `0.0.27` takes every character from
+     the solo mark, so the next run on `0.0.28` takes every character from
      the start of the year again (25+ minutes, pauses instead of stopping on
      timeout streaks).
    - On `0.0.7` there is no lock: a start by hand must not overlap the
@@ -118,11 +123,19 @@ one section), not at session start.
    (`eos_wrapped` lines); look at the page with production amounts. The
    Status page was seen in Chrome on dev (2026-12-16), without *Fetch
    missing*: it shows only after a run with characters missing, so the button
-   is covered by tests only. A real zKillboard run went through on dev on
-   2026-12-16 (13:54 UTC, 5 characters, 11 seconds, no errors); who
-   started it, and whether by the button, is not known. The rebuild question was
-   looked at as a static copy only, and no rebuild has gone through a real
-   worker; the tests mock the queue.
+   is covered by tests only. Two real zKillboard runs went through on dev on
+   2026-12-16 (13:54 and 15:21 UTC, 5 characters, about 10 seconds, no
+   errors), and all months were rebuilt right after the second; who started
+   them, and whether by the buttons, is not known. The rebuild question was
+   looked at as a static copy only; the tests mock the queue.
+   The progress bar (0.0.28) was looked at with sample values only, and
+   `status.js` run against a stub of `fetch` in a browser (running, paused,
+   server down, end of the run): no automated test, not seen with a real
+   run. After *Start run* the page needs one reload by hand if the worker has
+   not begun yet.
+   The dashboard banner (0.0.28) was seen on dev in the dark theme and
+   clicked; at 375 px width its button covers part of the picture. Not seen:
+   a real phone, the light theme, the plain card of a year without a banner.
    The icons (0.0.18) were looked at as a static copy with sample data from
    the test database only; the ship next to the biggest kill and loss
    appears once the zKillboard run and the rebuild have filled it in.
@@ -187,24 +200,21 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 
 - Installed editable, listed in `local.py` with both beat entries,
   migrations 0001-0006 applied (2026 active), `collectstatic` run for
-  `0.0.26` (`0.0.27` changed no static files).
+  `0.0.28`.
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
   in there in Chrome) and the Celery worker were both up on
-  2026-12-16; the worker was not restarted since `fetch_missing` was added
-  and runs code from before the solo mark, so restart it before starting any
-  job. New static files need
+  2026-12-16; the worker was started that day at 11:41 CET and runs code
+  from before the solo mark, so restart it before starting any job. New static files need
   `collectstatic` before the page renders them (manifest storage); a new
   template tag module needs a server reload.
-- Alliance "Invidia Gloriae Comes" configured, 5 characters. The 2026
-  snapshots were rebuilt with `eos_wrapped_backfill 2026` on 0.0.13, not since
-  (data in 2026-01, -09, -10, no NPC records; `SnapshotMonth` rows for 2025-12 to
-  2026-12). Main E 'o (user 2) shows highlights: streak 1 day, most active
-  month September, biggest kill and loss 19,716 ISK without ship
-  and without link (no killmail stored until a rebuild).
-  `ZkillKill` holds 2 rows (killmail 132833840) with the victim's ship but
-  without `solo` (the run of 2026-12-16 was before it); the next fetch fills
-  it. E 'o has shared 2026. 1 `ZkillRun` and 5 `ZkillCharacter` rows.
+- Alliance "Invidia Gloriae Comes" configured, 5 characters. The snapshots
+  2025-12 to 2026-12 were rebuilt on 2026-12-16 at 15:21 UTC, with data in
+  2026-01, -09 and -10. Main E 'o (user 2) has a biggest kill with ship and
+  killmail, but a biggest loss without killmail and no solo kills:
+  `ZkillKill` holds 2 rows (killmail 132833840), both still without `solo`
+  after the run of 15:21. Restart the worker, then *Start run* and *Rebuild
+  2026* fill them in. E 'o has shared 2026. 2 `ZkillRun` rows.
 - Test runs log into the dev instance's `log/extensions.log` too
   (`build_snapshot` lines for 2027-01 and similar come from tests).
