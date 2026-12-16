@@ -11,7 +11,7 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.26`, 2026-12-16, tag `v0.0.26` (`0.0.20`, `0.0.24` and
+- Version: `0.0.27`, 2026-12-16, tag `v0.0.27` (`0.0.20`, `0.0.24` and
   `0.0.25` have no tag)
 - Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
   reported a zKillboard run there (duration 3:24, unit not said) and that
@@ -19,17 +19,18 @@ one section), not at session start.
   the kills of 5 characters are still missing (Open 2). The version it runs
   now was not said; ask. `purge_old_wallet_data` is not scheduled
   there.
-- Not known to be deployed: `0.0.8` to `0.0.26`. Prod steps, all at once:
-  install `v0.0.26`, `python manage.py migrate eos_wrapped` (0002 to 0005;
+- Not known to be deployed: `0.0.8` to `0.0.27`. Prod steps, all at once:
+  install `v0.0.27`, `python manage.py migrate eos_wrapped` (0002 to 0006;
   0005 activates 2026, without it no year opens), `collectstatic` (banners,
   intro pictures, `banner.css`, `story.js`, `story.css`, `ranking.js`),
   restart AA, workers and beat (the workers need the new tasks `build_year`
   and `fetch_missing`), then give
   `eos_wrapped | general | Can view the zKillboard and snapshot status`
-  to the admins. The first zKillboard run from `0.0.12` on fetches every
-  character from 2026-01-01 again once (killmails without the victim's ship
-  do not count as had) and fills in the ship. Only after it, and after
-  `0.0.26` is installed, *Rebuild 2026* (see Open 1): it takes the structures
+  to the admins. The first zKillboard run on `0.0.27` fetches every
+  character from 2026-01-01 again once (killmails without zKillboard's solo
+  mark do not count as had, also those a version from `0.0.12` on fetched)
+  and fills in the mark and the victim's ship. Only after it *Rebuild 2026*
+  (see Open 1): it counts the solo kills (0 until then), takes the structures
   out of the biggest kills, stores the killmail that merges a fleet kill
   into one row, that of the biggest loss for its zKillboard link, and the
   favourite Ansiblex routes. A
@@ -44,7 +45,9 @@ one section), not at session start.
   kills and by ISK); sharing per year and a ranking: the
   records of all players ("Anonymous" unless shared; a kill of several
   players stands once, with "+N" and a tooltip for the others)
-  above the year totals of those who shared; the viewer's own rows are
+  above the year totals of those who shared (since `0.0.27` also Ansiblex
+  jumps, insurance payouts, ISK spent on manufacturing and on reactions, and
+  solo kills, which the PvP card shows too); the viewer's own rows are
   marked "You", for the viewer only. The ship of the biggest kill and loss
   links to zKillboard (in the ranking only once someone on it has shared).
   Banner per year, the main's portrait, a symbol in every card title and
@@ -71,10 +74,10 @@ one section), not at session start.
 1. **First production run before 2026-12-31** (user, by the README's
    *First run*).
    - zKillboard: the first run on `0.0.7` fetched 84,908 killmails in 25
-     minutes, then three read timeouts in a row stopped it. With `0.0.12`
-     those rows lack the victim's ship, so the next run takes every
-     character from the start of the year again (25+ minutes, pauses
-     instead of stopping on timeout streaks).
+     minutes, then three read timeouts in a row stopped it. Those rows lack
+     the solo mark, so the next run on `0.0.27` takes every character from
+     the start of the year again (25+ minutes, pauses instead of stopping on
+     timeout streaks).
    - On `0.0.7` there is no lock: a start by hand must not overlap the
      01:00 beat run.
    - After the install the run can be started with *Start run* on the
@@ -114,18 +117,25 @@ one section), not at session start.
 5. After the rollout: watch the Status page and `log/extensions.log`
    (`eos_wrapped` lines); look at the page with production amounts. The
    Status page was seen in Chrome on dev (2026-12-16), without *Fetch
-   missing*: dev has had no run, so the button is covered by tests only. The
-   user declined a real fetch on dev. The rebuild question was looked at as
-   a static copy only. No job has been started through a
-   button with a real worker yet; the tests mock the queue.
+   missing*: it shows only after a run with characters missing, so the button
+   is covered by tests only. A real zKillboard run went through on dev on
+   2026-12-16 (13:54 UTC, 5 characters, 11 seconds, no errors); who
+   started it, and whether by the button, is not known. The rebuild question was
+   looked at as a static copy only, and no rebuild has gone through a real
+   worker; the tests mock the queue.
    The icons (0.0.18) were looked at as a static copy with sample data from
    the test database only; the ship next to the biggest kill and loss
    appears once the zKillboard run and the rebuild have filled it in.
    The merged kills and their tooltip (0.0.19) were looked at with sample
    rows only, by mouse; touch and keyboard not tried, and the names line of
    a big fleet kill not seen. `ranking.js` has no automated test.
-   The "You" mark was seen on dev in the dark theme on rows not shared; a
-   shared row, a kill under someone else's name and a light theme not.
+   The "You" mark was seen on dev in the dark theme, on rows shared and not;
+   a kill under someone else's name and a light theme not.
+   The five ranking cards of `0.0.27` were seen on dev empty only ("Nobody
+   yet."): aa_dev has no such data. The cards for manufacturing and reactions
+   count the character wallet only and may stay thin on production when jobs
+   are paid by corporation wallets (on dev all 104 manufacturing entries are);
+   look at them after the rollout.
    The zKillboard links and the *Years* card (0.0.23) were looked at as static
    copies in the light theme; no link was followed and no year switched in a
    browser, both are covered by tests.
@@ -143,8 +153,9 @@ one section), not at session start.
      bounty data, so they first show with production amounts.
    - The PvP slide with the biggest kill (0.0.26) was looked at with sample
      values at 1536 x 695, where it scrolls a little; not on a phone, and
-     not with a real ship (dev has none stored for the kill). A long weapon
-     name moves the weapon to a second line.
+     not with a real ship (dev's snapshot has none until a rebuild). A long weapon
+     name moves the weapon to a second line. Solo kills (0.0.27) add a fifth
+     figure to it; not looked at since.
    - Not looked at under `prefers-reduced-motion`.
    - The intro has its own pictures since 0.0.23, landscape and, on an
      upright screen, portrait. Looked at with both years at 1600 x 900 and
@@ -175,14 +186,15 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0005 applied (2026 active), `collectstatic` run for
-  `0.0.26`.
+  migrations 0001-0006 applied (2026 active), `collectstatic` run for
+  `0.0.26` (`0.0.27` changed no static files).
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
   in there in Chrome) and the Celery worker were both up on
-  2026-12-16; the worker was not restarted since `fetch_missing` was added,
-  so restart it before trying that button. New static files need
+  2026-12-16; the worker was not restarted since `fetch_missing` was added
+  and runs code from before the solo mark, so restart it before starting any
+  job. New static files need
   `collectstatic` before the page renders them (manifest storage); a new
   template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters. The 2026
@@ -191,8 +203,8 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
   2026-12). Main E 'o (user 2) shows highlights: streak 1 day, most active
   month September, biggest kill and loss 19,716 ISK without ship
   and without link (no killmail stored until a rebuild).
-  `ZkillKill` holds 2 rows (killmail 132833840) without
-  `victim_ship_type_id`; a zKillboard fetch would fill it. No `Share`,
-  `ZkillRun` or `ZkillCharacter` rows.
+  `ZkillKill` holds 2 rows (killmail 132833840) with the victim's ship but
+  without `solo` (the run of 2026-12-16 was before it); the next fetch fills
+  it. E 'o has shared 2026. 1 `ZkillRun` and 5 `ZkillCharacter` rows.
 - Test runs log into the dev instance's `log/extensions.log` too
   (`build_snapshot` lines for 2027-01 and similar come from tests).
