@@ -11,26 +11,28 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.22`, 2026-12-16, tag `v0.0.22` (`0.0.20` has no tag)
+- Version: `0.0.23`, 2026-12-16, tag `v0.0.23` (`0.0.20` has no tag)
 - Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
   reported a zKillboard run there (duration 3:24, unit not said) and that
   the top two entries of the ranking were still there after it, later that
   the kills of 5 characters are still missing (Open 2). The version it runs
   now was not said; ask. `purge_old_wallet_data` is not scheduled
   there.
-- Not known to be deployed: `0.0.8` to `0.0.22`. Prod steps, all at once:
-  install `v0.0.22`, `python manage.py migrate eos_wrapped` (0002 to 0004),
-  `collectstatic` (banners, `banner.css`, `story.js`, `story.css`,
-  `ranking.js`), restart AA, workers and beat (the workers need the new
-  tasks `build_year` and `fetch_missing`), then
-  give `eos_wrapped | general | Can view the zKillboard and snapshot status`
+- Not known to be deployed: `0.0.8` to `0.0.23`. Prod steps, all at once:
+  install `v0.0.23`, `python manage.py migrate eos_wrapped` (0002 to 0005;
+  0005 activates 2026, without it no year opens), `collectstatic` (banners,
+  intro pictures, `banner.css`, `story.js`, `story.css`, `ranking.js`),
+  restart AA, workers and beat (the workers need the new tasks `build_year`
+  and `fetch_missing`), then give
+  `eos_wrapped | general | Can view the zKillboard and snapshot status`
   to the admins. The first zKillboard run from `0.0.12` on fetches every
   character from 2026-01-01 again once (killmails without the victim's ship
   do not count as had) and fills in the ship. Only after it, and after
-  `0.0.19` is installed, *Rebuild 2026* (see Open 1): it takes the structures
-  out of the biggest kills and stores the killmail that merges a fleet kill
-  into one row. A zKillboard run alone changes nothing in the ranking, and
-  the nightly build only the running and the previous month.
+  `0.0.23` is installed, *Rebuild 2026* (see Open 1): it takes the structures
+  out of the biggest kills, stores the killmail that merges a fleet kill
+  into one row, and that of the biggest loss for its zKillboard link. A
+  zKillboard run alone changes nothing in the ranking, and the nightly build
+  only the running and the previous month.
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
@@ -41,8 +43,9 @@ one section), not at session start.
   records of all players ("Anonymous" unless shared; a kill of several
   players stands once, with "+N" and a tooltip for the others)
   above the year totals of those who shared; the viewer's own rows are
-  marked "You", for the viewer only. Banner per year, the main's portrait, the most flown ship as a
-  render, a symbol in every card title and the item's icon next to its row
+  marked "You", for the viewer only. The ship of the biggest kill and loss
+  links to zKillboard (in the ranking only once someone on it has shared).
+  Banner per year, the main's portrait, the most flown ship as a render, a symbol in every card title and the item's icon next to its row
   (EVE image server) and a story mode (full-screen slides: intro, highlights, one per
   card with data; arrows, arrow keys, mouse wheel). `/eos_wrapped/<year>/`
   leads everyone to their own review of that year, `?story=1` starts the
@@ -53,7 +56,10 @@ one section), not at session start.
   starts the jobs by hand: *Start run* (`fetch_zkill`), *Fetch missing*
   (`fetch_missing`: the characters the latest run left out, each once, at
   most 30 per click, shown only after a run with characters missing) and
-  *Rebuild <year>* (`build_year`, asks first). The first two share a lock. All snapshot builds share one lock.
+  *Rebuild <year>* (`build_year`, asks first). The first two share a lock.
+  All snapshot builds share one lock. The card *Years* there opens and closes
+  years (`ActiveYear`): an inactive year is a 404 except for `view_status`,
+  a new one starts inactive, and the menu leads to the latest active one.
 
 ## Open
 
@@ -89,7 +95,10 @@ one section), not at session start.
    Characters missing without an error were probably never tried. Once they
    are fetched, *Rebuild 2026*, or their kills from January to October stay
    out of the review.
-3. Market highlights, not verified: aa_dev has no `market_transaction`
+3. **January 2027**: the menu stays on 2026 until someone presses *Activate*
+   for 2027 on the Status page; 2027 appears there from 1 January. Its
+   pictures are in place. *Rebuild <year>* then works on 2027, not on 2026.
+4. Market highlights, not verified: aa_dev has no `market_transaction`
    entries. Not known whether fills of one's own buy orders are booked as
    `market_transaction` or `market_escrow`, nor how often corptools filled
    the item text into `reason`. The user was given a read-only shell query
@@ -97,7 +106,7 @@ one section), not at session start.
    2026); decide after its numbers.
    Until then the ranking leaves the biggest purchase and sale out
    (`RANKED_RECORDS` in `review.py`); the review page shows them.
-4. After the rollout: watch the Status page and `log/extensions.log`
+5. After the rollout: watch the Status page and `log/extensions.log`
    (`eos_wrapped` lines); look at the page with production amounts. The
    Status page was seen in Chrome on dev (2026-12-16), without *Fetch
    missing*: dev has had no run, so the button is covered by tests only. The
@@ -112,7 +121,10 @@ one section), not at session start.
    a big fleet kill not seen. `ranking.js` has no automated test.
    The "You" mark was seen on dev in the dark theme on rows not shared; a
    shared row, a kill under someone else's name and a light theme not.
-5. Story mode, seen in Chrome on dev only:
+   The zKillboard links and the *Years* card (0.0.23) were looked at as static
+   copies in the light theme; no link was followed and no year switched in a
+   browser, both are covered by tests.
+6. Story mode, seen on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
      handler was checked against a stub of the carousel in a browser
@@ -125,23 +137,26 @@ one section), not at session start.
      ratting highlights (0.0.13) are covered by tests only: aa_dev has no
      bounty data, so they first show with production amounts.
    - Not looked at under `prefers-reduced-motion`.
-   - The intro slide lays the banner behind portrait and title; the
-     banner's own "MY WRAPPED <year>" lettering shows through. The picture
-     fills the screen, so it is enlarged (2026, 750 px high: about 1.4x on
-     a 1080p full screen) and a little soft. Offered: a background of its
-     own without lettering, 1920 x 1080 or larger, or blurring and darkening
-     the banner there; the user has not decided.
-6. The banners for 2025, 2027 and 2028 are placeholders at 998 px wide
-   (2026: 2000 x 750) and look soft on wide screens. The page shows every
-   banner at 4:1 (`banner.css`), the story's intro uses the full height. The
-   user will send better files, best 2000 x 750 or larger with the lettering
-   in the middle: replace `static/eos_wrapped/banner-<year>.webp` under the
-   same name, run `collectstatic`, CHANGELOG entry. On dev the browser keeps
-   showing the old picture from its cache until a hard reload (Ctrl+F5).
-7. Known limit: three characters zKillboard always fails on, in a row,
-   stop the run at the same place every night (six pauses, then stop). *Fetch missing* gets past them,
-   at most 30 characters per click.
-8. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
+   - The intro has its own pictures since 0.0.23, landscape and, on an
+     upright screen, portrait. Looked at with both years at 1600 x 900 and
+     375 x 812, not on a real phone; on a narrower phone the lettering may
+     touch the edge. The arrows at the sides are hard to see on the pictures,
+     and the portrait covers part of "SYSTEMS VISITED" in 2027's landscape
+     picture. The user knows both and has not asked for a change.
+   - The fade-in of the slides (jerk fixed in 0.0.23) was measured in a
+     browser, forwards and back; no automated test covers it.
+7. Pictures exist for 2026 and 2027 only; the user removed 2025 and 2028 on
+   purpose. A year without them shows the page header and the plain gradient.
+   A new year needs three files in `static/eos_wrapped/`:
+   `banner-<year>.webp` (2000 x 500), `intro-<year>.webp` (1920 x 1080) and
+   `intro-portrait-<year>.webp` (9:16), about 0.2-0.3 MB each (WebP quality
+   85-88), then `collectstatic` and a CHANGELOG entry. Files copied in from
+   Windows bring `*:Zone.Identifier` files along: delete them before the
+   commit. The browser shows the old picture until a hard reload (Ctrl+F5).
+8. Known limit: three characters zKillboard always fails on, in a row,
+   stop the run at the same place every night (six pauses, then stop).
+   *Fetch missing* gets past them, at most 30 characters per click.
+9. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
    `--fresh` dropped it; run with `EOS_TEST_DB=test_eos_wrapped` until
    `aa-test` derives the name from the repo (aa-app-skills).
 
@@ -150,7 +165,8 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0004 applied, `collectstatic` run for `0.0.22`.
+  migrations 0001-0005 applied (2026 active), `collectstatic` run for
+  `0.0.23`.
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
@@ -163,7 +179,8 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
   snapshots were rebuilt with `eos_wrapped_backfill 2026` on 0.0.13, not since
   (data in 2026-01, -09, -10, no NPC records; `SnapshotMonth` rows for 2025-12 to
   2026-12). Main E 'o (user 2) shows highlights: streak 1 day, most active
-  month September, biggest kill and loss 19,716 ISK without ship.
+  month September, biggest kill and loss 19,716 ISK without ship
+  and without link (no killmail stored until a rebuild).
   `ZkillKill` holds 2 rows (killmail 132833840) without
   `victim_ship_type_id`; a zKillboard fetch would fill it. No `Share`,
   `ZkillRun` or `ZkillCharacter` rows.
