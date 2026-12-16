@@ -11,7 +11,7 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.29`, 2026-12-16, tag `v0.0.29` (`0.0.20`, `0.0.24` and
+- Version: `0.0.30`, 2026-12-16, tag `v0.0.30` (`0.0.20`, `0.0.24` and
   `0.0.25` have no tag)
 - Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
   reported a zKillboard run there (duration 3:24, unit not said) and that
@@ -19,15 +19,15 @@ one section), not at session start.
   the kills of 5 characters are still missing (Open 2). The version it runs
   now was not said; ask. `purge_old_wallet_data` is not scheduled
   there.
-- Not known to be deployed: `0.0.8` to `0.0.29`. Prod steps, all at once:
-  install `v0.0.29`, `python manage.py migrate eos_wrapped` (0002 to 0006;
+- Not known to be deployed: `0.0.8` to `0.0.30`. Prod steps, all at once:
+  install `v0.0.30`, `python manage.py migrate eos_wrapped` (0002 to 0007;
   0005 activates 2026, without it no year opens), `collectstatic` (banners,
   intro pictures, `banner.css`, `story.js`, `story.css`, `ranking.js`,
   `status.js`),
   restart AA, workers and beat (the workers need the new tasks `build_year`
   and `fetch_missing`), then give
   `eos_wrapped | general | Can view the zKillboard and snapshot status`
-  to the admins. The first zKillboard run on `0.0.29` fetches every
+  to the admins. The first zKillboard run on `0.0.30` fetches every
   character from 2026-01-01 again once (killmails without zKillboard's solo
   mark do not count as had, also those a version from `0.0.12` on fetched)
   and fills in the mark and the victim's ship. Only after it *Rebuild 2026*
@@ -38,7 +38,8 @@ one section), not at session start.
   new in `0.0.29`: a year built before it needs another rebuild, or the
   card *Most ships lost of one type* stays empty or short). A
   zKillboard run alone changes nothing in the ranking, and the nightly build
-  only the running and the previous month.
+  only the running and the previous month. No ranking category is public
+  after the install: tick them on the Status page (card *Public rankings*).
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
@@ -55,6 +56,10 @@ one section), not at session start.
   solo kills, which the PvP card shows too); the viewer's own rows are
   marked "You", for the viewer only. The ship of the biggest kill and loss
   links to zKillboard (in the ranking only once someone on it has shared).
+  A ranking category ticked on the Status page (`PublicRanking`, 22 keys from
+  `RECORD_LABELS` and `SUM_LABELS` in `review.py`, for every year) names
+  everyone, shared or not, always with the zKillboard link, but without a
+  link to a review that is not shared.
   Banner per year, the main's portrait, a symbol in every card title and
   the item's icon next to its row (EVE image server) and a story mode
   (full-screen slides: intro, highlights, one per card with data; large
@@ -84,7 +89,7 @@ one section), not at session start.
    *First run*).
    - zKillboard: the first run on `0.0.7` fetched 84,908 killmails in 25
      minutes, then three read timeouts in a row stopped it. Those rows lack
-     the solo mark, so the next run on `0.0.29` takes every character from
+     the solo mark, so the next run on `0.0.30` takes every character from
      the start of the year again (25+ minutes, pauses instead of stopping on
      timeout streaks).
    - On `0.0.7` there is no lock: a start by hand must not overlap the
@@ -159,6 +164,11 @@ one section), not at session start.
    The zKillboard links and the *Years* card (0.0.23) were looked at as static
    copies in the light theme; no link was followed and no year switched in a
    browser, both are covered by tests.
+   The public categories (0.0.30) were ticked, saved and looked at on dev in
+   the dark theme, but only with a player who has shared: the row of one who
+   has not (name, no link) is covered by tests only. Once a year total is
+   public, the ranking page sums up all players instead of those who shared;
+   its run time with production amounts is not measured.
 6. Story mode, seen on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
@@ -208,8 +218,8 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0006 applied (2026 active), `collectstatic` run for
-  `0.0.28` (`0.0.29` has no new static files).
+  migrations 0001-0007 applied (2026 active, no public category), `collectstatic` run for
+  `0.0.28` (`0.0.29` and `0.0.30` have no new static files).
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
