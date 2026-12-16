@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.26] - 2026-12-16
+
+### Added
+
+- The PvP slide of the story shows the biggest kill too, with its ship and
+  ISK value. It stood under *Highlights* only, and was missed among the PvP
+  figures. It shares a line with the favourite ship and weapon, which stood
+  below each other: a second large picture would not have fitted on the
+  screen. Needs `collectstatic`.
+
 ## [0.0.25] - 2026-12-16
 
 ### Added

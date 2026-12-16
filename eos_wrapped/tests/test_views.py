@@ -568,11 +568,24 @@ class StoryTest(ReviewTestCase):
         content = self.client.get(self.review_url(self.user)).content.decode()
         self.assertEqual(re.findall(r"types/(\d+)/render", content), ["24690"])
 
+    def test_the_pvp_slide_shows_the_biggest_kill_too(self):
+        add_stat(self.user, "pvp_kills", 4)
+        add_stat(self.user, "pvp_biggest_kill", 900, item_id=24690, item_name="Vulture")
+        add_stat(self.user, "pvp_biggest_loss", 60, item_id=587, item_name="Rifter")
+        content = self.client.get(self.review_url(self.user)).content.decode()
+        slide = content.split('<p class="eos-wrapped-story-kicker">PvP</p>')[1].split('class="carousel-item')[0]
+        self.assertIn("Biggest kill: 900 ISK", slide)
+        self.assertIn("Vulture", slide)
+        self.assertEqual(re.findall(r"types/(\d+)/render", slide), ["24690"])
+        self.assertNotIn("Biggest loss", slide)
+
     def test_the_biggest_kill_without_a_known_ship_shows_no_picture(self):
-        add_stat(self.user, "isk_earned", 100)
+        add_stat(self.user, "pvp_kills", 4)
         add_stat(self.user, "pvp_biggest_kill", 900)
         response = self.client.get(self.review_url(self.user))
-        self.assertContains(response, "Biggest kill")
+        # highlights card, highlights slide, PvP slide
+        self.assertContains(response, "Biggest kill", count=3)
+        self.assertContains(response, "900 ISK", count=3)
         self.assertNotContains(response, "eos-wrapped-story-ship")
 
     def test_activity_slide_shows_the_favourite_time(self):

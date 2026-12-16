@@ -116,7 +116,7 @@
     line-height: 1.05;
 }
 
-.eos-wrapped-story-figure:first-child .eos-wrapped-story-number {
+.eos-wrapped-story-figures > .eos-wrapped-story-figure:first-child .eos-wrapped-story-number {
     font-size: clamp(3rem, 12vw, 8rem);
 }
 
