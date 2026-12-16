@@ -99,6 +99,7 @@ CARDS = (
         _("PvP"),
         (
             Figure(_("Kills"), "pvp_kills", COUNT),
+            Figure(_("Solo kills"), "pvp_solo_kills", COUNT),
             Figure(_("Losses"), "pvp_losses", COUNT),
             Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
             Figure(_("ISK lost"), "pvp_isk_lost", ISK),
@@ -136,20 +137,26 @@ RANKED_RECORDS = (*((label, metric, ISK) for label, metric in BIGGEST if metric.
 
 RANKINGS = (
     Figure(_("ISK earned"), "isk_earned", ISK),
+    Figure(_("Insurance payouts"), "isk_earned", ISK, "insurance"),
     Figure(_("Ratting ISK"), "ratting_isk", ISK),
     Figure(_("Mining value"), "mining_isk", ISK),
     Figure(_("Skill points gained"), "skill_gain", SP),
     Figure(_("PvP kills"), "pvp_kills", COUNT),
+    Figure(_("Solo kills"), "pvp_solo_kills", COUNT),
     Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
     Figure(_("Industry runs"), "industry_runs", COUNT),
+    Figure(_("Spent on manufacturing"), "isk_spent", ISK, "manufacturing"),
+    Figure(_("Spent on reactions"), "isk_spent", ISK, "reaction"),
     Figure(_("Missions"), "missions", COUNT),
     Figure(_("Daily goals"), "daily_goals", COUNT),
+    Figure(_("Ansiblex jumps"), "ansiblex_jumps", COUNT),
     Figure(_("Active hours"), "active_hours", COUNT),
 )
 
-# Font Awesome symbol in a card's title, by card key (review) or metric (ranking)
+# Font Awesome symbol in a card's title, by card key (review) or ref_type or metric (ranking)
 ICONS = {
     "isk_earned": "coins",
+    "insurance": "shield-halved",
     "isk_spent": "wallet",
     "ratting": "crosshairs",
     "ratting_isk": "crosshairs",
@@ -164,11 +171,15 @@ ICONS = {
     "skill_gain": "graduation-cap",
     "industry": "industry",
     "industry_runs": "industry",
+    "manufacturing": "hammer",
+    "reaction": "flask",
     "trade": "scale-balanced",
     "ansiblex": "route",
+    "ansiblex_jumps": "route",
     "contracts": "file-contract",
     "pvp": "skull",
     "pvp_kills": "skull",
+    "pvp_solo_kills": "user-ninja",
     "pvp_biggest_kill": "skull",
     "pvp_biggest_loss": "explosion",
     "pvp_isk_destroyed": "explosion",
@@ -451,7 +462,7 @@ def ranking(year, viewer_id):
     sum_cards = [
         (
             figure.label,
-            ICONS[figure.metric],
+            ICONS[figure.item_name or figure.metric],
             best_of((figure_value(metrics, figure), user_id, 0, "", figure.unit, 0) for user_id, metrics in by_user.items()),
         )
         for figure in RANKINGS

@@ -442,7 +442,7 @@ class NpcRecordsTest(SnapshotTestCase):
 
 
 class PvpTest(SnapshotTestCase):
-    def kill(self, character_id, killmail_id, is_loss=False, value=100, ship=587, weapon=2873, at=MAY, victim=None):
+    def kill(self, character_id, killmail_id, is_loss=False, value=100, ship=587, weapon=2873, at=MAY, victim=None, solo=None):
         ZkillKill.objects.create(
             killmail_id=killmail_id,
             killmail_hash="h",
@@ -453,6 +453,7 @@ class PvpTest(SnapshotTestCase):
             ship_type_id=ship,
             weapon_type_id=None if is_loss else weapon,
             victim_ship_type_id=victim,
+            solo=solo,
         )
 
     def setUp(self):
@@ -480,6 +481,19 @@ class PvpTest(SnapshotTestCase):
         self.assertEqual(stats("pvp_isk_lost"), [("pilot", 1, "", 40)])
         self.assertEqual(stats("pvp_ships"), [("pilot", 1, "", 1), ("pilot", 1, "Rifter", 1)])
         self.assertEqual(stats("pvp_weapons"), [("pilot", 1, "Autocannon", 2)])
+
+    def test_counts_solo_kills_of_all_alts_but_no_solo_losses(self):
+        self.kill(1, 10, solo=True)
+        self.kill(2, 11, solo=True)
+        self.kill(1, 12, solo=False)
+        # fetched before it was stored
+        self.kill(1, 13)
+        self.kill(1, 14, is_loss=True, solo=True)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("pvp_solo_kills"), [("pilot", 1, "", 2)])
+        self.assertEqual(stats("pvp_kills"), [("pilot", 1, "", 4)])
 
     def test_keeps_the_biggest_kill_and_loss_with_the_victim_ship_on_the_main(self):
         ships = ItemGroup.objects.create(id=540, name="Command Ship", category=ItemCategory.objects.create(id=6, name="Ship"))

@@ -12,7 +12,7 @@ ME = 1001
 OTHER = 2002
 
 
-def killmail(killmail_id, day, loss=False, value=1000.4):
+def killmail(killmail_id, day, loss=False, value=1000.4, solo=False):
     me = {"character_id": ME, "ship_type_id": 587, "weapon_type_id": 2873}
     other = {"character_id": OTHER, "ship_type_id": 670}
     return {
@@ -20,7 +20,7 @@ def killmail(killmail_id, day, loss=False, value=1000.4):
         "killmail_time": f"2026-{day}T12:00:00Z",
         "victim": me if loss else other,
         "attackers": [other if loss else me],
-        "zkb": {"hash": f"hash{killmail_id}", "totalValue": value},
+        "zkb": {"hash": f"hash{killmail_id}", "totalValue": value, "solo": solo},
     }
 
 
@@ -45,6 +45,15 @@ class FetchCharacterTest(TestCase):
         fetch_character(ME)
 
         self.assertEqual(stored(), [(1, True, 1000, 587, None, 587), (2, False, 1000, 587, 2873, 670)])
+
+    def test_stores_zkillboards_solo_verdict(self, get, sleep):
+        without = killmail(1, "05-01")
+        del without["zkb"]["solo"]
+        get.return_value = response(data=[killmail(3, "05-03", solo=True), killmail(2, "05-02"), without])
+
+        fetch_character(ME)
+
+        self.assertEqual(dict(ZkillKill.objects.values_list("killmail_id", "solo")), {1: False, 2: False, 3: True})
 
     @mock.patch("eos_wrapped.zkill.PAGE_SIZE", 2)
     def test_pages_until_a_page_is_not_full(self, get, sleep):
@@ -73,7 +82,7 @@ class FetchCharacterTest(TestCase):
     def test_looks_back_a_week_past_the_newest_stored_killmail(self, get, sleep):
         ZkillKill.objects.create(
             killmail_id=10, killmail_hash="h", character_id=ME, is_loss=False, value=1,
-            killed_at=datetime(2026, 5, 20, tzinfo=timezone.utc), victim_ship_type_id=670,
+            killed_at=datetime(2026, 5, 20, tzinfo=timezone.utc), victim_ship_type_id=670, solo=False,
         )
         # 11 is new, 9 came in late within the week, 8 is older than a week
         get.side_effect = [
@@ -87,14 +96,18 @@ class FetchCharacterTest(TestCase):
         self.assertEqual([row[0] for row in stored()], [9, 10, 11])
 
     @mock.patch("eos_wrapped.zkill.PAGE_SIZE", 2)
-    def test_fetches_again_from_the_first_year_and_fills_in_the_victim_ship(self, get, sleep):
-        # stored before the victim's ship was: it must not count as had
+    def test_fetches_again_from_the_first_year_and_fills_in_the_victim_ship_and_solo(self, get, sleep):
+        # stored before solo was: it must not count as had, with or without the victim's ship
+        ZkillKill.objects.create(
+            killmail_id=11, killmail_hash="h", character_id=ME, is_loss=False, value=1000,
+            killed_at=datetime(2026, 5, 21, tzinfo=timezone.utc), victim_ship_type_id=670,
+        )
         ZkillKill.objects.create(
             killmail_id=10, killmail_hash="h", character_id=ME, is_loss=False, value=1000,
             killed_at=datetime(2026, 5, 20, tzinfo=timezone.utc), ship_type_id=587, weapon_type_id=2873,
         )
         get.side_effect = [
-            response(data=[killmail(11, "05-21"), killmail(10, "05-20")]),
+            response(data=[killmail(11, "05-21", solo=True), killmail(10, "05-20")]),
             response(data=[killmail(9, "05-14"), killmail(8, "02-12")]),
             response(data=[]),
         ]
@@ -103,6 +116,9 @@ class FetchCharacterTest(TestCase):
 
         self.assertEqual(get.call_count, 3)
         self.assertEqual([(row[0], row[5]) for row in stored()], [(8, 670), (9, 670), (10, 670), (11, 670)])
+        self.assertEqual(
+            dict(ZkillKill.objects.values_list("killmail_id", "solo")), {8: False, 9: False, 10: False, 11: True}
+        )
 
     def test_waits_and_retries_once_when_rate_limited(self, get, sleep):
         get.side_effect = [response(429, headers={"Retry-After": "3"}), response(data=[killmail(1, "05-01")])]

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 13:34+0000\n"
+"POT-Creation-Date: 2026-12-16 14:45+0000\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,7 +14,7 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:43 review.py:138
+#: review.py:43 review.py:139
 msgid "ISK earned"
 msgstr "赚取的 ISK"
 
@@ -34,7 +34,7 @@ msgstr "主要支出"
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:48 review.py:139
+#: review.py:48 review.py:141
 msgid "Ratting ISK"
 msgstr "Ratting ISK"
 
@@ -50,7 +50,7 @@ msgstr "最常击杀的 NPC"
 msgid "Missions and daily goals"
 msgstr "任务与每日目标"
 
-#: review.py:55 review.py:145
+#: review.py:55 review.py:150
 msgid "Missions"
 msgstr "任务"
 
@@ -58,7 +58,7 @@ msgstr "任务"
 msgid "Mission ISK"
 msgstr "任务 ISK"
 
-#: review.py:57 review.py:146
+#: review.py:57 review.py:151
 msgid "Daily goals"
 msgstr "每日目标"
 
@@ -86,7 +86,7 @@ msgstr "主要矿石"
 msgid "Skills"
 msgstr "技能"
 
-#: review.py:67 review.py:141
+#: review.py:67 review.py:143
 msgid "Skill points gained"
 msgstr "获得的技能点"
 
@@ -162,102 +162,122 @@ msgstr "PvP"
 msgid "Kills"
 msgstr "击杀"
 
-#: review.py:102
+#: review.py:102 review.py:145
+msgid "Solo kills"
+msgstr "单人击杀"
+
+#: review.py:103
 msgid "Losses"
 msgstr "损失"
 
-#: review.py:103 review.py:143
+#: review.py:104 review.py:146
 msgid "ISK destroyed"
 msgstr "摧毁的 ISK"
 
-#: review.py:104
+#: review.py:105
 msgid "ISK lost"
 msgstr "损失的 ISK"
 
-#: review.py:106
+#: review.py:107
 msgid "Favourite ships"
 msgstr "最常用的舰船"
 
-#: review.py:106
+#: review.py:107
 msgid "Favourite weapons"
 msgstr "最常用的武器"
 
-#: review.py:111
+#: review.py:112
 msgid "Activity"
 msgstr "活跃度"
 
-#: review.py:112
+#: review.py:113
 msgid "Active days"
 msgstr "活跃天数"
 
-#: review.py:112 review.py:147
+#: review.py:113 review.py:153
 msgid "Active hours"
 msgstr "活跃小时数"
 
-#: review.py:119
+#: review.py:120
 msgid "Biggest kill"
 msgstr "最大击杀"
 
-#: review.py:120
+#: review.py:121
 msgid "Biggest loss"
 msgstr "最大损失"
 
-#: review.py:121
+#: review.py:122
 msgid "Biggest purchase"
 msgstr "最大买入"
 
-#: review.py:122
+#: review.py:123
 msgid "Biggest sale"
 msgstr "最大卖出"
 
-#: review.py:126
+#: review.py:127
 msgid "Most NPCs in a day"
 msgstr "单日最多 NPC"
 
-#: review.py:127
+#: review.py:128
 msgid "Most NPCs in one tick"
 msgstr "单次 tick 最多 NPC"
 
-#: review.py:128
+#: review.py:129
 msgid "Biggest bounty tick"
 msgstr "最大赏金 tick"
 
 #: review.py:140
+msgid "Insurance payouts"
+msgstr "保险赔付"
+
+#: review.py:142
 msgid "Mining value"
 msgstr "采矿价值"
 
-#: review.py:142
+#: review.py:144
 msgid "PvP kills"
 msgstr "PvP 击杀"
 
-#: review.py:144
+#: review.py:147
 msgid "Industry runs"
 msgstr "工业流程数"
 
-#: review.py:294 review.py:427
+#: review.py:148
+msgid "Spent on manufacturing"
+msgstr "制造支出"
+
+#: review.py:149
+msgid "Spent on reactions"
+msgstr "反应支出"
+
+#: review.py:152
+msgid "Ansiblex jumps"
+msgstr "Ansiblex 跳跃"
+
+#: review.py:305 review.py:439
 msgid "Longest streak"
 msgstr "最长连续活跃"
 
-#: review.py:294 review.py:429
+#: review.py:305 review.py:441
 msgid "day"
 msgid_plural "days"
 msgstr[0] "天"
 
-#: review.py:298
-msgid "Most active month"
-msgstr "最活跃月份"
-
-#: review.py:298
+#: review.py:309
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "小时"
 
-#: review.py:306 review.py:443
+#: review.py:310
+msgid "Most active month"
+msgstr "最活跃月份"
+
+#: review.py:318 review.py:455
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 
-#: review.py:332
+#: review.py:344
 msgid "Other Ansiblexes"
 msgstr "其他 Ansiblex"
 
@@ -339,11 +359,11 @@ msgstr "亮点"
 msgid "Since the end of %(since)s: there is no total from before %(year)s."
 msgstr "自 %(since)s 底起：没有 %(year)s 年之前的总数。"
 
-#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:254
+#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:274
 msgid "Favourite time"
 msgstr "最活跃时段"
 
-#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:254
+#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:274
 msgid "EVE time (UTC)"
 msgstr "EVE 时间（UTC）"
 
@@ -363,15 +383,15 @@ msgstr "Character"
 msgid "Skip"
 msgstr "跳过"
 
-#: templates/eos_wrapped/review.html:266
+#: templates/eos_wrapped/review.html:286
 msgid "Show the overview"
 msgstr "查看概览"
 
-#: templates/eos_wrapped/review.html:272
+#: templates/eos_wrapped/review.html:292
 msgid "Previous"
 msgstr "上一页"
 
-#: templates/eos_wrapped/review.html:276
+#: templates/eos_wrapped/review.html:296
 msgid "Next"
 msgstr "下一页"
 

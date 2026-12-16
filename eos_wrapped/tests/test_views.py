@@ -311,6 +311,33 @@ class RankingTest(ReviewTestCase):
             ],
         )
 
+    def test_insurance_and_job_fees_rank_one_ref_type_each(self):
+        Share.objects.create(user=self.user, year=2026)
+        for value, metric, ref_type in (
+            (1, "isk_earned", "bounty_prizes"),
+            (2, "isk_earned", "insurance"),
+            # the premium is no payout
+            (4, "isk_spent", "insurance"),
+            (8, "isk_spent", "manufacturing"),
+            (16, "isk_spent", "reaction"),
+            (32, "isk_spent", "industry_job_tax"),
+        ):
+            add_stat(self.user, metric, value, item_name=ref_type)
+        add_stat(self.user, "ansiblex_jumps", 64)
+        add_stat(self.user, "pvp_solo_kills", 128)
+        _records, sums = reviews.ranking(2026, self.user.pk)
+        self.assertEqual(
+            {str(label): rows[0][5:7] for label, _icon, rows in sums if rows},
+            {
+                "ISK earned": (3, "ISK"),
+                "Insurance payouts": (2, "ISK"),
+                "Spent on manufacturing": (8, "ISK"),
+                "Spent on reactions": (16, "ISK"),
+                "Ansiblex jumps": (64, ""),
+                "Solo kills": (128, ""),
+            },
+        )
+
     def test_records_are_single_values_of_everyone_without_the_names_not_shared(self):
         third, _ = create_main("third", 3)
         for user in (self.user, third):

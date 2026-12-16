@@ -84,6 +84,12 @@ section.
   Its list per character carries the whole killmail, so no ESI call per
   kill. Counted once per main via `killmail_id` and stored on the main, as
   contracts.
+- Solo kills (2026-12-16): zKillboard's own mark, not a count of the
+  attackers - so the number matches what players see there. Stored per
+  killmail (`solo`); killmails fetched before it are fetched again once.
+- Ranking by ISK spent on manufacturing and reactions (2026-12-16): the job
+  fees of the character journal (`manufacturing`, `reaction`) only, without
+  `industry_job_tax`. Insurance ranks the payouts, not the premiums.
 - Activity: active days and hours, and the favourite time (weekday ×
   hour, EVE time), on the main; no heatmap. Without a login history,
   active means: journal spending except `transaction_tax` and

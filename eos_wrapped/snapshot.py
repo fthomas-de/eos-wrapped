@@ -316,7 +316,7 @@ def pvp_stats(users, start, end):
     """
     mains = mains_of(users)
     kills = ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end).values_list(
-        "character_id", "killmail_id", "is_loss", "value", "ship_type_id", "weapon_type_id", "victim_ship_type_id"
+        "character_id", "killmail_id", "is_loss", "solo", "value", "ship_type_id", "weapon_type_id", "victim_ship_type_id"
     )
     # a structure would outbid every ship; a victim the SDE does not know still counts
     not_ships = set(
@@ -327,16 +327,18 @@ def pvp_stats(users, start, end):
     sides = {}
     flown = set()
     biggest = {}
-    for character_id, killmail_id, is_loss, value, ship_type_id, weapon_type_id, victim_ship_type_id in kills:
+    totals = defaultdict(int)
+    for character_id, killmail_id, is_loss, solo, value, ship_type_id, weapon_type_id, victim_ship_type_id in kills:
         main_character = mains[character_id]
         sides[main_character, killmail_id, is_loss] = value
         record = main_character, "pvp_biggest_loss" if is_loss else "pvp_biggest_kill"
         if value > biggest.get(record, (0,))[0] and (is_loss or victim_ship_type_id not in not_ships):
             biggest[record] = value, victim_ship_type_id or 0, killmail_id
         if not is_loss:
+            if solo:  # one player on the killmail: no alt can count it twice
+                totals[main_character, "pvp_solo_kills", 0] += 1
             flown.add((main_character, killmail_id, "pvp_ships", ship_type_id))
             flown.add((main_character, killmail_id, "pvp_weapons", weapon_type_id))
-    totals = defaultdict(int)
     for (main_character, _, is_loss), value in sides.items():
         side = "losses" if is_loss else "kills"
         totals[main_character, f"pvp_{side}", 0] += 1

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.27] - 2026-12-16
+
+### Added
+
+- The ranking's year totals have five more cards: Ansiblex jumps, insurance
+  payouts, ISK spent on manufacturing, ISK spent on reactions and solo kills.
+  The first four read what the snapshots already hold and need no rebuild.
+  The ISK of manufacturing and reactions is the fee for starting a job, from
+  the character's own wallet: without the materials, the facility tax
+  (`industry_job_tax`) and jobs paid by a corporation wallet.
+- Solo kills, in the ranking, on the PvP card and in the story, as
+  zKillboard marks them: one player on the killmail, the victim a ship other
+  than a capsule, shuttle or rookie ship. The mark was not stored before, so
+  the next zKillboard run fetches every character from 1 January again once
+  and fills it in; the year then needs a rebuild (*Rebuild <year>*). Needs
+  `migrate` (0006).
+
 ## [0.0.26] - 2026-12-16
 
 ### Added

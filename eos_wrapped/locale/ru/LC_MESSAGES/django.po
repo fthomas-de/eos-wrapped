@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 13:34+0000\n"
+"POT-Creation-Date: 2026-12-16 14:45+0000\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -15,7 +15,7 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:43 review.py:138
+#: review.py:43 review.py:139
 msgid "ISK earned"
 msgstr "Заработано ISK"
 
@@ -35,7 +35,7 @@ msgstr "Главные расходы"
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:48 review.py:139
+#: review.py:48 review.py:141
 msgid "Ratting ISK"
 msgstr "ISK с ratting"
 
@@ -51,7 +51,7 @@ msgstr "Любимые NPC"
 msgid "Missions and daily goals"
 msgstr "Миссии и ежедневные цели"
 
-#: review.py:55 review.py:145
+#: review.py:55 review.py:150
 msgid "Missions"
 msgstr "Миссии"
 
@@ -59,7 +59,7 @@ msgstr "Миссии"
 msgid "Mission ISK"
 msgstr "ISK с миссий"
 
-#: review.py:57 review.py:146
+#: review.py:57 review.py:151
 msgid "Daily goals"
 msgstr "Ежедневные цели"
 
@@ -87,7 +87,7 @@ msgstr "Главные руды"
 msgid "Skills"
 msgstr "Навыки"
 
-#: review.py:67 review.py:141
+#: review.py:67 review.py:143
 msgid "Skill points gained"
 msgstr "Получено очков навыков"
 
@@ -163,108 +163,128 @@ msgstr "PvP"
 msgid "Kills"
 msgstr "Киллы"
 
-#: review.py:102
+#: review.py:102 review.py:145
+msgid "Solo kills"
+msgstr "Соло-киллы"
+
+#: review.py:103
 msgid "Losses"
 msgstr "Потери"
 
-#: review.py:103 review.py:143
+#: review.py:104 review.py:146
 msgid "ISK destroyed"
 msgstr "Уничтожено ISK"
 
-#: review.py:104
+#: review.py:105
 msgid "ISK lost"
 msgstr "Потеряно ISK"
 
-#: review.py:106
+#: review.py:107
 msgid "Favourite ships"
 msgstr "Любимые корабли"
 
-#: review.py:106
+#: review.py:107
 msgid "Favourite weapons"
 msgstr "Любимое оружие"
 
-#: review.py:111
+#: review.py:112
 msgid "Activity"
 msgstr "Активность"
 
-#: review.py:112
+#: review.py:113
 msgid "Active days"
 msgstr "Активные дни"
 
-#: review.py:112 review.py:147
+#: review.py:113 review.py:153
 msgid "Active hours"
 msgstr "Активные часы"
 
-#: review.py:119
+#: review.py:120
 msgid "Biggest kill"
 msgstr "Крупнейший килл"
 
-#: review.py:120
+#: review.py:121
 msgid "Biggest loss"
 msgstr "Крупнейшая потеря"
 
-#: review.py:121
+#: review.py:122
 msgid "Biggest purchase"
 msgstr "Крупнейшая покупка"
 
-#: review.py:122
+#: review.py:123
 msgid "Biggest sale"
 msgstr "Крупнейшая продажа"
 
-#: review.py:126
+#: review.py:127
 msgid "Most NPCs in a day"
 msgstr "Больше всего NPC за день"
 
-#: review.py:127
+#: review.py:128
 msgid "Most NPCs in one tick"
 msgstr "Больше всего NPC за тик"
 
-#: review.py:128
+#: review.py:129
 msgid "Biggest bounty tick"
 msgstr "Крупнейший тик баунти"
 
 #: review.py:140
+msgid "Insurance payouts"
+msgstr "Страховые выплаты"
+
+#: review.py:142
 msgid "Mining value"
 msgstr "Стоимость добычи"
 
-#: review.py:142
+#: review.py:144
 msgid "PvP kills"
 msgstr "PvP-киллы"
 
-#: review.py:144
+#: review.py:147
 msgid "Industry runs"
 msgstr "Производственные прогоны"
 
-#: review.py:294 review.py:427
+#: review.py:148
+msgid "Spent on manufacturing"
+msgstr "Потрачено на производство"
+
+#: review.py:149
+msgid "Spent on reactions"
+msgstr "Потрачено на реакции"
+
+#: review.py:152
+msgid "Ansiblex jumps"
+msgstr "Прыжки через Ansiblex"
+
+#: review.py:305 review.py:439
 msgid "Longest streak"
 msgstr "Самая длинная серия"
 
-#: review.py:294 review.py:429
+#: review.py:305 review.py:441
 msgid "day"
 msgid_plural "days"
 msgstr[0] "день"
 msgstr[1] "дня"
 msgstr[2] "дней"
 
-#: review.py:298
-msgid "Most active month"
-msgstr "Самый активный месяц"
-
-#: review.py:298
+#: review.py:309
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "час"
 msgstr[1] "часа"
 msgstr[2] "часов"
 
-#: review.py:306 review.py:443
+#: review.py:310
+msgid "Most active month"
+msgstr "Самый активный месяц"
+
+#: review.py:318 review.py:455
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 msgstr[1] "NPC"
 msgstr[2] "NPC"
 
-#: review.py:332
+#: review.py:344
 msgid "Other Ansiblexes"
 msgstr "Другие Ansiblex"
 
@@ -348,11 +368,11 @@ msgstr "Главное"
 msgid "Since the end of %(since)s: there is no total from before %(year)s."
 msgstr "С конца %(since)s: итога до %(year)s года нет."
 
-#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:254
+#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:274
 msgid "Favourite time"
 msgstr "Любимое время"
 
-#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:254
+#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:274
 msgid "EVE time (UTC)"
 msgstr "Время EVE (UTC)"
 
@@ -372,15 +392,15 @@ msgstr "Character"
 msgid "Skip"
 msgstr "Пропустить"
 
-#: templates/eos_wrapped/review.html:266
+#: templates/eos_wrapped/review.html:286
 msgid "Show the overview"
 msgstr "Показать обзор"
 
-#: templates/eos_wrapped/review.html:272
+#: templates/eos_wrapped/review.html:292
 msgid "Previous"
 msgstr "Назад"
 
-#: templates/eos_wrapped/review.html:276
+#: templates/eos_wrapped/review.html:296
 msgid "Next"
 msgstr "Далее"
 
