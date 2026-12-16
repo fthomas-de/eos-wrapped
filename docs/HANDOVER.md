@@ -11,16 +11,18 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.19`, 2026-12-16, tag `v0.0.19`
+- Version: `0.0.21`, 2026-12-16, tag `v0.0.21` (`0.0.20` has no tag)
 - Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
   reported a zKillboard run there (duration 3:24, unit not said) and that
-  the top two entries of the ranking were still there after it. The version
-  it runs now was not said; ask. `purge_old_wallet_data` is not scheduled
+  the top two entries of the ranking were still there after it, later that
+  the kills of 5 characters are still missing (Open 2). The version it runs
+  now was not said; ask. `purge_old_wallet_data` is not scheduled
   there.
-- Not known to be deployed: `0.0.8` to `0.0.19`. Prod steps, all at once:
-  install `v0.0.19`, `python manage.py migrate eos_wrapped` (0002 to 0004),
-  `collectstatic` (banners, `story.js`, `story.css`, `ranking.js`), restart
-  AA, workers and beat (the workers need the new task `build_year`), then
+- Not known to be deployed: `0.0.8` to `0.0.21`. Prod steps, all at once:
+  install `v0.0.21`, `python manage.py migrate eos_wrapped` (0002 to 0004),
+  `collectstatic` (banners, `banner.css`, `story.js`, `story.css`,
+  `ranking.js`), restart AA, workers and beat (the workers need the new
+  tasks `build_year` and `fetch_missing`), then
   give `eos_wrapped | general | Can view the zKillboard and snapshot status`
   to the admins. The first zKillboard run from `0.0.12` on fetches every
   character from 2026-01-01 again once (killmails without the victim's ship
@@ -38,8 +40,8 @@ one section), not at session start.
   kills and by ISK); sharing per year and a ranking: the
   records of all players ("Anonymous" unless shared; a kill of several
   players stands once, with "+N" and a tooltip for the others)
-  above the year totals
-  of those who shared. Banner per year, the main's portrait, the most flown ship as a
+  above the year totals of those who shared; the viewer's own rows are
+  marked "You", for the viewer only. Banner per year, the main's portrait, the most flown ship as a
   render, a symbol in every card title and the item's icon next to its row
   (EVE image server) and a story mode (full-screen slides: intro, highlights, one per
   card with data; arrows, arrow keys, mouse wheel). `/eos_wrapped/<year>/`
@@ -48,8 +50,10 @@ one section), not at session start.
   thousands separator in every language (filter `dotted`). A *Status* page
   (permission `view_status`) shows the zKillboard run, characters up to
   date and missing, the last errors and when each month was built, and
-  starts both jobs by hand: *Start run* (`fetch_zkill`) and *Rebuild <year>*
-  (`build_year`, asks first). All snapshot builds share one lock.
+  starts the jobs by hand: *Start run* (`fetch_zkill`), *Fetch missing*
+  (`fetch_missing`: the characters the latest run left out, each once, at
+  most 30 per click, shown only after a run with characters missing) and
+  *Rebuild <year>* (`build_year`, asks first). The first two share a lock. All snapshot builds share one lock.
 
 ## Open
 
@@ -77,7 +81,15 @@ one section), not at session start.
      victim's ship is missing (`victim_ship_type_id` null) or the SDE there
      does not know it; both count as a ship. The user has a read-only shell
      query for it (runs, kills without ship, top 5, build times).
-2. Market highlights, not verified: aa_dev has no `market_transaction`
+2. **Kills of 5 characters missing on production** (reported 2026-12-16).
+   The cause is not known: the user was asked for the lines of these
+   characters under *Last errors* on the Status page. *Fetch missing* tries
+   them again but does not help if they fail the same way every time; on a
+   read timeout, a longer `TIMEOUT` in `zkill.py` is the next thing to try.
+   Characters missing without an error were probably never tried. Once they
+   are fetched, *Rebuild 2026*, or their kills from January to October stay
+   out of the review.
+3. Market highlights, not verified: aa_dev has no `market_transaction`
    entries. Not known whether fills of one's own buy orders are booked as
    `market_transaction` or `market_escrow`, nor how often corptools filled
    the item text into `reason`. The user was given a read-only shell query
@@ -85,10 +97,12 @@ one section), not at session start.
    2026); decide after its numbers.
    Until then the ranking leaves the biggest purchase and sale out
    (`RANKED_RECORDS` in `review.py`); the review page shows them.
-3. After the rollout: watch the Status page and `log/extensions.log`
+4. After the rollout: watch the Status page and `log/extensions.log`
    (`eos_wrapped` lines); look at the page with production amounts. The
-   Status page, its buttons and the rebuild question were looked at as a
-   static copy of the dev page only. No job has been started through a
+   Status page was seen in Chrome on dev (2026-12-16), without *Fetch
+   missing*: dev has had no run, so the button is covered by tests only. The
+   user declined a real fetch on dev. The rebuild question was looked at as
+   a static copy only. No job has been started through a
    button with a real worker yet; the tests mock the queue.
    The icons (0.0.18) were looked at as a static copy with sample data from
    the test database only; the ship next to the biggest kill and loss
@@ -96,7 +110,9 @@ one section), not at session start.
    The merged kills and their tooltip (0.0.19) were looked at with sample
    rows only, by mouse; touch and keyboard not tried, and the names line of
    a big fleet kill not seen. `ranking.js` has no automated test.
-4. Story mode, seen in Chrome on dev only:
+   The "You" mark was seen on dev in the dark theme on rows not shared; a
+   shared row, a kill under someone else's name and a light theme not.
+5. Story mode, seen in Chrome on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
      handler was checked against a stub of the carousel in a browser
@@ -104,9 +120,8 @@ one section), not at session start.
      real mouse or touchpad. The start logic (first visit, `?story=1`,
      blocked storage) was checked against a stub in Node only, and the
      link through the EVE SSO login not at all.
-   - Highlights card and slide checked only server-side on dev: Claude in
-     Chrome refused 127.0.0.1 ("could not verify this site's safety
-     category"), the in-app browser has no EVE SSO login. The three
+   - Highlights card and slide checked only server-side on dev (Claude in
+     Chrome refused 127.0.0.1 then; since 2026-12-16 it opens it). The three
      ratting highlights (0.0.13) are covered by tests only: aa_dev has no
      bounty data, so they first show with production amounts.
    - Not looked at under `prefers-reduced-motion`.
@@ -114,14 +129,15 @@ one section), not at session start.
      banner's own "MY WRAPPED <year>" lettering shows through, larger with
      the new 2026 picture. Offered: lower its opacity or drop it there; the
      user decides after seeing it live.
-5. The banners for 2025, 2027 and 2028 are placeholders at 998 px wide
+6. The banners for 2025, 2027 and 2028 are placeholders at 998 px wide
    (2026: 2000 x 640) and look soft on wide screens. The page shows every
    banner at 4:1 (`banner.css`). The user will send better files, best
    2000 x 640 with the lettering in the middle: replace `static/eos_wrapped/banner-<year>.webp` under the
    same name, run `collectstatic`, CHANGELOG entry.
-6. Known limit: three characters zKillboard always fails on, in a row,
-   stop the run at the same place every night (six pauses, then stop).
-7. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
+7. Known limit: three characters zKillboard always fails on, in a row,
+   stop the run at the same place every night (six pauses, then stop). *Fetch missing* gets past them,
+   at most 30 characters per click.
+8. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
    `--fresh` dropped it; run with `EOS_TEST_DB=test_eos_wrapped` until
    `aa-test` derives the name from the repo (aa-app-skills).
 
@@ -130,12 +146,13 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0004 applied, `collectstatic` run for `0.0.19`.
+  migrations 0001-0004 applied, `collectstatic` run for `0.0.20` (`0.0.21` has no new static files).
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
-  in there in Chrome) and the Celery worker were both down at the end of
-  2026-12-15: start them before trying the buttons. New static files need
+  in there in Chrome) and the Celery worker were both up on
+  2026-12-16; the worker was not restarted since `fetch_missing` was added,
+  so restart it before trying that button. New static files need
   `collectstatic` before the page renders them (manifest storage); a new
   template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters. The 2026
