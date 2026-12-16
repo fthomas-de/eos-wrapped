@@ -85,6 +85,7 @@ CARDS = (
         "ansiblex",
         _("Ansiblex"),
         (Figure(_("Jumps"), "ansiblex_jumps", COUNT), Figure(_("Fees"), "isk_spent", ISK, "structure_gate_jump")),
+        (("ansiblex_routes", _("Favourite routes")),),
     ),
     Card(
         "contracts",
@@ -324,6 +325,11 @@ def page(user, year, own):
             "figures": [(figure.label, figure_value(total, figure), figure.unit) for figure in card.figures],
             "tops": [(metric, title, top(total[metric], TOP)) for metric, title in card.tops],
         }
+        if card.key == "ansiblex" and (routes := entry["tops"][0][2]):
+            # most gates have no known name: without the rest the list would look complete
+            other = sum(total["ansiblex_jumps"].values()) - sum(jumps for _id, _name, jumps in routes)
+            if other > 0:
+                routes.append((0, _("Other Ansiblexes"), other))
         # every top list is a breakdown of one of the card's figures
         entry["empty"] = not any(value for _, value, _ in entry["figures"])
         if own and card.per_character:

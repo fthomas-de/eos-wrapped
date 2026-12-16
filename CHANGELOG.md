@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.24] - 2026-12-16
+
+### Added
+
+- The Ansiblex card lists the favourite routes ("R-ARKN ↔ WT-2J9", both
+  directions as one), and the story shows the first. The journal names a gate
+  by its structure id only, and corptools knows the names of the alliance's
+  own gates and few others (about half of all jumps in 2026), so the jumps on
+  no listed route stand below as *Other Ansiblexes* - the list would look
+  complete otherwise. Months built before need a rebuild (*Rebuild <year>*
+  or `eos_wrapped_backfill`).
+- The story shows the icon of the favourite weapon, as it does the ship.
+
+### Changed
+
+- The PvP card no longer shows the favourite ship as a large picture: its
+  icon already stands next to its name. The story keeps the large one.
+
 ## [0.0.23] - 2026-12-16
 
 ### Added

@@ -483,14 +483,43 @@ class RankingTest(ReviewTestCase):
 
 
 class FavouriteShipTest(ReviewTestCase):
-    def test_shows_the_most_flown_ship_large(self):
+    def test_most_flown_ship_and_weapon_have_a_picture_in_the_story_only(self):
         # without a figure the PvP card counts as empty and is hidden
         add_stat(self.user, "pvp_kills", 4)
         add_stat(self.user, "pvp_ships", 1, item_id=603, item_name="Merlin")
         add_stat(self.user, "pvp_ships", 3, item_id=587, item_name="Rifter")
-        response = self.client.get(self.review_url(self.user))
-        self.assertContains(response, "types/587/render?size=256")
-        self.assertNotContains(response, "types/603/render")
+        add_stat(self.user, "pvp_weapons", 1, item_id=2881, item_name="150mm")
+        add_stat(self.user, "pvp_weapons", 3, item_id=2873, item_name="125mm")
+        content = self.client.get(self.review_url(self.user)).content.decode()
+        overview, story = content.split('id="eos-wrapped-story"')
+        self.assertNotIn("/render", overview)
+        self.assertIn("types/587/icon?size=32", overview)
+        self.assertIn("types/587/render?size=256", story)
+        self.assertNotIn("types/603/", story)
+        self.assertIn("types/2873/icon?size=64", story)
+        self.assertNotIn("types/2881/", story)
+
+
+class AnsiblexRoutesTest(ReviewTestCase):
+    def routes(self):
+        page = reviews.page(self.user, 2026, own=True)
+        return next(entry["tops"][0][2] for entry in page["cards"] if entry["card"].key == "ansiblex")
+
+    def test_jumps_on_no_listed_route_stand_below_the_list(self):
+        add_stat(self.user, "ansiblex_jumps", 100)
+        for jumps in range(1, 7):
+            add_stat(self.user, "ansiblex_routes", jumps, item_name=f"A ↔ {jumps}")
+        self.assertEqual(
+            [(str(name), jumps) for _, name, jumps in self.routes()],
+            [("A ↔ 6", 6), ("A ↔ 5", 5), ("A ↔ 4", 4), ("A ↔ 3", 3), ("A ↔ 2", 2), ("Other Ansiblexes", 80)],
+        )
+        self.assertContains(self.client.get(self.review_url(self.user)), "Other Ansiblexes", count=1)
+
+    def test_no_rest_without_one_and_no_list_without_a_known_route(self):
+        add_stat(self.user, "ansiblex_jumps", 3)
+        self.assertEqual(self.routes(), [])
+        add_stat(self.user, "ansiblex_routes", 3, item_name="A ↔ B")
+        self.assertEqual(self.routes(), [(0, "A ↔ B", 3)])
 
 
 class IconTest(ReviewTestCase):
@@ -529,8 +558,7 @@ class StoryTest(ReviewTestCase):
         response = self.client.get(self.review_url(self.user) + "?empty=1")
         self.assertContains(response, 'data-bs-target="#eos-wrapped-story"')
         self.assertContains(response, 'class="carousel-item', count=4)
-        # once in the PvP card, once on its slide
-        self.assertContains(response, "types/587/render?size=256", count=2)
+        self.assertContains(response, "types/587/render?size=256", count=1)
 
     def test_activity_slide_shows_the_favourite_time(self):
         add_stat(self.user, "active_hours", 3)

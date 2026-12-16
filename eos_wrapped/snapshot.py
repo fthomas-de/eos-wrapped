@@ -9,6 +9,7 @@ from corptools.models import (
     CharacterMiningLedger,
     CharacterWalletJournalEntry,
     Contract,
+    EveLocation,
     SkillTotalHistory,
 )
 from eve_sde.models import ItemType
@@ -58,6 +59,9 @@ ACTIVE_INCOME = ("bounty_prizes", "agent_mission_reward", "agent_mission_time_bo
 # spending is an action in game, except the sales tax charged when an order
 # fills and ISK a GM takes back
 PASSIVE_SPENDING = ("transaction_tax", "gm_cash_transfer")
+
+# how the game names an Ansiblex: "R-ARKN » WT-2J9 - Gate of Gloriae"
+ANSIBLEX_NAME = re.compile(r"(.+?) » (.+?) - ")
 
 # reactions have two activity ids in the SDE
 PRODUCING_ACTIVITIES = (1, 9, 11)
@@ -115,6 +119,34 @@ def journal_stats(users, start, end):
             categories[character, ISK_CATEGORIES[ref_type]] += row["net"] or 0
     for (character, metric), value in categories.items():
         yield stat(character, metric, value)
+
+
+def ansiblex_stats(users, start, end):
+    """Jumps per route, both directions as one.
+
+    The journal names the gate by its structure id only. corptools knows the
+    names of the alliance's own gates and few others; a jump through an
+    unknown one is in ansiblex_jumps but on no route.
+    """
+    rows = list(
+        CharacterWalletJournalEntry.objects.filter(
+            **{OWNED_BY: users}, date__gte=start, date__lt=end, ref_type="structure_gate_jump"
+        )
+        .values(USER_ID, CHARACTER_ID, CHARACTER_NAME, "context_id")
+        .annotate(jumps=Count("pk"))
+    )
+    names = EveLocation.objects.filter(pk__in={row["context_id"] for row in rows} - {None})
+    routes = {
+        gate_id: " ↔ ".join(sorted(match.groups()))
+        for gate_id, name in names.values_list("pk", "location_name")
+        if (match := ANSIBLEX_NAME.match(name))
+    }
+    jumps = Counter()
+    for row in rows:
+        if route := routes.get(row["context_id"]):
+            jumps[(row[USER_ID], row[CHARACTER_ID], row[CHARACTER_NAME]), route] += row["jumps"]
+    for (character, route), count in jumps.items():
+        yield stat(character, "ansiblex_routes", count, route)
 
 
 def mining_stats(users, start, end):
@@ -439,6 +471,7 @@ def build_month(year, month):
         row
         for source in (
             journal_stats,
+            ansiblex_stats,
             mining_stats,
             industry_stats,
             contract_stats,

@@ -133,13 +133,6 @@
                             {% for metric, title, rows in entry.tops %}
                                 {% if rows %}
                                     <h6 class="mt-3">{{ title }}</h6>
-                                    {% if metric == "pvp_ships" %}
-                                        {% with ship=rows.0 %}
-                                            <div class="text-center mb-2">
-                                                <img src="{{ ship.0|type_render_url:256 }}" class="img-fluid rounded" width="160" height="160" alt="{{ ship.1 }}">
-                                            </div>
-                                        {% endwith %}
-                                    {% endif %}
                                     <table class="table table-sm mb-0">
                                         <tbody>
                                             {% for item_id, name, value in rows %}
@@ -247,6 +240,8 @@
                                                         <div class="eos-wrapped-story-figure">
                                                             {% if metric == "pvp_ships" %}
                                                                 <img src="{{ best.0|type_render_url:256 }}" class="eos-wrapped-story-ship rounded mx-auto" width="256" height="256" alt="">
+                                                            {% elif metric == "pvp_weapons" %}
+                                                                <img src="{{ best.0|type_icon_url:64 }}" class="rounded mx-auto mb-2" width="64" height="64" alt="">
                                                             {% endif %}
                                                             <span class="eos-wrapped-story-label">{{ title }}</span>
                                                             <span class="eos-wrapped-story-number">{{ best.1 }}</span>

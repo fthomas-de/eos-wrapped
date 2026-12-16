@@ -101,6 +101,10 @@ section.
   metric instead of knowing which ref_types make up a category.
 - Counts: missions (`agent_mission_reward`, one row per mission), daily
   goals and Ansiblex jumps (`structure_gate_jump`) as journal rows.
+- Ansiblex routes (2026-12-16): jumps per pair of systems, both directions
+  as one, from the gate's name in corptools' `EveLocation`. On production
+  11 of 623 gates have one there, half of all jumps in 2026; the rest is
+  shown as *Other Ansiblexes*. No ESI lookup for the unknown gates.
 - ISK spent: negative amounts per ref_type, transfers left out as for ISK
   earned; trade shows sold (`isk_earned`) and bought (`isk_spent`)
   `market_transaction`, Ansiblex its fees from `isk_spent`.
@@ -183,8 +187,9 @@ section.
 
 ## Later
 
-- Logins and LP are current values only (`CharacterAudit.total_logins`,
-  `LoyaltyPoint.amount`): record them monthly from now on and use the
-  difference.
+- Nothing that has no data for 2026 and would have to be recorded from now
+  on (user, 2026-12-16). Dropped for that: the longest trained skills
+  (corptools keeps the current queue only, no completions), logins and LP
+  (current values only).
 - Signature scans need a counter per character in eos_sig_checker, which
   deletes signatures after two days and keeps only `last_checked_by`.

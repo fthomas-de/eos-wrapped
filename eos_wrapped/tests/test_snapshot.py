@@ -11,6 +11,7 @@ from corptools.models import (
     CharacterMiningLedger,
     CharacterWalletJournalEntry,
     Contract,
+    EveLocation,
     EveName,
     SkillTotalHistory,
 )
@@ -197,6 +198,30 @@ class CountsTest(SnapshotTestCase):
         self.assertEqual(stats("daily_goals"), [("pilot", 1, "", 1)])
         self.assertEqual(stats("ansiblex_jumps"), [("pilot", 1, "", 3)])
         self.assertEqual(stats("isk_spent"), [("pilot", 1, "structure_gate_jump", 3000)])
+
+
+class AnsiblexRoutesTest(SnapshotTestCase):
+    def jump(self, audit, gate_id, **kwargs):
+        entry = add_entry(audit, -1000, "structure_gate_jump", **kwargs)
+        entry.context_id = gate_id
+        entry.save()
+
+    def test_counts_both_directions_as_one_route_and_leaves_out_gates_without_a_usable_name(self):
+        EveLocation.objects.create(location_id=1001, location_name="WT-2J9 » R-ARKN - Gate of Gloriae MK. II")
+        EveLocation.objects.create(location_id=1002, location_name="R-ARKN » WT-2J9 - Gate of Gloriae MK. II")
+        EveLocation.objects.create(location_id=1003, location_name="Renamed")
+        alt = create_character(self.user, 2)
+        for gate_id in (1001, 1001, 1002, 1003, 1004, None):
+            self.jump(self.main, gate_id)
+        self.jump(alt, 1001)
+        self.jump(self.main, 1001, date=datetime(2026, 6, 1, tzinfo=timezone.utc))
+
+        build_month(2026, 5)
+
+        self.assertEqual(
+            stats("ansiblex_routes"), [("pilot", 1, "R-ARKN ↔ WT-2J9", 3), ("pilot", 2, "R-ARKN ↔ WT-2J9", 1)]
+        )
+        self.assertEqual(stats("ansiblex_jumps"), [("pilot", 1, "", 6), ("pilot", 2, "", 1)])
 
 
 MAY = datetime(2026, 5, 10, tzinfo=timezone.utc)
