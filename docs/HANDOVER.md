@@ -11,22 +11,24 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.18`, 2026-12-15, tag `v0.0.18`
-- Production runs `0.0.7` (installed 2026-12-14 by the README's
-  *Installation*: settings, both beat entries, migration 0001, alliance,
-  `basic_access`; beat confirmed both tasks enabled). `purge_old_wallet_data`
-  is not scheduled there.
-- Not deployed yet: `0.0.8` to `0.0.18`. Prod steps, all at once:
-  install `v0.0.18`, `python manage.py migrate eos_wrapped` (0002, 0003),
-  `collectstatic` (banners for 2025-2028, the story's `story.js` and
-  `story.css`), restart AA, workers and beat (the workers need the new
-  task `build_year`), then give `eos_wrapped |
-  general | Can view the zKillboard and snapshot status` to the admins.
-  The next zKillboard run then fetches every character from 2026-01-01
-  again once (killmails without the victim's ship no longer count as had)
-  and fills in the ship; only after it the backfill (see Open 1).
-  A structure is only recognised by that ship: built earlier, it can
-  still stand as the biggest kill.
+- Version: `0.0.19`, 2026-12-16, tag `v0.0.19`
+- Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
+  reported a zKillboard run there (duration 3:24, unit not said) and that
+  the top two entries of the ranking were still there after it. The version
+  it runs now was not said; ask. `purge_old_wallet_data` is not scheduled
+  there.
+- Not known to be deployed: `0.0.8` to `0.0.19`. Prod steps, all at once:
+  install `v0.0.19`, `python manage.py migrate eos_wrapped` (0002 to 0004),
+  `collectstatic` (banners, `story.js`, `story.css`, `ranking.js`), restart
+  AA, workers and beat (the workers need the new task `build_year`), then
+  give `eos_wrapped | general | Can view the zKillboard and snapshot status`
+  to the admins. The first zKillboard run from `0.0.12` on fetches every
+  character from 2026-01-01 again once (killmails without the victim's ship
+  do not count as had) and fills in the ship. Only after it, and after
+  `0.0.19` is installed, *Rebuild 2026* (see Open 1): it takes the structures
+  out of the biggest kills and stores the killmail that merges a fleet kill
+  into one row. A zKillboard run alone changes nothing in the ranking, and
+  the nightly build only the running and the previous month.
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
@@ -34,7 +36,9 @@ one section), not at session start.
   structures) and biggest loss with ship, biggest
   single market purchase/sale, most NPCs in a day, biggest bounty tick by
   kills and by ISK); sharing per year and a ranking: the
-  records of all players ("Anonymous" unless shared) above the year totals
+  records of all players ("Anonymous" unless shared; a kill of several
+  players stands once, with "+N" and a tooltip for the others)
+  above the year totals
   of those who shared. Banner per year, the main's portrait, the most flown ship as a
   render, a symbol in every card title and the item's icon next to its row
   (EVE image server) and a story mode (full-screen slides: intro, highlights, one per
@@ -69,6 +73,10 @@ one section), not at session start.
    - Once the year is built, the user posts
      `https://<auth>/eos_wrapped/2026/?story=1` in Discord (README,
      *Sharing the link*); it needs `0.0.16` or later on production.
+   - Should structures still lead the biggest kills after the rebuild: the
+     victim's ship is missing (`victim_ship_type_id` null) or the SDE there
+     does not know it; both count as a ship. The user has a read-only shell
+     query for it (runs, kills without ship, top 5, build times).
 2. Market highlights, not verified: aa_dev has no `market_transaction`
    entries. Not known whether fills of one's own buy orders are booked as
    `market_transaction` or `market_escrow`, nor how often corptools filled
@@ -85,6 +93,9 @@ one section), not at session start.
    The icons (0.0.18) were looked at as a static copy with sample data from
    the test database only; the ship next to the biggest kill and loss
    appears once the zKillboard run and the rebuild have filled it in.
+   The merged kills and their tooltip (0.0.19) were looked at with sample
+   rows only, by mouse; touch and keyboard not tried, and the names line of
+   a big fleet kill not seen. `ranking.js` has no automated test.
 4. Story mode, seen in Chrome on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
@@ -117,7 +128,7 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0003 applied, `collectstatic` run for `0.0.16`.
+  migrations 0001-0004 applied, `collectstatic` run for `0.0.19`.
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
