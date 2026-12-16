@@ -51,7 +51,8 @@ with its virtual environment active.
    status` to the admins: it adds *Status* to the app's navbar, with the
    zKillboard run, the characters up to date and missing, the last errors
    and when each month was built. The same permission allows starting both
-   jobs there by hand.
+   jobs there by hand, opening and closing years, and looking at a year
+   before it is open.
 
 Nothing shows until the first run below has finished.
 
@@ -126,9 +127,17 @@ previous month. After installing, the older months have to be built once.
 A month built before its kills were fetched is not wrong for long: the
 nightly `build_snapshot` rebuilds the running and the previous month.
 
+## Opening a year
+
+Only years active on the *Status* page (card *Years*) can be opened; 2026 is
+active from the start. A new year starts inactive, and *Wrapped* in the menu
+keeps leading to the latest active one: press *Activate* when the new year
+should open. *Deactivate* closes a year again without deleting anything.
+
 ## Sharing the link
 
 `https://<your auth>/eos_wrapped/2026/?story=1` leads everyone to their own
 review of 2026 and starts the story, after the login if needed. Without
 `?story=1` the story starts only on the first visit in a browser. It needs
-the permission from step 6 of the installation and data for the year.
+the permission from step 6 of the installation, data for the year, and the
+year to be active.

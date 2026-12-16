@@ -51,8 +51,9 @@ class Stat(models.Model):
     item_id = models.PositiveIntegerField(default=0)
     item_name = models.CharField(max_length=254, blank=True, default="")
     value = models.BigIntegerField()
-    # only on the biggest kill: the ranking shows one killmail once, however
-    # many players were on it. 0 also when the month was built before it was stored
+    # only on the biggest kill and loss: they link to zKillboard, and the ranking
+    # shows one killmail once, however many players were on it. 0 also when the
+    # month was built before it was stored
     killmail_id = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -75,6 +76,15 @@ class SnapshotMonth(models.Model):
     class Meta:
         default_permissions = ()
         constraints = [models.UniqueConstraint(fields=["year", "month"], name="eos_wrapped_snapshotmonth_year_month")]
+
+
+class ActiveYear(models.Model):
+    """A year open to everyone; a year without a row opens for the status permission only."""
+
+    year = models.PositiveSmallIntegerField(primary_key=True)
+
+    class Meta:
+        default_permissions = ()
 
 
 class Share(models.Model):

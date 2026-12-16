@@ -82,11 +82,13 @@
                         <div class="card-header"><i class="fa-solid fa-trophy fa-fw me-1" aria-hidden="true"></i>{% translate "Highlights" %}</div>
                         <div class="card-body">
                             <dl class="row mb-0">
-                                {% for label, type_id, detail, value, unit in highlights %}
+                                {% for label, type_id, detail, value, unit, killmail_id in highlights %}
                                     <dt class="col-5">{{ label }}</dt>
                                     <dd class="col-7 text-end">
+                                        {% if killmail_id %}<a href="https://zkillboard.com/kill/{{ killmail_id }}/" target="_blank" rel="noopener noreferrer" title="zKillboard">{% endif %}
                                         {% if type_id %}<img src="{{ type_id|type_icon_url:32 }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}
-                                        {% if detail %}<span class="text-body-secondary">{{ detail }}</span>{% endif %}
+                                        {% if detail %}<span{% if not killmail_id %} class="text-body-secondary"{% endif %}>{{ detail }}</span>{% endif %}
+                                        {% if killmail_id %}</a>{% endif %}
                                         <span class="text-nowrap">{{ value|dotted }} {{ unit }}</span>
                                     </dd>
                                 {% endfor %}
@@ -194,9 +196,12 @@
                     <div class="carousel slide" data-bs-interval="false" data-bs-wrap="false">
                         <div class="carousel-inner">
                             <div class="carousel-item active">
-                                <div class="eos-wrapped-story-slide">
-                                    {% if banner %}
-                                        <img src="{% static banner %}" class="eos-wrapped-story-backdrop" alt="">
+                                <div class="eos-wrapped-story-slide{% if intro %} eos-wrapped-story-intro{% endif %}">
+                                    {% if intro %}
+                                        <picture>
+                                            {% if intro_portrait %}<source media="(orientation: portrait)" srcset="{% static intro_portrait %}">{% endif %}
+                                            <img src="{% static intro %}" class="eos-wrapped-story-backdrop" alt="">
+                                        </picture>
                                     {% endif %}
                                     {% if main %}
                                         <img src="{{ main|character_portrait_url:256 }}" class="rounded-circle" width="160" height="160" alt="">
@@ -210,7 +215,7 @@
                                     <div class="eos-wrapped-story-slide">
                                         <p class="eos-wrapped-story-kicker">{% translate "Highlights" %}</p>
                                         <div class="eos-wrapped-story-figures">
-                                            {% for label, type_id, detail, value, unit in highlights %}
+                                            {% for label, type_id, detail, value, unit, killmail_id in highlights %}
                                                 <div class="eos-wrapped-story-figure">
                                                     <span class="eos-wrapped-story-number">{{ value|dotted }} {{ unit }}</span>
                                                     <span class="eos-wrapped-story-label">{{ label }}{% if detail %}: {{ detail }}{% endif %}</span>

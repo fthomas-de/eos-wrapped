@@ -21,7 +21,7 @@
                             {% if rows %}
                                 <table class="table table-sm mb-0">
                                     <tbody>
-                                        {% for user_id, character_id, name, type_id, detail, value, unit, mine, others in rows %}
+                                        {% for user_id, character_id, name, type_id, detail, value, unit, mine, others, killmail_id in rows %}
                                             {# table-active, not table-primary: that one stays light in dark themes, under light text #}
                                             <tr{% if mine or others.2 %} class="table-active"{% endif %}>
                                                 <td>{{ forloop.counter }}.</td>
@@ -44,9 +44,11 @@
                                                     {% endif %}
                                                     {% if detail or type_id %}
                                                         <div class="small text-body-secondary">
+                                                            {% if killmail_id %}<a href="https://zkillboard.com/kill/{{ killmail_id }}/" target="_blank" rel="noopener noreferrer" title="zKillboard">{% endif %}
                                                             {# the ship's name follows its icon #}
                                                             {% if type_id %}<img src="{{ type_id|type_icon_url:32 }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}
                                                             {{ detail }}
+                                                            {% if killmail_id %}</a>{% endif %}
                                                         </div>
                                                     {% endif %}
                                                 </td>

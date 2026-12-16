@@ -264,15 +264,15 @@ def longest_streak(days):
 
 
 def year_records(stats, year):
-    """{user_id: (active days, {month: active hours}, {metric: (type_id, detail, value)})} of one year."""
+    """{user_id: (active days, {month: active hours}, {metric: (killmail_id, type_id, detail, value)})} of one year."""
     records = defaultdict(lambda: (set(), Counter(), {}))
     # by day, so a tie keeps the earlier one
     rows = (
         stats.filter(year=year, metric__in=(*RECORDS, "active_hours"))
-        .values_list("user", "metric", "month", "item_id", "item_name", "value")
+        .values_list("user", "metric", "month", "item_id", "item_name", "value", "killmail_id")
         .order_by("month", "item_id")
     )
-    for user_id, metric, month, item_id, item_name, value in rows:
+    for user_id, metric, month, item_id, item_name, value, killmail_id in rows:
         days, hours, best = records[user_id]
         if metric == "active_day":
             days.add(date(year, month, item_id))
@@ -280,25 +280,29 @@ def year_records(stats, year):
             hours[month] += value
         elif value > best.get(metric, (0,))[-1]:
             # item_id is the day of the month there, not a type
-            best[metric] = (0, date(year, month, item_id), value) if metric in DAY_METRICS else (item_id, item_name, value)
+            shown = (0, date(year, month, item_id)) if metric in DAY_METRICS else (item_id, item_name)
+            best[metric] = (killmail_id, *shown, value)
     return records
 
 
 def highlights(days, hours, best):
-    """(label, type_id, detail, value, unit) for each record of the year the main has."""
+    """(label, type_id, detail, value, unit, killmail_id) for each record of the year the main has."""
     records = []
     if days:
         streak = longest_streak(days)
-        records.append((_("Longest streak"), 0, "", streak, ngettext("day", "days", streak)))
+        records.append((_("Longest streak"), 0, "", streak, ngettext("day", "days", streak), 0))
     if hours:
         # a tie goes to the earlier month, not to whichever row came first
         month = max(sorted(hours), key=hours.get)
-        records.append((_("Most active month"), 0, MONTHS[month], hours[month], ngettext("hour", "hours", hours[month])))
-    records += [(label, *best[metric], ISK) for label, metric in BIGGEST if metric in best]
+        records.append((_("Most active month"), 0, MONTHS[month], hours[month], ngettext("hour", "hours", hours[month]), 0))
+    for label, metric in BIGGEST:
+        if metric in best:
+            killmail_id, *shown = best[metric]
+            records.append((label, *shown, ISK, killmail_id))
     for label, metric, unit in BEST_DAYS:
         if metric in best:
-            type_id, day, value = best[metric]
-            records.append((label, type_id, day, value, unit or ngettext("NPC", "NPCs", value)))
+            killmail_id, type_id, day, value = best[metric]
+            records.append((label, type_id, day, value, unit or ngettext("NPC", "NPCs", value), killmail_id))
     return records
 
 
@@ -339,22 +343,15 @@ def page(user, year, own):
     }
 
 
-def one_row_per_kill(held, year, shared):
+def one_row_per_kill(held, shared):
     """(the rows of `held` with each kill once, {its player: the other players on the killmail}).
 
     The row goes to someone who shared, if any of those whose biggest kill it is did.
     """
-    # by month, so on a tie the earlier kill wins, as in year_records()
-    killmails = {
-        (user_id, value): killmail_id
-        for user_id, value, killmail_id in Stat.objects.filter(year=year, metric="pvp_biggest_kill")
-        .order_by("-month")
-        .values_list("user", "value", "killmail_id")
-    }
     kills = defaultdict(list)
     for row in held:
         # without a killmail the player stands alone; negative, so it cannot meet a killmail's id
-        kills[killmails[row[0], row[-1]] or -row[0]].append(row)
+        kills[row[1] or -row[0]].append(row)
     rows = {killmail_id: max(rows, key=lambda row: (row[0] in shared, row[0])) for killmail_id, rows in kills.items()}
     players = {killmail_id: {row[0] for row in rows} for killmail_id, rows in kills.items()}
     # also those with a bigger kill of their own; alts count as their player
@@ -374,9 +371,11 @@ def ranking(year, viewer_id):
     """(records, sums), each a list of (label, icon, rows) with the best mains.
 
     The sums rank those who shared; the records rank everyone, and whoever
-    has not shared carries neither user, character nor name. The last two
-    fields of a row are whether it is the viewer's own, and (number, names,
-    whether the viewer is one of them) of the other players on the same kill.
+    has not shared carries neither user, character nor name. The last three
+    fields of a row are whether it is the viewer's own, (number, names,
+    whether the viewer is one of them) of the other players on the same kill,
+    and its killmail, 0 unless one of these players shared: zKillboard names
+    everyone on it.
     """
     shared = Share.objects.filter(year=year).values("user")
     by_user, _unpriced, _since = year_sums(Stat.objects.filter(user__in=shared), year, "user")
@@ -399,7 +398,8 @@ def ranking(year, viewer_id):
         return len(user_ids), ", ".join(names), viewer_id in user_ids
 
     def best_of(values, others=None):
-        """The rows of one card from (value, user_id, type_id, detail, unit)."""
+        """The rows of one card from (value, user_id, type_id, detail, unit, killmail_id)."""
+        others = others or {}
         best = sorted((row for row in values if row[0]), key=lambda row: row[:2], reverse=True)[:RANKED]
         return [
             (
@@ -409,9 +409,10 @@ def ranking(year, viewer_id):
                 value,
                 unit,
                 user_id == viewer_id,
-                named((others or {}).get(user_id)),
+                named(others.get(user_id)),
+                killmail_id if mains.keys() & {user_id, *others.get(user_id, ())} else 0,
             )
-            for value, user_id, type_id, detail, unit in best
+            for value, user_id, type_id, detail, unit, killmail_id in best
         ]
 
     streaks = ((longest_streak(days), user_id) for user_id, (days, _hours, _best) in records.items())
@@ -419,22 +420,22 @@ def ranking(year, viewer_id):
         (
             _("Longest streak"),
             ICONS["active_day"],
-            best_of((streak, user_id, 0, "", ngettext("day", "days", streak)) for streak, user_id in streaks),
+            best_of((streak, user_id, 0, "", ngettext("day", "days", streak), 0) for streak, user_id in streaks),
         )
     ]
     for label, metric, unit in RANKED_RECORDS:
         held = [(user_id, *best[metric]) for user_id, (_days, _hours, best) in records.items() if metric in best]
         others = None
         if metric == "pvp_biggest_kill":
-            held, others = one_row_per_kill(held, year, mains)
+            held, others = one_row_per_kill(held, mains)
         record_cards.append(
             (
                 label,
                 ICONS[metric],
                 best_of(
                     (
-                        (value, user_id, type_id, detail, unit or ngettext("NPC", "NPCs", value))
-                        for user_id, type_id, detail, value in held
+                        (value, user_id, type_id, detail, unit or ngettext("NPC", "NPCs", value), killmail_id)
+                        for user_id, killmail_id, type_id, detail, value in held
                     ),
                     others,
                 ),
@@ -444,7 +445,7 @@ def ranking(year, viewer_id):
         (
             figure.label,
             ICONS[figure.metric],
-            best_of((figure_value(metrics, figure), user_id, 0, "", figure.unit) for user_id, metrics in by_user.items()),
+            best_of((figure_value(metrics, figure), user_id, 0, "", figure.unit, 0) for user_id, metrics in by_user.items()),
         )
         for figure in RANKINGS
     ]

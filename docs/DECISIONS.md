@@ -21,6 +21,11 @@ section.
 
 - A page is visible to its owner only until the owner shares it; then to
   every logged-in Auth user. No public link.
+- Only years activated on the Status page can be opened (2026-12-16); any
+  other is a 404, also by a changed URL. A new year starts inactive, chosen
+  over opening the running year on its own. Whoever sees the Status page
+  switches the years and may open inactive ones, to check them first. The
+  jobs do not look at it: a year closed now is complete when it opens.
 - Others see the main's name and the sums, never the per-character
   breakdown - it would reveal alts.
 - The ranking's year totals list only players who have shared. Its
@@ -29,6 +34,12 @@ section.
 - The biggest kill stands once per killmail (2026-12-16), with "+N" and a
   tooltip for the other players on it: names of those who shared, the rest
   as a number of "Anonymous".
+- The ship of the biggest kill and loss links to zKillboard (2026-12-16):
+  in the ranking when at least one of our players on the kill has shared, on
+  a loss when the victim has; on the review page always. zKillboard names
+  everyone on the killmail, so the link can reveal an alt and players shown
+  as "Anonymous" - the user knows and accepts this exception to the two
+  rules above. The story mode has no links.
 - The viewer's own rows are marked with "You" (2026-12-16), also a kill they
   were on under someone else's name. Not shared, their row still says
   "Anonymous"; showing them their own name there was offered and not chosen.
@@ -162,8 +173,9 @@ section.
   keyboard, swipe and focus handling and drop their transitions under
   `prefers-reduced-motion`; the fade-in only runs without it.
 - One slide per card with data, built from the same cards as the page, so
-  a new card gets its slide on its own; an intro (portrait, banner) before,
-  an end slide after.
+  a new card gets its slide on its own; an intro (portrait, picture of
+  its own: `intro-<year>.webp`, 16:9, and `intro-portrait-<year>.webp`,
+  9:16, on an upright screen) before, an end slide after.
 - Starts on its own on the first visit of a page in a browser
   (`localStorage`), afterwards with "Play story"; "Skip" ends it at any
   time. On the own page and on shared pages alike. `?story=1` starts it on

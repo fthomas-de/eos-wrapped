@@ -67,7 +67,7 @@
                     {% translate "Snapshots" %}
                     {# the button only opens the question; the modal's own button sends the form #}
                     <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#eos-wrapped-rebuild"{% if building %} disabled{% endif %}>
-                        {% if building %}{% translate "Running" %}{% else %}{% blocktranslate %}Rebuild {{ year }}{% endblocktranslate %}{% endif %}
+                        {% if building %}{% translate "Running" %}{% else %}{% blocktranslate with year=running_year %}Rebuild {{ year }}{% endblocktranslate %}{% endif %}
                     </button>
                 </div>
                 <div class="card-body">
@@ -93,6 +93,48 @@
                             {% endfor %}
                         </tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header">{% translate "Years" %}</div>
+                <div class="card-body">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>{% translate "Year" %}</th>
+                                <th class="text-end">{% translate "Months built" %}</th>
+                                <th>{% translate "Access" %}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for year, months, active in years %}
+                                <tr>
+                                    <td><a href="{% url 'eos_wrapped:index_year' year %}">{{ year }}</a></td>
+                                    <td class="text-end">{{ months }}</td>
+                                    <td>
+                                        {% if active %}
+                                            <span class="badge text-bg-success">{% translate "Active" %}</span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">{% translate "Inactive" %}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <form method="post" action="{% url 'eos_wrapped:toggle_year' year %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm {% if active %}btn-secondary{% else %}btn-primary{% endif %}">
+                                                {% if active %}{% translate "Deactivate" %}{% else %}{% translate "Activate" %}{% endif %}
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <p class="text-body-secondary small mb-0">{% translate "An inactive year opens only for those who can see this page." %}</p>
                 </div>
             </div>
         </div>
@@ -156,7 +198,7 @@
             <form method="post" action="{% url 'eos_wrapped:start_job' 'snapshot' %}" class="modal-content">
                 {% csrf_token %}
                 <div class="modal-header">
-                    <h5 class="modal-title" id="eos-wrapped-rebuild-title">{% blocktranslate %}Rebuild {{ year }}{% endblocktranslate %}</h5>
+                    <h5 class="modal-title" id="eos-wrapped-rebuild-title">{% blocktranslate with year=running_year %}Rebuild {{ year }}{% endblocktranslate %}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Cancel' %}"></button>
                 </div>
                 <div class="modal-body">
@@ -164,7 +206,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
-                    <button type="submit" class="btn btn-danger">{% blocktranslate %}Rebuild {{ year }}{% endblocktranslate %}</button>
+                    <button type="submit" class="btn btn-danger">{% blocktranslate with year=running_year %}Rebuild {{ year }}{% endblocktranslate %}</button>
                 </div>
             </form>
         </div>

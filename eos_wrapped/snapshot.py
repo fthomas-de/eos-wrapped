@@ -317,7 +317,7 @@ def pvp_stats(users, start, end):
     # the sums carry type 0, which the SDE has too, as "#System"
     names = dict(ItemType.objects.filter(id__in={key[2] for key in totals if key[2]}).values_list("id", "name"))
     for (main_character, metric, type_id), value in totals.items():
-        killmail_id = biggest[main_character, metric][2] if metric == "pvp_biggest_kill" else 0
+        killmail_id = biggest.get((main_character, metric), (0, 0, 0))[2]
         yield stat(main_character, metric, value, names.get(type_id, ""), type_id, killmail_id)
 
 

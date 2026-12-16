@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 10:44+0000\n"
+"POT-Creation-Date: 2026-12-16 13:09+0000\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -230,27 +230,27 @@ msgstr "Kills PvP"
 msgid "Industry runs"
 msgstr "Runs de industria"
 
-#: review.py:292 review.py:420
+#: review.py:293 review.py:421
 msgid "Longest streak"
 msgstr "Racha más larga"
 
-#: review.py:292 review.py:422
+#: review.py:293 review.py:423
 msgid "day"
 msgid_plural "days"
 msgstr[0] "día"
 msgstr[1] "días"
 
-#: review.py:296
+#: review.py:297
 msgid "Most active month"
 msgstr "Mes más activo"
 
-#: review.py:296
+#: review.py:297
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "hora"
 msgstr[1] "horas"
 
-#: review.py:301 review.py:436
+#: review.py:305 review.py:437
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
@@ -281,11 +281,11 @@ msgstr "Anónimo"
 msgid "You"
 msgstr "Tú"
 
-#: templates/eos_wrapped/ranking.html:59
+#: templates/eos_wrapped/ranking.html:61
 msgid "Nobody yet."
 msgstr "Nadie todavía."
 
-#: templates/eos_wrapped/review.html:28 templates/eos_wrapped/review.html:204
+#: templates/eos_wrapped/review.html:28 templates/eos_wrapped/review.html:209
 #, python-format
 msgid "%(main_name)s's year %(year)s"
 msgstr "El año %(year)s de %(main_name)s"
@@ -325,49 +325,49 @@ msgstr "Compartir con todos en Auth"
 msgid "There is no data for this year yet. The review is built every night."
 msgstr "Todavía no hay datos de este año. El resumen se genera cada noche."
 
-#: templates/eos_wrapped/review.html:82 templates/eos_wrapped/review.html:211
-#: views.py:74
+#: templates/eos_wrapped/review.html:82 templates/eos_wrapped/review.html:216
+#: views.py:102
 msgid "Highlights"
 msgstr "Destacados"
 
-#: templates/eos_wrapped/review.html:112
+#: templates/eos_wrapped/review.html:114
 #, python-format
 msgid "Since the end of %(since)s: there is no total from before %(year)s."
 msgstr "Desde finales de %(since)s: no hay un total anterior a %(year)s."
 
-#: templates/eos_wrapped/review.html:117 templates/eos_wrapped/review.html:254
+#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:259
 msgid "Favourite time"
 msgstr "Hora favorita"
 
-#: templates/eos_wrapped/review.html:120 templates/eos_wrapped/review.html:254
+#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:259
 msgid "EVE time (UTC)"
 msgstr "Hora EVE (UTC)"
 
-#: templates/eos_wrapped/review.html:126
+#: templates/eos_wrapped/review.html:128
 msgid "No price known, counted as 0 ISK:"
 msgstr "Sin precio conocido, contado como 0 ISK:"
 
-#: templates/eos_wrapped/review.html:158
+#: templates/eos_wrapped/review.html:160
 msgid "Per character"
 msgstr "Por Character"
 
-#: templates/eos_wrapped/review.html:164
+#: templates/eos_wrapped/review.html:166
 msgid "Character"
 msgstr "Character"
 
-#: templates/eos_wrapped/review.html:193
+#: templates/eos_wrapped/review.html:195
 msgid "Skip"
 msgstr "Saltar"
 
-#: templates/eos_wrapped/review.html:266
+#: templates/eos_wrapped/review.html:271
 msgid "Show the overview"
 msgstr "Ver el resumen"
 
-#: templates/eos_wrapped/review.html:272
+#: templates/eos_wrapped/review.html:277
 msgid "Previous"
 msgstr "Anterior"
 
-#: templates/eos_wrapped/review.html:276
+#: templates/eos_wrapped/review.html:281
 msgid "Next"
 msgstr "Siguiente"
 
@@ -425,7 +425,7 @@ msgstr "Iniciada"
 msgid "Characters up to date"
 msgstr "Characters al día"
 
-#: templates/eos_wrapped/status.html:54 templates/eos_wrapped/status.html:126
+#: templates/eos_wrapped/status.html:54 templates/eos_wrapped/status.html:168
 msgid "Characters missing"
 msgstr "Characters pendientes"
 
@@ -437,8 +437,8 @@ msgstr "Al día: obtenidos desde el inicio de la última ejecución."
 msgid "Snapshots"
 msgstr "Snapshots"
 
-#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:159
-#: templates/eos_wrapped/status.html:167
+#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:201
+#: templates/eos_wrapped/status.html:209
 #, python-format
 msgid "Rebuild %(year)s"
 msgstr "Regenerar %(year)s"
@@ -460,27 +460,63 @@ msgid "Not built"
 msgstr "No generado"
 
 #: templates/eos_wrapped/status.html:102
+msgid "Years"
+msgstr "Años"
+
+#: templates/eos_wrapped/status.html:107
+msgid "Year"
+msgstr "Año"
+
+#: templates/eos_wrapped/status.html:108
+msgid "Months built"
+msgstr "Meses generados"
+
+#: templates/eos_wrapped/status.html:109
+msgid "Access"
+msgstr "Acceso"
+
+#: templates/eos_wrapped/status.html:120
+msgid "Active"
+msgstr "Activo"
+
+#: templates/eos_wrapped/status.html:122
+msgid "Inactive"
+msgstr "Inactivo"
+
+#: templates/eos_wrapped/status.html:129
+msgid "Deactivate"
+msgstr "Desactivar"
+
+#: templates/eos_wrapped/status.html:129
+msgid "Activate"
+msgstr "Activar"
+
+#: templates/eos_wrapped/status.html:137
+msgid "An inactive year opens only for those who can see this page."
+msgstr "Un año inactivo solo lo pueden abrir quienes pueden ver esta página."
+
+#: templates/eos_wrapped/status.html:144
 msgid "Last errors"
 msgstr "Últimos errores"
 
-#: templates/eos_wrapped/status.html:117 templates/eos_wrapped/status.html:147
+#: templates/eos_wrapped/status.html:159 templates/eos_wrapped/status.html:189
 msgid "None."
 msgstr "Ninguno."
 
-#: templates/eos_wrapped/status.html:130
+#: templates/eos_wrapped/status.html:172
 msgid "Fetch missing"
 msgstr "Obtener pendientes"
 
-#: templates/eos_wrapped/status.html:143
+#: templates/eos_wrapped/status.html:185
 #, python-format
 msgid "The first %(count)s only."
 msgstr "Solo los primeros %(count)s."
 
-#: templates/eos_wrapped/status.html:160 templates/eos_wrapped/status.html:166
+#: templates/eos_wrapped/status.html:202 templates/eos_wrapped/status.html:208
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: templates/eos_wrapped/status.html:163
+#: templates/eos_wrapped/status.html:205
 msgid ""
 "Every month listed is built again and overwritten, closed ones too. Players "
 "who have left the alliance since, and wallet entries corptools has purged "
@@ -491,37 +527,51 @@ msgstr ""
 "las entradas de la wallet que corptools haya eliminado faltarán en ellos "
 "para siempre."
 
-#: views.py:74
+#: views.py:60
+msgid "No year is active at the moment."
+msgstr "No hay ningún año activo en este momento."
+
+#: views.py:102
 msgid ""
 "All players count. Names are shown only for players who shared their review."
 msgstr ""
 "Cuentan todos los jugadores. Solo se muestran los nombres de quienes han "
 "compartido su resumen."
 
-#: views.py:75
+#: views.py:103
 msgid "Year totals"
 msgstr "Totales del año"
 
-#: views.py:75
+#: views.py:103
 msgid "Only players who shared their review are listed."
 msgstr "Solo aparecen los jugadores que han compartido su resumen."
 
-#: views.py:132
+#: views.py:164
 msgid "This job is already running."
 msgstr "Esta tarea ya está en curso."
 
-#: views.py:137
+#: views.py:169
 msgid "The job could not be started: the task queue does not answer."
 msgstr "No se pudo iniciar la tarea: la cola de tareas no responde."
 
-#: views.py:139
+#: views.py:171
 msgid "The job is queued. Reload this page to follow it."
 msgstr "La tarea está en cola. Recarga esta página para seguirla."
 
-#: views.py:148
+#: views.py:183
+#, python-format
+msgid "%(year)s is closed."
+msgstr "%(year)s está cerrado."
+
+#: views.py:186
+#, python-format
+msgid "%(year)s is open to everyone with access to Wrapped."
+msgstr "%(year)s está abierto para todos los que tienen acceso a Wrapped."
+
+#: views.py:196
 msgid "Your review is private again."
 msgstr "Tu resumen vuelve a ser privado."
 
-#: views.py:151
+#: views.py:199
 msgid "Your review is shared with everyone in Auth."
 msgstr "Tu resumen está compartido con todos en Auth."

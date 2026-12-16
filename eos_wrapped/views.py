@@ -1,3 +1,5 @@
+from collections import Counter
+
 from kombu.exceptions import OperationalError
 
 from django.contrib import messages
@@ -15,7 +17,7 @@ from django.views.decorators.http import require_POST
 from allianceauth.eveonline.models import EveCharacter
 
 from eos_wrapped import review as reviews
-from eos_wrapped.models import Share, SnapshotMonth, ZkillCharacter, ZkillRun
+from eos_wrapped.models import ActiveYear, Share, SnapshotMonth, ZkillCharacter, ZkillRun
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY, included_users, year_months
 from eos_wrapped.tasks import LOCK_KEY, build_year, fetch_missing, fetch_zkill, missing_characters
 
@@ -28,21 +30,44 @@ def access(view):
     return login_required(permission_required("eos_wrapped.basic_access")(view))
 
 
-def banner(year):
+def check_active(request, year):
+    # 404, as for a page not shared; who activates the years sees them before
+    if not ActiveYear.objects.filter(year=year).exists() and not request.user.has_perm("eos_wrapped.view_status"):
+        raise Http404
+
+
+def latest_active():
+    return ActiveYear.objects.order_by("-year").values_list("year", flat=True).first()
+
+
+def known_years():
+    """{year: months built} of every year that can be activated: built ones, active ones and the running one."""
+    years = Counter(SnapshotMonth.objects.values_list("year", flat=True))
+    years.update(dict.fromkeys([*ActiveYear.objects.values_list("year", flat=True), timezone.now().year], 0))
+    return years
+
+
+def picture(kind, year):
     # the year is part of the picture: a year without its own file shows none rather than the wrong one
-    path = f"eos_wrapped/banner-{year}.webp"
+    path = f"eos_wrapped/{kind}-{year}.webp"
     return path if finders.find(path) else None
 
 
 @access
 def index(request, year=None):
-    url = reverse("eos_wrapped:review", args=[year or timezone.now().year, request.user.pk])
+    year = year or latest_active()
+    if year is None:
+        messages.info(request, _("No year is active at the moment."))
+        status_page = request.user.has_perm("eos_wrapped.view_status")
+        return redirect("eos_wrapped:status" if status_page else "authentication:dashboard")
+    url = reverse("eos_wrapped:review", args=[year, request.user.pk])
     # story.js reads it on the review page: a redirect drops the query string
     return redirect(f"{url}?story=1" if request.GET.get("story") == "1" else url)
 
 
 @access
 def review(request, year, user_id):
+    check_active(request, year)
     own = user_id == request.user.pk
     shared = Share.objects.filter(user_id=user_id, year=year).exists()
     # 404, not 403: an unshared page does not reveal that the player exists
@@ -54,7 +79,9 @@ def review(request, year, user_id):
     show_empty = request.GET.get("empty") == "1"
     context = {
         "year": year,
-        "banner": banner(year),
+        "banner": picture("banner", year),
+        "intro": picture("intro", year),
+        "intro_portrait": picture("intro-portrait", year),
         "own": own,
         "shared": shared,
         "main": main,
@@ -69,12 +96,13 @@ def review(request, year, user_id):
 
 @access
 def ranking(request, year):
+    check_active(request, year)
     records, sums = reviews.ranking(year, request.user.pk)
     sections = [
         (_("Highlights"), _("All players count. Names are shown only for players who shared their review."), records),
         (_("Year totals"), _("Only players who shared their review are listed."), sums),
     ]
-    context = {"year": year, "banner": banner(year), "sections": sections}
+    context = {"year": year, "banner": picture("banner", year), "sections": sections}
     return render(request, "eos_wrapped/ranking.html", context)
 
 
@@ -97,8 +125,12 @@ def status(request):
         )
     )
     built = {(m.year, m.month): m for m in SnapshotMonth.objects.filter(year__gte=today.year - 1)}
+    active = set(ActiveYear.objects.values_list("year", flat=True))
     context = {
-        "year": today.year,
+        # the navbar's links; the jobs always work on the running year
+        "year": latest_active() or today.year,
+        "running_year": today.year,
+        "years": [(year, months, year in active) for year, months in sorted(known_years().items(), reverse=True)],
         "run": run,
         "running": running,
         # fetch_missing holds the lock too, after the run has finished
@@ -140,9 +172,25 @@ def start_job(request, job):
     return redirect("eos_wrapped:status")
 
 
+@login_required
+@permission_required("eos_wrapped.view_status")
+@require_POST
+def toggle_year(request, year):
+    if year not in known_years():
+        raise Http404
+    deleted, _rows = ActiveYear.objects.filter(year=year).delete()
+    if deleted:
+        messages.info(request, _("%(year)s is closed.") % {"year": year})
+    else:
+        ActiveYear.objects.create(year=year)
+        messages.success(request, _("%(year)s is open to everyone with access to Wrapped.") % {"year": year})
+    return redirect("eos_wrapped:status")
+
+
 @access
 @require_POST
 def share(request, year):
+    check_active(request, year)
     deleted, _rows = Share.objects.filter(user=request.user, year=year).delete()
     if deleted:
         messages.info(request, _("Your review is private again."))

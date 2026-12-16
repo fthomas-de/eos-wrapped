@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.23] - 2026-12-16
+
+### Added
+
+- The ship of the biggest kill and loss, icon and name, links to its
+  killmail on zKillboard, in the ranking and in the *Highlights* card of the
+  review. In the ranking a kill is linked once any of our players on it has
+  shared their review, a loss once its victim has; everything else stays
+  without a link, because zKillboard names everyone on the killmail. On the
+  own review the link is always there. The snapshot now stores the killmail
+  of the biggest loss too, so losses of months built before need a rebuild
+  (*Rebuild <year>* or `eos_wrapped_backfill`) to get their link.
+- The *Status* page lists the years (built ones, active ones and the running
+  one) and opens or closes each of them. Every year could be opened by
+  changing the URL, also one without data or not finished yet. Review,
+  ranking and sharing of an inactive year now answer 404, except for those
+  with the status permission, who can check a year before they open it.
+  Closing a year deletes nothing, and the jobs run for it all the same. A new
+  year starts closed. Needs `migrate` (0005), which activates 2026.
+
+### Changed
+
+- *Wrapped* in the menu opens the latest active year instead of the running
+  one, which on 1 January would have been an empty page.
+- New banners for 2026 and 2027 (2000 x 500) in one common look; the one for
+  2027 replaces a 998 px wide placeholder that was soft on wide screens.
+  Needs `collectstatic`.
+- The story's intro has pictures of its own for 2026 and 2027:
+  `intro-<year>.webp` (1920 x 1080) and, for phones held upright,
+  `intro-portrait-<year>.webp` (756 x 1344). It used to enlarge the flat
+  banner over the full screen, which made it soft and cut the lettering off
+  at the side. It now shows in full colour, with portrait and name at the
+  bottom, where they do not cover the lettering. A year without one shows the
+  plain gradient, with both in the middle as before. Needs `collectstatic`.
+
+### Fixed
+
+- The story's slides jerked after every change: the fade-in started only once
+  the slide had moved in, so its content vanished, jumped down and came back.
+  It now starts together with the movement. Needs `collectstatic`.
+
+### Removed
+
+- The placeholder banners for 2025 and 2028: these years show the normal page
+  header until they get a picture of their own.
+
 ## [0.0.22] - 2026-12-16
 
 ### Changed

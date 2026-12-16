@@ -15,7 +15,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 
 from eos_wrapped import review as reviews
-from eos_wrapped.models import Share, SnapshotMonth, Stat, ZkillCharacter, ZkillKill, ZkillRun
+from eos_wrapped.models import ActiveYear, Share, SnapshotMonth, Stat, ZkillCharacter, ZkillKill, ZkillRun
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
 from eos_wrapped.tasks import LOCK_KEY
 from eos_wrapped.templatetags.eos_wrapped import dotted
@@ -101,12 +101,17 @@ class AccessTest(ReviewTestCase):
 
 
 class LinkTest(ReviewTestCase):
-    def test_index_leads_to_the_running_year(self):
+    def test_index_leads_to_the_latest_active_year_not_the_running_one(self):
+        ActiveYear.objects.create(year=2025)
         with mock.patch("eos_wrapped.views.timezone.now", return_value=datetime(2027, 1, 1, tzinfo=dt_timezone.utc)):
             response = self.client.get(reverse("eos_wrapped:index"))
-        self.assertRedirects(
-            response, reverse("eos_wrapped:review", args=[2027, self.user.pk]), fetch_redirect_response=False
-        )
+        self.assertRedirects(response, self.review_url(self.user), fetch_redirect_response=False)
+
+    def test_index_says_so_when_no_year_is_active(self):
+        ActiveYear.objects.all().delete()
+        response = self.client.get(reverse("eos_wrapped:index"), follow=True)
+        self.assertRedirects(response, reverse("authentication:dashboard"))
+        self.assertContains(response, "No year is active at the moment.")
 
     def test_year_link_leads_everyone_to_their_own_page_of_that_year(self):
         url = reverse("eos_wrapped:index_year", args=[2026])
@@ -119,6 +124,33 @@ class LinkTest(ReviewTestCase):
         for url in (reverse("eos_wrapped:index_year", args=[2026]), reverse("eos_wrapped:index")):
             response = self.client.get(url, {"story": "1"})
             self.assertTrue(response.url.endswith(f"/user/{self.user.pk}/?story=1"), response.url)
+
+
+class ActiveYearTest(ReviewTestCase):
+    def answers(self, year):
+        """The status codes of every page of a year, the shared one of someone else among them."""
+        Share.objects.get_or_create(user=self.other, year=year)
+        return [
+            self.client.get(reverse("eos_wrapped:review", args=[year, self.user.pk])).status_code,
+            self.client.get(reverse("eos_wrapped:review", args=[year, self.other.pk])).status_code,
+            self.client.get(reverse("eos_wrapped:ranking", args=[year])).status_code,
+            self.client.post(reverse("eos_wrapped:share", args=[year])).status_code,
+        ]
+
+    def test_a_year_opens_only_while_it_is_active(self):
+        self.assertEqual(self.answers(2026), [200, 200, 200, 302])
+        for year in (2025, 2027):
+            self.assertEqual(self.answers(year), [404] * 4)
+        self.assertFalse(Share.objects.filter(user=self.user).exclude(year=2026).exists())
+
+        ActiveYear.objects.filter(year=2026).delete()
+        self.assertEqual(self.answers(2026), [404] * 4)
+
+    def test_the_status_permission_opens_an_inactive_year(self):
+        self.user.user_permissions.add(
+            Permission.objects.get(codename="view_status", content_type__app_label="eos_wrapped")
+        )
+        self.assertEqual(self.answers(2027), [200, 200, 200, 302])
 
 
 class ShareTest(ReviewTestCase):
@@ -184,7 +216,7 @@ class HighlightsTest(ReviewTestCase):
     def highlights(self):
         return [
             (str(label), type_id, str(detail), value, str(unit))
-            for label, type_id, detail, value, unit in reviews.page(self.user, 2026, True)["highlights"]
+            for label, type_id, detail, value, unit, _killmail_id in reviews.page(self.user, 2026, True)["highlights"]
         ]
 
     def test_records_take_the_largest_month_and_the_streak_crosses_months(self):
@@ -246,6 +278,19 @@ class HighlightsTest(ReviewTestCase):
         # intro, highlights, ISK earned, end
         self.assertContains(response, 'class="carousel-item', count=4)
 
+    def test_the_biggest_kill_and_loss_link_to_zkillboard(self):
+        add_stat(self.user, "pvp_biggest_kill", 900, month=4, item_id=24690, item_name="Vulture", killmail_id=10)
+        add_stat(self.user, "pvp_biggest_kill", 500, month=5, item_id=587, item_name="Rifter", killmail_id=11)
+        add_stat(self.user, "pvp_biggest_loss", 60, item_id=587, item_name="Rifter", killmail_id=12)
+        # built before the killmail was stored, or never from one
+        add_stat(self.user, "market_biggest_sale", 800, item_name="Tritanium")
+        # records alone count as a year without data
+        add_stat(self.user, "isk_earned", 100)
+
+        content = self.client.get(self.review_url(self.user)).content.decode()
+
+        self.assertEqual(re.findall(r"zkillboard.com/kill/(\d+)/", content), ["10", "12"])
+
 
 class RankingTest(ReviewTestCase):
     def test_lists_only_shared_players_best_first(self):
@@ -261,8 +306,8 @@ class RankingTest(ReviewTestCase):
         self.assertEqual(
             rows,
             [
-                (third.pk, 3, "Character 3", 0, "", 300, "ISK", False, None),
-                (self.user.pk, 1, "Character 1", 0, "", 100, "ISK", True, None),
+                (third.pk, 3, "Character 3", 0, "", 300, "ISK", False, None, 0),
+                (self.user.pk, 1, "Character 1", 0, "", 100, "ISK", True, None, 0),
             ],
         )
 
@@ -291,14 +336,14 @@ class RankingTest(ReviewTestCase):
                 (
                     "Longest streak",
                     [
-                        (None, None, None, 0, "", 3, "days", False, None),
-                        (*mine, 0, "", 2, "days", True, None),
-                        (*thirds, 0, "", 1, "day", False, None),
+                        (None, None, None, 0, "", 3, "days", False, None, 0),
+                        (*mine, 0, "", 2, "days", True, None, 0),
+                        (*thirds, 0, "", 1, "day", False, None, 0),
                     ],
                 ),
-                ("Biggest kill", [(*thirds, 603, "Merlin", 100, "ISK", False, None), (*mine, 587, "Rifter", 60, "ISK", True, None)]),
+                ("Biggest kill", [(*thirds, 603, "Merlin", 100, "ISK", False, None, 0), (*mine, 587, "Rifter", 60, "ISK", True, None, 0)]),
                 ("Biggest loss", []),
-                ("Most NPCs in a day", [(*thirds, 0, date(2026, 5, 7), 1, "NPC", False, None)]),
+                ("Most NPCs in a day", [(*thirds, 0, date(2026, 5, 7), 1, "NPC", False, None, 0)]),
                 ("Most NPCs in one tick", []),
                 ("Biggest bounty tick", []),
             ],
@@ -336,8 +381,8 @@ class RankingTest(ReviewTestCase):
         self.assertEqual(
             records[1][2],
             [
-                (third.pk, 3, "Character 3", 0, "Merlin", 90, "ISK", False, None),
-                (self.user.pk, 1, "Character 1", 0, "Rifter", 60, "ISK", True, (3, "Character 3, 2 × Anonymous", False)),
+                (third.pk, 3, "Character 3", 0, "Merlin", 90, "ISK", False, None, 11),
+                (self.user.pk, 1, "Character 1", 0, "Rifter", 60, "ISK", True, (3, "Character 3, 2 × Anonymous", False), 10),
             ],
         )
         response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
@@ -350,7 +395,28 @@ class RankingTest(ReviewTestCase):
         add_stat(self.user, "pvp_biggest_kill", 60, item_name="Rifter")
         add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_name="Rifter")
         records, _sums = reviews.ranking(2026, self.user.pk)
-        self.assertEqual([row[-1] for row in records[1][2]], [None, None])
+        self.assertEqual([row[-2] for row in records[1][2]], [None, None])
+
+    def test_links_a_kill_to_zkillboard_once_anyone_on_it_shared_and_a_loss_once_its_victim_did(self):
+        third, _ = create_main("third", 3)
+        add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_id=587, item_name="Rifter", killmail_id=10)
+        add_stat(self.other, "pvp_biggest_loss", 50, character_id=2, item_id=603, item_name="Merlin", killmail_id=12)
+        self.on_kill(10, 2, 3)
+        kill, loss = (f'href="https://zkillboard.com/kill/{killmail_id}/"' for killmail_id in (10, 12))
+        url = reverse("eos_wrapped:ranking", args=[2026])
+
+        self.assertNotContains(self.client.get(url), "zkillboard.com")
+
+        # the row still says "Anonymous": the one who shared is behind the "+1"
+        Share.objects.create(user=third, year=2026)
+        response = self.client.get(url)
+        self.assertContains(response, kill, count=1)
+        self.assertNotContains(response, loss)
+
+        Share.objects.create(user=self.other, year=2026)
+        response = self.client.get(url)
+        self.assertContains(response, kill, count=1)
+        self.assertContains(response, loss, count=1)
 
     def test_page_hides_who_holds_a_record_until_shared(self):
         add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_id=587, item_name="Rifter")
@@ -520,9 +586,18 @@ class BannerTest(ReviewTestCase):
             self.assertContains(response, 'class="eos-wrapped-banner ')
             self.assertNotContains(response, "aa-page-header")
 
+    def test_the_story_opens_with_its_own_picture_not_the_flat_banner(self):
+        # without data there is no story
+        add_stat(self.user, "isk_earned", 100)
+        content = self.client.get(self.review_url(self.user)).content.decode()
+        self.assertRegex(content, r'<img src="[^"]*eos_wrapped/intro-2026\.[^"]*" class="eos-wrapped-story-backdrop"')
+        self.assertRegex(content, r'<source media="\(orientation: portrait\)" srcset="[^"]*eos_wrapped/intro-portrait-2026\.')
+        self.assertEqual(content.count("eos_wrapped/banner-2026."), 1)
+
     # mocked rather than a year picked without a file: every banner added later would break the test
     @mock.patch("eos_wrapped.views.finders.find", return_value=None)
     def test_a_year_without_its_own_file_shows_the_page_header(self, _find):
+        ActiveYear.objects.create(year=2025)
         for url in (
             reverse("eos_wrapped:review", args=[2025, self.user.pk]),
             reverse("eos_wrapped:ranking", args=[2025]),
@@ -636,6 +711,35 @@ class StatusTest(SnapshotTestCase):
         )
         self.assertContains(response, '<td class="text-end">1.234</td>', html=True)
         self.assertContains(response, "Not built")
+
+    def test_lists_the_years_and_switches_them(self):
+        SnapshotMonth.objects.create(year=2025, month=12, rows=1)
+        url = reverse("eos_wrapped:toggle_year", args=[2027])
+        with mock.patch("eos_wrapped.views.timezone.now", return_value=datetime(2027, 1, 2, tzinfo=dt_timezone.utc)):
+            response = self.page()
+            self.assertEqual(response.context["years"], [(2027, 0, False), (2026, 0, True), (2025, 1, False)])
+            self.assertContains(response, f'action="{url}"')
+            # the navbar stays on the open year, the job on the running one
+            self.assertContains(response, reverse("eos_wrapped:ranking", args=[2026]))
+            self.assertContains(response, "Rebuild 2027")
+
+            self.client.post(url)
+            self.assertEqual(self.page().context["years"][0], (2027, 0, True))
+            self.client.post(url)
+            self.assertEqual(self.page().context["years"][0], (2027, 0, False))
+
+            # neither built nor running: no year to open
+            self.assertEqual(self.client.post(reverse("eos_wrapped:toggle_year", args=[2030])).status_code, 404)
+
+    def test_switching_a_year_needs_post_and_the_permission(self):
+        url = reverse("eos_wrapped:toggle_year", args=[2026])
+        self.assertEqual(self.client.get(url).status_code, 405)
+
+        reader, _ = create_main("reader", 7)
+        reader.user_permissions.add(Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped"))
+        self.client.force_login(reader)
+        self.assertEqual(self.client.post(url).status_code, 302)
+        self.assertTrue(ActiveYear.objects.filter(year=2026).exists())
 
     def test_fetch_missing_is_offered_only_after_a_run_that_left_characters_out(self):
         url = reverse("eos_wrapped:start_job", args=["missing"])

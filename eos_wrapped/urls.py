@@ -12,4 +12,5 @@ urlpatterns = [
     path("<int:year>/share/", views.share, name="share"),
     path("status/", views.status, name="status"),
     path("status/start/<str:job>/", views.start_job, name="start_job"),
+    path("status/year/<int:year>/", views.toggle_year, name="toggle_year"),
 ]

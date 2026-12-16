@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 10:44+0000\n"
+"POT-Creation-Date: 2026-12-16 13:09+0000\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -230,25 +230,25 @@ msgstr "PvP 击杀"
 msgid "Industry runs"
 msgstr "工业流程数"
 
-#: review.py:292 review.py:420
+#: review.py:293 review.py:421
 msgid "Longest streak"
 msgstr "最长连续活跃"
 
-#: review.py:292 review.py:422
+#: review.py:293 review.py:423
 msgid "day"
 msgid_plural "days"
 msgstr[0] "天"
 
-#: review.py:296
+#: review.py:297
 msgid "Most active month"
 msgstr "最活跃月份"
 
-#: review.py:296
+#: review.py:297
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "小时"
 
-#: review.py:301 review.py:436
+#: review.py:305 review.py:437
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
@@ -278,11 +278,11 @@ msgstr "匿名"
 msgid "You"
 msgstr "你"
 
-#: templates/eos_wrapped/ranking.html:59
+#: templates/eos_wrapped/ranking.html:61
 msgid "Nobody yet."
 msgstr "暂时还没有人。"
 
-#: templates/eos_wrapped/review.html:28 templates/eos_wrapped/review.html:204
+#: templates/eos_wrapped/review.html:28 templates/eos_wrapped/review.html:209
 #, python-format
 msgid "%(main_name)s's year %(year)s"
 msgstr "%(main_name)s 的 %(year)s 年"
@@ -321,49 +321,49 @@ msgstr "与 Auth 中的所有人分享"
 msgid "There is no data for this year yet. The review is built every night."
 msgstr "今年还没有数据。年度回顾每晚生成。"
 
-#: templates/eos_wrapped/review.html:82 templates/eos_wrapped/review.html:211
-#: views.py:74
+#: templates/eos_wrapped/review.html:82 templates/eos_wrapped/review.html:216
+#: views.py:102
 msgid "Highlights"
 msgstr "亮点"
 
-#: templates/eos_wrapped/review.html:112
+#: templates/eos_wrapped/review.html:114
 #, python-format
 msgid "Since the end of %(since)s: there is no total from before %(year)s."
 msgstr "自 %(since)s 底起：没有 %(year)s 年之前的总数。"
 
-#: templates/eos_wrapped/review.html:117 templates/eos_wrapped/review.html:254
+#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:259
 msgid "Favourite time"
 msgstr "最活跃时段"
 
-#: templates/eos_wrapped/review.html:120 templates/eos_wrapped/review.html:254
+#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:259
 msgid "EVE time (UTC)"
 msgstr "EVE 时间（UTC）"
 
-#: templates/eos_wrapped/review.html:126
+#: templates/eos_wrapped/review.html:128
 msgid "No price known, counted as 0 ISK:"
 msgstr "价格未知，按 0 ISK 计算："
 
-#: templates/eos_wrapped/review.html:158
+#: templates/eos_wrapped/review.html:160
 msgid "Per character"
 msgstr "按 Character"
 
-#: templates/eos_wrapped/review.html:164
+#: templates/eos_wrapped/review.html:166
 msgid "Character"
 msgstr "Character"
 
-#: templates/eos_wrapped/review.html:193
+#: templates/eos_wrapped/review.html:195
 msgid "Skip"
 msgstr "跳过"
 
-#: templates/eos_wrapped/review.html:266
+#: templates/eos_wrapped/review.html:271
 msgid "Show the overview"
 msgstr "查看概览"
 
-#: templates/eos_wrapped/review.html:272
+#: templates/eos_wrapped/review.html:277
 msgid "Previous"
 msgstr "上一页"
 
-#: templates/eos_wrapped/review.html:276
+#: templates/eos_wrapped/review.html:281
 msgid "Next"
 msgstr "下一页"
 
@@ -421,7 +421,7 @@ msgstr "开始"
 msgid "Characters up to date"
 msgstr "已更新的 Character"
 
-#: templates/eos_wrapped/status.html:54 templates/eos_wrapped/status.html:126
+#: templates/eos_wrapped/status.html:54 templates/eos_wrapped/status.html:168
 msgid "Characters missing"
 msgstr "缺失的 Character"
 
@@ -433,8 +433,8 @@ msgstr "已更新：自上次运行开始后已获取。"
 msgid "Snapshots"
 msgstr "快照"
 
-#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:159
-#: templates/eos_wrapped/status.html:167
+#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:201
+#: templates/eos_wrapped/status.html:209
 #, python-format
 msgid "Rebuild %(year)s"
 msgstr "重新生成 %(year)s"
@@ -456,27 +456,63 @@ msgid "Not built"
 msgstr "未生成"
 
 #: templates/eos_wrapped/status.html:102
+msgid "Years"
+msgstr "年份列表"
+
+#: templates/eos_wrapped/status.html:107
+msgid "Year"
+msgstr "年份"
+
+#: templates/eos_wrapped/status.html:108
+msgid "Months built"
+msgstr "已生成月数"
+
+#: templates/eos_wrapped/status.html:109
+msgid "Access"
+msgstr "访问"
+
+#: templates/eos_wrapped/status.html:120
+msgid "Active"
+msgstr "已启用"
+
+#: templates/eos_wrapped/status.html:122
+msgid "Inactive"
+msgstr "未启用"
+
+#: templates/eos_wrapped/status.html:129
+msgid "Deactivate"
+msgstr "停用"
+
+#: templates/eos_wrapped/status.html:129
+msgid "Activate"
+msgstr "启用"
+
+#: templates/eos_wrapped/status.html:137
+msgid "An inactive year opens only for those who can see this page."
+msgstr "未启用的年份只有能查看此页面的人才能打开。"
+
+#: templates/eos_wrapped/status.html:144
 msgid "Last errors"
 msgstr "最近错误"
 
-#: templates/eos_wrapped/status.html:117 templates/eos_wrapped/status.html:147
+#: templates/eos_wrapped/status.html:159 templates/eos_wrapped/status.html:189
 msgid "None."
 msgstr "无。"
 
-#: templates/eos_wrapped/status.html:130
+#: templates/eos_wrapped/status.html:172
 msgid "Fetch missing"
 msgstr "获取缺失项"
 
-#: templates/eos_wrapped/status.html:143
+#: templates/eos_wrapped/status.html:185
 #, python-format
 msgid "The first %(count)s only."
 msgstr "仅显示前 %(count)s 个。"
 
-#: templates/eos_wrapped/status.html:160 templates/eos_wrapped/status.html:166
+#: templates/eos_wrapped/status.html:202 templates/eos_wrapped/status.html:208
 msgid "Cancel"
 msgstr "取消"
 
-#: templates/eos_wrapped/status.html:163
+#: templates/eos_wrapped/status.html:205
 msgid ""
 "Every month listed is built again and overwritten, closed ones too. Players "
 "who have left the alliance since, and wallet entries corptools has purged "
@@ -485,35 +521,49 @@ msgstr ""
 "列表中的每个月都会重新生成并被覆盖，包括已结束的月份。此后离开 Alliance 的玩"
 "家以及 corptools 已清除的钱包记录将永久从中消失。"
 
-#: views.py:74
+#: views.py:60
+msgid "No year is active at the moment."
+msgstr "目前没有已启用的年份。"
+
+#: views.py:102
 msgid ""
 "All players count. Names are shown only for players who shared their review."
 msgstr "所有玩家都计入排名。只显示已分享年度回顾的玩家的名字。"
 
-#: views.py:75
+#: views.py:103
 msgid "Year totals"
 msgstr "年度总计"
 
-#: views.py:75
+#: views.py:103
 msgid "Only players who shared their review are listed."
 msgstr "只列出已分享年度回顾的玩家。"
 
-#: views.py:132
+#: views.py:164
 msgid "This job is already running."
 msgstr "此任务已在运行。"
 
-#: views.py:137
+#: views.py:169
 msgid "The job could not be started: the task queue does not answer."
 msgstr "无法启动任务：任务队列没有响应。"
 
-#: views.py:139
+#: views.py:171
 msgid "The job is queued. Reload this page to follow it."
 msgstr "任务已加入队列。刷新此页面即可查看进度。"
 
-#: views.py:148
+#: views.py:183
+#, python-format
+msgid "%(year)s is closed."
+msgstr "%(year)s 年已关闭。"
+
+#: views.py:186
+#, python-format
+msgid "%(year)s is open to everyone with access to Wrapped."
+msgstr "%(year)s 年已对所有可访问 Wrapped 的人开放。"
+
+#: views.py:196
 msgid "Your review is private again."
 msgstr "你的年度回顾已恢复为私密。"
 
-#: views.py:151
+#: views.py:199
 msgid "Your review is shared with everyone in Auth."
 msgstr "你的年度回顾已与 Auth 中的所有人分享。"
