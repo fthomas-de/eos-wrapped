@@ -11,7 +11,7 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.30`, 2026-12-16, tag `v0.0.30` (`0.0.20`, `0.0.24` and
+- Version: `0.0.31`, 2026-12-16, tag `v0.0.31` (`0.0.20`, `0.0.24` and
   `0.0.25` have no tag)
 - Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
   reported a zKillboard run there (duration 3:24, unit not said) and that
@@ -19,15 +19,15 @@ one section), not at session start.
   the kills of 5 characters are still missing (Open 2). The version it runs
   now was not said; ask. `purge_old_wallet_data` is not scheduled
   there.
-- Not known to be deployed: `0.0.8` to `0.0.30`. Prod steps, all at once:
-  install `v0.0.30`, `python manage.py migrate eos_wrapped` (0002 to 0007;
+- Not known to be deployed: `0.0.8` to `0.0.31`. Prod steps, all at once:
+  install `v0.0.31`, `python manage.py migrate eos_wrapped` (0002 to 0007;
   0005 activates 2026, without it no year opens), `collectstatic` (banners,
   intro pictures, `banner.css`, `story.js`, `story.css`, `ranking.js`,
   `status.js`),
   restart AA, workers and beat (the workers need the new tasks `build_year`
   and `fetch_missing`), then give
   `eos_wrapped | general | Can view the zKillboard and snapshot status`
-  to the admins. The first zKillboard run on `0.0.30` fetches every
+  to the admins. The first zKillboard run on `0.0.31` fetches every
   character from 2026-01-01 again once (killmails without zKillboard's solo
   mark do not count as had, also those a version from `0.0.12` on fetched)
   and fills in the mark and the victim's ship. Only after it *Rebuild 2026*
@@ -48,16 +48,15 @@ one section), not at session start.
   (main and alts, the year added up, without capsules, shuttles and
   corvettes), biggest
   single market purchase/sale, most NPCs in a day, biggest bounty tick by
-  kills and by ISK); sharing per year and a ranking: the
-  records of all players ("Anonymous" unless shared; a kill of several
-  players stands once, with "+N" and a tooltip for the others)
-  above the year totals of those who shared (since `0.0.27` also Ansiblex
-  jumps, insurance payouts, ISK spent on manufacturing and on reactions, and
-  solo kills, which the PvP card shows too); the viewer's own rows are
-  marked "You", for the viewer only. The ship of the biggest kill and loss
+  kills and by ISK); sharing per year and a ranking: one grid of
+  24 cards, records and year totals, sorted and coloured by theme (`THEMES`
+  in `review.py`: PvP, PvE, mining, industry, trade, general). Every card
+  counts all players, "Anonymous" unless shared; a kill of several players
+  stands once, with "+N" and a tooltip for the others; the viewer's own rows
+  are marked "You", for the viewer only. The ship of the biggest kill and loss
   links to zKillboard (in the ranking only once someone on it has shared).
-  A ranking category ticked on the Status page (`PublicRanking`, 22 keys from
-  `RECORD_LABELS` and `SUM_LABELS` in `review.py`, for every year) names
+  A ranking category ticked on the Status page (`PublicRanking`, the
+  keys of `LABELS` in `review.py`, for every year) names
   everyone, shared or not, always with the zKillboard link, but without a
   link to a review that is not shared.
   Banner per year, the main's portrait, a symbol in every card title and
@@ -89,7 +88,7 @@ one section), not at session start.
    *First run*).
    - zKillboard: the first run on `0.0.7` fetched 84,908 killmails in 25
      minutes, then three read timeouts in a row stopped it. Those rows lack
-     the solo mark, so the next run on `0.0.30` takes every character from
+     the solo mark, so the next run on `0.0.31` takes every character from
      the start of the year again (25+ minutes, pauses instead of stopping on
      timeout streaks).
    - On `0.0.7` there is no lock: a start by hand must not overlap the
@@ -127,7 +126,9 @@ one section), not at session start.
    for production (counts per ref_type, with text, positive/negative in
    2026); decide after its numbers.
    Until then the ranking leaves the biggest purchase and sale out
-   (`RANKED_RECORDS` in `review.py`); the review page shows them.
+   (`RANKED_RECORDS` in `review.py`); the review page shows them. The
+   ranking's "Sold" and "Bought" (0.0.31) read `market_transaction` too:
+   "Bought" is too low if fills of own buy orders are booked as escrow.
 5. After the rollout: watch the Status page and `log/extensions.log`
    (`eos_wrapped` lines); look at the page with production amounts. The
    Status page was seen in Chrome on dev (2026-12-16), without *Fetch
@@ -166,9 +167,12 @@ one section), not at session start.
    browser, both are covered by tests.
    The public categories (0.0.30) were ticked, saved and looked at on dev in
    the dark theme, but only with a player who has shared: the row of one who
-   has not (name, no link) is covered by tests only. Once a year total is
-   public, the ranking page sums up all players instead of those who shared;
-   its run time with production amounts is not measured.
+   has not (name, no link) is covered by tests only.
+   The themed ranking and the grouped *Public rankings* card (0.0.31) were
+   seen on dev in the dark theme. Not seen: the light theme, a phone, the
+   "Public" badge on a coloured header (light since 0.0.31), the two trade
+   cards with values. The ranking page now always sums up all players; its
+   run time with production amounts is not measured.
 6. Story mode, seen on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
@@ -219,7 +223,7 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 
 - Installed editable, listed in `local.py` with both beat entries,
   migrations 0001-0007 applied (2026 active, no public category), `collectstatic` run for
-  `0.0.28` (`0.0.29` and `0.0.30` have no new static files).
+  `0.0.28` (`0.0.29` to `0.0.31` have no new static files).
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
