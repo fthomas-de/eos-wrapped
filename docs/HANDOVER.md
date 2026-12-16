@@ -11,15 +11,15 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.21`, 2026-12-16, tag `v0.0.21` (`0.0.20` has no tag)
+- Version: `0.0.22`, 2026-12-16, tag `v0.0.22` (`0.0.20` has no tag)
 - Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
   reported a zKillboard run there (duration 3:24, unit not said) and that
   the top two entries of the ranking were still there after it, later that
   the kills of 5 characters are still missing (Open 2). The version it runs
   now was not said; ask. `purge_old_wallet_data` is not scheduled
   there.
-- Not known to be deployed: `0.0.8` to `0.0.21`. Prod steps, all at once:
-  install `v0.0.21`, `python manage.py migrate eos_wrapped` (0002 to 0004),
+- Not known to be deployed: `0.0.8` to `0.0.22`. Prod steps, all at once:
+  install `v0.0.22`, `python manage.py migrate eos_wrapped` (0002 to 0004),
   `collectstatic` (banners, `banner.css`, `story.js`, `story.css`,
   `ranking.js`), restart AA, workers and beat (the workers need the new
   tasks `build_year` and `fetch_missing`), then
@@ -126,14 +126,18 @@ one section), not at session start.
      bounty data, so they first show with production amounts.
    - Not looked at under `prefers-reduced-motion`.
    - The intro slide lays the banner behind portrait and title; the
-     banner's own "MY WRAPPED <year>" lettering shows through, larger with
-     the new 2026 picture. Offered: lower its opacity or drop it there; the
-     user decides after seeing it live.
+     banner's own "MY WRAPPED <year>" lettering shows through. The picture
+     fills the screen, so it is enlarged (2026, 750 px high: about 1.4x on
+     a 1080p full screen) and a little soft. Offered: a background of its
+     own without lettering, 1920 x 1080 or larger, or blurring and darkening
+     the banner there; the user has not decided.
 6. The banners for 2025, 2027 and 2028 are placeholders at 998 px wide
-   (2026: 2000 x 640) and look soft on wide screens. The page shows every
-   banner at 4:1 (`banner.css`). The user will send better files, best
-   2000 x 640 with the lettering in the middle: replace `static/eos_wrapped/banner-<year>.webp` under the
-   same name, run `collectstatic`, CHANGELOG entry.
+   (2026: 2000 x 750) and look soft on wide screens. The page shows every
+   banner at 4:1 (`banner.css`), the story's intro uses the full height. The
+   user will send better files, best 2000 x 750 or larger with the lettering
+   in the middle: replace `static/eos_wrapped/banner-<year>.webp` under the
+   same name, run `collectstatic`, CHANGELOG entry. On dev the browser keeps
+   showing the old picture from its cache until a hard reload (Ctrl+F5).
 7. Known limit: three characters zKillboard always fails on, in a row,
    stop the run at the same place every night (six pauses, then stop). *Fetch missing* gets past them,
    at most 30 characters per click.
@@ -146,7 +150,7 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0004 applied, `collectstatic` run for `0.0.20` (`0.0.21` has no new static files).
+  migrations 0001-0004 applied, `collectstatic` run for `0.0.22`.
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
