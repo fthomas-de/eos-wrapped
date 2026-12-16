@@ -21,8 +21,9 @@
                             {% if rows %}
                                 <table class="table table-sm mb-0">
                                     <tbody>
-                                        {% for user_id, character_id, name, type_id, detail, value, unit, others in rows %}
-                                            <tr>
+                                        {% for user_id, character_id, name, type_id, detail, value, unit, mine, others in rows %}
+                                            {# table-active, not table-primary: that one stays light in dark themes, under light text #}
+                                            <tr{% if mine or others.2 %} class="table-active"{% endif %}>
                                                 <td>{{ forloop.counter }}.</td>
                                                 {# w-100 keeps the rank and value columns as narrow as their content #}
                                                 <td class="w-100">
@@ -35,9 +36,11 @@
                                                     {% else %}
                                                         <span class="text-body-secondary">{% translate "Anonymous" %}</span>
                                                     {% endif %}
+                                                    {% if mine %}<span class="badge text-bg-primary">{% translate "You" %}</span>{% endif %}
                                                     {% if others %}
                                                         {# tabindex: the names open by keyboard and by tap too #}
                                                         <span class="badge text-bg-secondary" tabindex="0" data-bs-toggle="tooltip" title="{{ others.1 }}">+{{ others.0 }}</span>
+                                                        {% if others.2 %}<span class="badge text-bg-primary">{% translate "You" %}</span>{% endif %}
                                                     {% endif %}
                                                     {% if detail or type_id %}
                                                         <div class="small text-body-secondary">

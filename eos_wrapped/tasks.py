@@ -52,6 +52,53 @@ def build_year():
     list(build_months(year_months(today.year, today)))
 
 
+def missing_characters(run):
+    """The characters not fetched since the run started; without a run, all of them."""
+    characters = EveCharacter.objects.filter(character_ownership__user__in=included_users())
+    if run is None:
+        return characters
+    fetched = ZkillCharacter.objects.filter(fetched_at__gte=run.started_at)
+    return characters.exclude(character_id__in=fetched.values("character_id"))
+
+
+def try_character(character_id):
+    """Fetch one character and record how it went; False when zKillboard failed."""
+    now = timezone.now()
+    try:
+        fetch_character(character_id)
+    except requests.RequestException as error:
+        logger.warning("eos_wrapped: zKillboard failed for %s: %s", character_id, error)
+        ZkillCharacter.objects.update_or_create(
+            character_id=character_id, defaults={"failed_at": now, "error": str(error)[:254]}
+        )
+        return False
+    ZkillCharacter.objects.update_or_create(
+        character_id=character_id, defaults={"fetched_at": now, "failed_at": None, "error": ""}
+    )
+    return True
+
+
+@shared_task
+def fetch_missing():
+    """Try the characters the latest run left out once more; only ever started by hand.
+
+    Each one once and without the pauses of fetch_zkill: the characters left
+    are the ones that fail, so three in a row say nothing about zKillboard
+    and must not keep the others from their turn.
+    """
+    if not cache.add(LOCK_KEY, "lock", LOCK_TIMEOUT):
+        logger.info("eos_wrapped: a zKillboard run is going on, fetch_missing not started")
+        return
+    try:
+        run = ZkillRun.objects.order_by("-pk").first()
+        # shortcut: one batch per start, chain it like fetch_zkill if more than that stay missing
+        missing = missing_characters(run).order_by("character_id").values_list("character_id", flat=True)[:BATCH_SIZE]
+        for character_id in list(missing):
+            try_character(character_id)
+    finally:
+        cache.delete(LOCK_KEY)
+
+
 @shared_task
 def fetch_zkill(after=0, run_id=None):
     """Fetch kills and losses of the next batch of characters, then queue the next batch.
@@ -75,15 +122,8 @@ def fetch_zkill(after=0, run_id=None):
     failures = 0
     resume_after = after
     for character_id in character_ids:
-        now = timezone.now()
-        try:
-            fetch_character(character_id)
-        except requests.RequestException as error:
+        if not try_character(character_id):
             failures += 1
-            logger.warning("eos_wrapped: zKillboard failed for %s: %s", character_id, error)
-            ZkillCharacter.objects.update_or_create(
-                character_id=character_id, defaults={"failed_at": now, "error": str(error)[:254]}
-            )
             if failures == MAX_FAILURES:
                 pause(run, resume_after)
                 return
@@ -91,9 +131,6 @@ def fetch_zkill(after=0, run_id=None):
         failures = 0
         resume_after = character_id
         run.pauses = 0
-        ZkillCharacter.objects.update_or_create(
-            character_id=character_id, defaults={"fetched_at": now, "failed_at": None, "error": ""}
-        )
     run.position = character_ids[-1] if character_ids else after
     run.paused_until = None
     if len(character_ids) == BATCH_SIZE:

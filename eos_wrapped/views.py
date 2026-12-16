@@ -17,7 +17,7 @@ from allianceauth.eveonline.models import EveCharacter
 from eos_wrapped import review as reviews
 from eos_wrapped.models import Share, SnapshotMonth, ZkillCharacter, ZkillRun
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY, included_users, year_months
-from eos_wrapped.tasks import LOCK_KEY, build_year, fetch_zkill
+from eos_wrapped.tasks import LOCK_KEY, build_year, fetch_missing, fetch_zkill, missing_characters
 
 # the first run lists every character as missing; a page of thousands helps nobody
 MISSING_SHOWN = 200
@@ -69,7 +69,7 @@ def review(request, year, user_id):
 
 @access
 def ranking(request, year):
-    records, sums = reviews.ranking(year)
+    records, sums = reviews.ranking(year, request.user.pk)
     sections = [
         (_("Highlights"), _("All players count. Names are shown only for players who shared their review."), records),
         (_("Year totals"), _("Only players who shared their review are listed."), sums),
@@ -84,13 +84,12 @@ def status(request):
     today = timezone.now().date()
     characters = EveCharacter.objects.filter(character_ownership__user__in=included_users())
     run = ZkillRun.objects.order_by("-pk").first()
-    # up to date: fetched since the latest run started
-    fetched = ZkillCharacter.objects.filter(fetched_at__gte=run.started_at) if run else ZkillCharacter.objects.none()
-    missing = characters.exclude(character_id__in=fetched.values("character_id")).order_by("character_name")
+    missing = missing_characters(run).order_by("character_name")
     total = characters.count()
     missing_count = missing.count()
     # the lock, not finished_at, says whether a chain is alive: a worker restart kills one unfinished
-    running = run is not None and run.finished_at is None and cache.get(LOCK_KEY) is not None
+    fetching = cache.get(LOCK_KEY) is not None
+    running = run is not None and run.finished_at is None and fetching
     failures = list(ZkillCharacter.objects.filter(failed_at__isnull=False).order_by("-failed_at")[:FAILURES_SHOWN])
     names = dict(
         EveCharacter.objects.filter(character_id__in=[f.character_id for f in failures]).values_list(
@@ -102,6 +101,8 @@ def status(request):
         "year": today.year,
         "run": run,
         "running": running,
+        # fetch_missing holds the lock too, after the run has finished
+        "fetching": fetching,
         "position": characters.filter(character_id__lte=run.position).count() if running else 0,
         "total": total,
         "up_to_date": total - missing_count,
@@ -118,7 +119,11 @@ def status(request):
 @permission_required("eos_wrapped.view_status")
 @require_POST
 def start_job(request, job):
-    jobs = {"zkill": (fetch_zkill, LOCK_KEY), "snapshot": (build_year, SNAPSHOT_LOCK_KEY)}
+    jobs = {
+        "zkill": (fetch_zkill, LOCK_KEY),
+        "missing": (fetch_missing, LOCK_KEY),
+        "snapshot": (build_year, SNAPSHOT_LOCK_KEY),
+    }
     if job not in jobs:
         raise Http404
     task, lock = jobs[job]

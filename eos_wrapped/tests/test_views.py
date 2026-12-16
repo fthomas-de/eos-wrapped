@@ -255,14 +255,14 @@ class RankingTest(ReviewTestCase):
         add_stat(third, "isk_earned", 300, character_id=3)
         Share.objects.create(user=self.user, year=2026)
         Share.objects.create(user=third, year=2026)
-        _records, sums = reviews.ranking(2026)
+        _records, sums = reviews.ranking(2026, self.user.pk)
         label, _icon, rows = sums[0]
         self.assertEqual(label, "ISK earned")
         self.assertEqual(
             rows,
             [
-                (third.pk, 3, "Character 3", 0, "", 300, "ISK", None),
-                (self.user.pk, 1, "Character 1", 0, "", 100, "ISK", None),
+                (third.pk, 3, "Character 3", 0, "", 300, "ISK", False, None),
+                (self.user.pk, 1, "Character 1", 0, "", 100, "ISK", True, None),
             ],
         )
 
@@ -283,7 +283,7 @@ class RankingTest(ReviewTestCase):
         add_stat(third, "npc_best_day", 1, character_id=3, item_id=7)
         # only the records with a place in the ranking
         add_stat(third, "market_biggest_sale", 999, character_id=3)
-        records, _sums = reviews.ranking(2026)
+        records, _sums = reviews.ranking(2026, self.user.pk)
         mine, thirds = (self.user.pk, 1, "Character 1"), (third.pk, 3, "Character 3")
         self.assertEqual(
             [(str(label), rows) for label, _icon, rows in records],
@@ -291,14 +291,14 @@ class RankingTest(ReviewTestCase):
                 (
                     "Longest streak",
                     [
-                        (None, None, None, 0, "", 3, "days", None),
-                        (*mine, 0, "", 2, "days", None),
-                        (*thirds, 0, "", 1, "day", None),
+                        (None, None, None, 0, "", 3, "days", False, None),
+                        (*mine, 0, "", 2, "days", True, None),
+                        (*thirds, 0, "", 1, "day", False, None),
                     ],
                 ),
-                ("Biggest kill", [(*thirds, 603, "Merlin", 100, "ISK", None), (*mine, 587, "Rifter", 60, "ISK", None)]),
+                ("Biggest kill", [(*thirds, 603, "Merlin", 100, "ISK", False, None), (*mine, 587, "Rifter", 60, "ISK", True, None)]),
                 ("Biggest loss", []),
-                ("Most NPCs in a day", [(*thirds, 0, date(2026, 5, 7), 1, "NPC", None)]),
+                ("Most NPCs in a day", [(*thirds, 0, date(2026, 5, 7), 1, "NPC", False, None)]),
                 ("Most NPCs in one tick", []),
                 ("Biggest bounty tick", []),
             ],
@@ -331,13 +331,13 @@ class RankingTest(ReviewTestCase):
         self.on_kill(10, 5, is_loss=True)
         self.on_kill(11, 3)
 
-        records, _sums = reviews.ranking(2026)
+        records, _sums = reviews.ranking(2026, self.user.pk)
         # the shared player stands for the kill
         self.assertEqual(
             records[1][2],
             [
-                (third.pk, 3, "Character 3", 0, "Merlin", 90, "ISK", None),
-                (self.user.pk, 1, "Character 1", 0, "Rifter", 60, "ISK", (3, "Character 3, 2 × Anonymous")),
+                (third.pk, 3, "Character 3", 0, "Merlin", 90, "ISK", False, None),
+                (self.user.pk, 1, "Character 1", 0, "Rifter", 60, "ISK", True, (3, "Character 3, 2 × Anonymous", False)),
             ],
         )
         response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
@@ -349,7 +349,7 @@ class RankingTest(ReviewTestCase):
     def test_kills_built_before_the_killmail_was_stored_stay_apart(self):
         add_stat(self.user, "pvp_biggest_kill", 60, item_name="Rifter")
         add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_name="Rifter")
-        records, _sums = reviews.ranking(2026)
+        records, _sums = reviews.ranking(2026, self.user.pk)
         self.assertEqual([row[-1] for row in records[1][2]], [None, None])
 
     def test_page_hides_who_holds_a_record_until_shared(self):
@@ -364,6 +364,36 @@ class RankingTest(ReviewTestCase):
         response = self.client.get(url)
         self.assertNotContains(response, "Anonymous")
         self.assertContains(response, "Character 2")
+
+    def test_marks_the_viewers_own_row_for_the_viewer_only_and_keeps_it_anonymous(self):
+        add_stat(self.user, "npc_best_day", 5, item_id=7)
+        url = reverse("eos_wrapped:ranking", args=[2026])
+
+        response = self.client.get(url)
+        self.assertContains(response, 'class="table-active"', count=1)
+        self.assertContains(response, ">You</span>", count=1)
+        # not shared: the viewer sees the row as everyone else does
+        self.assertContains(response, "Anonymous")
+        self.assertNotContains(response, "characters/1/portrait?size=32")
+
+        self.client.force_login(self.other)
+        response = self.client.get(url)
+        self.assertContains(response, "Anonymous")
+        self.assertNotContains(response, "table-active")
+        self.assertNotContains(response, ">You</span>")
+
+    def test_marks_a_kill_listed_under_someone_else_when_the_viewer_was_on_it(self):
+        Share.objects.create(user=self.other, year=2026)
+        add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_name="Rifter", killmail_id=10)
+        self.on_kill(10, 1, 2)
+
+        response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
+
+        self.assertContains(response, 'class="table-active"', count=1)
+        self.assertContains(response, ">You</span>", count=1)
+        # behind the "+1", not behind the name of the other
+        content = response.content.decode()
+        self.assertLess(content.index(">+1</span>"), content.index(">You</span>"))
 
     def test_player_without_a_main_is_listed_by_username(self):
         Share.objects.create(user=self.other, year=2026)
@@ -607,8 +637,29 @@ class StatusTest(SnapshotTestCase):
         self.assertContains(response, '<td class="text-end">1.234</td>', html=True)
         self.assertContains(response, "Not built")
 
+    def test_fetch_missing_is_offered_only_after_a_run_that_left_characters_out(self):
+        url = reverse("eos_wrapped:start_job", args=["missing"])
+        self.assertNotContains(self.page(), url)
+
+        self.start_run(finished_at=timezone.now(), result=ZkillRun.DONE)
+        self.assertContains(self.page(), url)
+
+        for character_id in (1, 3, 5):
+            ZkillCharacter.objects.create(character_id=character_id, fetched_at=timezone.now())
+        self.assertNotContains(self.page(), url)
+
+    def test_fetching_the_missing_blocks_both_buttons_after_the_run_has_finished(self):
+        self.start_run(finished_at=timezone.now(), result=ZkillRun.DONE)
+        cache.add(LOCK_KEY, "lock")
+
+        response = self.page()
+
+        self.assertContains(response, " disabled>", count=2)
+        self.assertContains(response, "Finished")
+
     def test_buttons_start_their_job(self):
-        for job, task in (("zkill", "fetch_zkill"), ("snapshot", "build_year")):
+        self.start_run(finished_at=timezone.now(), result=ZkillRun.DONE)
+        for job, task in (("zkill", "fetch_zkill"), ("missing", "fetch_missing"), ("snapshot", "build_year")):
             url = reverse("eos_wrapped:start_job", args=[job])
             with self.subTest(job), mock.patch(f"eos_wrapped.views.{task}.delay") as delay:
                 self.assertContains(self.page(), f'action="{url}"')
@@ -617,13 +668,17 @@ class StatusTest(SnapshotTestCase):
 
     def test_a_running_job_is_not_started_again(self):
         self.start_run()
-        for job, task, lock in (("zkill", "fetch_zkill", LOCK_KEY), ("snapshot", "build_year", SNAPSHOT_LOCK_KEY)):
+        for job, task, lock in (
+            ("zkill", "fetch_zkill", LOCK_KEY),
+            ("missing", "fetch_missing", LOCK_KEY),
+            ("snapshot", "build_year", SNAPSHOT_LOCK_KEY),
+        ):
             cache.add(lock, "lock")
             with self.subTest(job), mock.patch(f"eos_wrapped.views.{task}.delay") as delay:
                 response = self.client.post(reverse("eos_wrapped:start_job", args=[job]), follow=True)
                 self.assertContains(response, "This job is already running.")
                 delay.assert_not_called()
-        self.assertContains(self.page(), " disabled>", count=2)
+        self.assertContains(self.page(), " disabled>", count=3)
 
     @mock.patch("eos_wrapped.views.fetch_zkill.delay", side_effect=OperationalError)
     def test_a_dead_queue_is_reported(self, _delay):

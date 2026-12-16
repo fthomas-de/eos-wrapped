@@ -8,7 +8,7 @@ from django.test import SimpleTestCase, override_settings
 
 from eos_wrapped.models import ZkillCharacter, ZkillRun
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
-from eos_wrapped.tasks import LOCK_KEY, MAX_PAUSES, build_snapshot, build_year, fetch_zkill
+from eos_wrapped.tasks import LOCK_KEY, MAX_PAUSES, build_snapshot, build_year, fetch_missing, fetch_zkill
 from eos_wrapped.tests.test_snapshot import OTHER_ALLIANCE_ID, SnapshotTestCase, create_character, create_main
 
 
@@ -203,3 +203,45 @@ class FetchZkillTest(SnapshotTestCase):
         run.refresh_from_db()
         self.assertEqual(run.pauses, 0)
         self.assertIsNone(run.paused_until)
+
+    def test_fetch_missing_takes_only_the_characters_the_latest_run_left_out(self, fetch_character, delay, apply_async):
+        run = ZkillRun.objects.create(finished_at=datetime.now(timezone.utc), result=ZkillRun.DONE)
+        ZkillCharacter.objects.create(character_id=1, fetched_at=datetime.now(timezone.utc))
+        ZkillCharacter.objects.create(character_id=3, failed_at=datetime.now(timezone.utc), error="old")
+
+        fetch_missing()
+
+        self.assertEqual([c.args for c in fetch_character.call_args_list], [(3,), (5,)])
+        self.assertEqual(ZkillCharacter.objects.filter(fetched_at__gte=run.started_at, error="").count(), 3)
+        # it belongs to the latest run: a new one would make every character missing again
+        self.assertEqual(ZkillRun.objects.get(), run)
+        self.assertIsNone(cache.get(LOCK_KEY))
+
+    @mock.patch("eos_wrapped.tasks.MAX_FAILURES", 1)
+    def test_fetch_missing_tries_every_character_without_pausing(self, fetch_character, delay, apply_async):
+        ZkillRun.objects.create()
+        fetch_character.side_effect = requests.ConnectionError("boom")
+
+        with mock.patch("eos_wrapped.tasks.BATCH_SIZE", 3):
+            fetch_missing()
+
+        self.assertEqual(fetch_character.call_count, 3)
+        self.assertEqual(ZkillCharacter.objects.filter(error="boom").count(), 3)
+        apply_async.assert_not_called()
+
+    def test_fetch_missing_does_nothing_while_a_chain_runs(self, fetch_character, delay, apply_async):
+        self.running()
+
+        fetch_missing()
+
+        fetch_character.assert_not_called()
+        # the lock belongs to the chain
+        self.assertIsNotNone(cache.get(LOCK_KEY))
+
+    def test_fetch_missing_releases_the_lock_after_an_error(self, fetch_character, delay, apply_async):
+        ZkillRun.objects.create()
+        fetch_character.side_effect = ValueError
+
+        with self.assertRaises(ValueError):
+            fetch_missing()
+        self.assertIsNone(cache.get(LOCK_KEY))

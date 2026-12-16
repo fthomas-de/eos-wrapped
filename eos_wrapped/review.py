@@ -370,12 +370,13 @@ def one_row_per_kill(held, year, shared):
     return list(rows.values()), {row[0]: players[killmail_id] - {row[0]} for killmail_id, row in rows.items()}
 
 
-def ranking(year):
+def ranking(year, viewer_id):
     """(records, sums), each a list of (label, icon, rows) with the best mains.
 
     The sums rank those who shared; the records rank everyone, and whoever
-    has not shared carries neither user, character nor name. The last field
-    of a row is (number, names) of the other players on the same kill.
+    has not shared carries neither user, character nor name. The last two
+    fields of a row are whether it is the viewer's own, and (number, names,
+    whether the viewer is one of them) of the other players on the same kill.
     """
     shared = Share.objects.filter(year=year).values("user")
     by_user, _unpriced, _since = year_sums(Stat.objects.filter(user__in=shared), year, "user")
@@ -389,19 +390,27 @@ def ranking(year):
     }
 
     def named(user_ids):
-        """(number, "name, name, 3 × Anonymous"), None without any."""
+        """(number, "name, name, 3 × Anonymous", viewer among them), None without any."""
         if not user_ids:
             return None
         names = sorted(mains[user_id][2] for user_id in user_ids if user_id in mains)
         if hidden := len(user_ids) - len(names):
             names.append(f"{hidden} × {_('Anonymous')}")
-        return len(user_ids), ", ".join(names)
+        return len(user_ids), ", ".join(names), viewer_id in user_ids
 
     def best_of(values, others=None):
         """The rows of one card from (value, user_id, type_id, detail, unit)."""
         best = sorted((row for row in values if row[0]), key=lambda row: row[:2], reverse=True)[:RANKED]
         return [
-            (*mains.get(user_id, (None, None, None)), type_id, detail, value, unit, named((others or {}).get(user_id)))
+            (
+                *mains.get(user_id, (None, None, None)),
+                type_id,
+                detail,
+                value,
+                unit,
+                user_id == viewer_id,
+                named((others or {}).get(user_id)),
+            )
             for value, user_id, type_id, detail, unit in best
         ]
 

@@ -10,7 +10,7 @@
                     {% translate "zKillboard" %}
                     <form method="post" action="{% url 'eos_wrapped:start_job' 'zkill' %}">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-primary"{% if running %} disabled{% endif %}>{% translate "Start run" %}</button>
+                        <button type="submit" class="btn btn-sm btn-primary"{% if fetching %} disabled{% endif %}>{% translate "Start run" %}</button>
                     </form>
                 </div>
                 <div class="card-body">
@@ -122,7 +122,15 @@
 
         <div class="col">
             <div class="card h-100">
-                <div class="card-header">{% translate "Characters missing" %}</div>
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    {% translate "Characters missing" %}
+                    {% if run and missing_count %}
+                        <form method="post" action="{% url 'eos_wrapped:start_job' 'missing' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-primary"{% if fetching %} disabled{% endif %}>{% translate "Fetch missing" %}</button>
+                        </form>
+                    {% endif %}
+                </div>
                 <div class="card-body">
                     {% if missing %}
                         <ul class="list-unstyled mb-0">

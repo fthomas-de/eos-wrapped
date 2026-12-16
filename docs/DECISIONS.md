@@ -29,6 +29,9 @@ section.
 - The biggest kill stands once per killmail (2026-12-16), with "+N" and a
   tooltip for the other players on it: names of those who shared, the rest
   as a number of "Anonymous".
+- The viewer's own rows are marked with "You" (2026-12-16), also a kill they
+  were on under someone else's name. Not shared, their row still says
+  "Anonymous"; showing them their own name there was offered and not chosen.
 
 ## Icons
 

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.21] - 2026-12-16
+
+### Added
+
+- *Fetch missing* on the *Status* page, next to the characters missing: it
+  tries the characters the latest zKillboard run left out once more. A run
+  skips a character zKillboard cannot answer and did not come back to it
+  before the next run, and *Start run* makes every character missing again.
+  Each character is tried once, at most 30 per click, without the run's
+  pauses: the characters left are the ones that fail, and three failures in
+  a row would have kept the others from their turn. Kills of closed months
+  show up after *Rebuild <year>*. The workers need a restart (new task
+  `fetch_missing`).
+- The ranking marks the viewer's own rows with a background and a *You*
+  label, so nobody has to search the cards for themselves. A kill listed
+  under another player is marked too when the viewer was on it, with the
+  label next to the "+N". Only the viewer sees the mark; who has not shared
+  stays "Anonymous" in their own row as well, so it shows what others see.
+
 ## [0.0.20] - 2026-12-16
 
 ### Changed
