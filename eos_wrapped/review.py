@@ -14,7 +14,7 @@ from django.utils.dates import MONTHS, WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
-from eos_wrapped.models import Share, Stat, ZkillKill
+from eos_wrapped.models import PublicRanking, Share, Stat, ZkillKill
 
 ISK, M3, SP, COUNT = "ISK", "m³", "SP", ""
 TOP = 5
@@ -158,6 +158,10 @@ RANKINGS = (
     Figure(_("Ansiblex jumps"), "ansiblex_jumps", COUNT),
     Figure(_("Active hours"), "active_hours", COUNT),
 )
+
+# {key: label} of every ranking category: the keys of PublicRanking
+RECORD_LABELS = {"active_day": _("Longest streak"), **{metric: label for label, metric, _unit in RANKED_RECORDS}}
+SUM_LABELS = {figure.item_name or figure.metric: figure.label for figure in RANKINGS}
 
 # Font Awesome symbol in a card's title, by card key (review) or ref_type or metric (ranking)
 ICONS = {
@@ -403,27 +407,35 @@ def one_row_per_kill(held, shared):
 
 
 def ranking(year, viewer_id):
-    """(records, sums), each a list of (label, icon, rows) with the best mains.
+    """(records, sums), each a list of (label, icon, rows, public) with the best mains.
 
     The sums rank those who shared; the records rank everyone, and whoever
-    has not shared carries neither user, character nor name. The last three
+    has not shared carries neither user, character nor name. A public
+    category ranks and names everyone, but whoever has not shared carries no
+    user: their review stays closed. The last three
     fields of a row are whether it is the viewer's own, (number, names,
     whether the viewer is one of them) of the other players on the same kill,
-    and its killmail, 0 unless one of these players shared: zKillboard names
+    and its killmail, 0 unless one of these players is named: zKillboard names
     everyone on it.
     """
-    shared = Share.objects.filter(year=year).values("user")
-    by_user, _unpriced, _since = year_sums(Stat.objects.filter(user__in=shared), year, "user")
-    records = year_records(Stat.objects.all(), year)
-    mains = {
+    public = set(PublicRanking.objects.values_list("key", flat=True))
+    shared = set(Share.objects.filter(year=year).values_list("user", flat=True))
+    stats = Stat.objects.all()
+    by_user, _unpriced, _since = year_sums(
+        stats if public & SUM_LABELS.keys() else stats.filter(user__in=shared), year, "user"
+    )
+    records = year_records(stats, year)
+    users = User.objects.all() if public else User.objects.filter(pk__in=shared)
+    everyone = {
         # without a main the username, as on the review page
-        pk: (pk, character_id, name or username)
-        for pk, username, character_id, name in User.objects.filter(pk__in=shared).values_list(
+        pk: (pk if pk in shared else None, character_id, name or username)
+        for pk, username, character_id, name in users.values_list(
             "pk", "username", "profile__main_character__character_id", "profile__main_character__character_name"
         )
     }
+    sharing = {pk: main for pk, main in everyone.items() if pk in shared}
 
-    def named(user_ids):
+    def named(user_ids, mains):
         """(number, "name, name, 3 × Anonymous", viewer among them), None without any."""
         if not user_ids:
             return None
@@ -432,9 +444,10 @@ def ranking(year, viewer_id):
             names.append(f"{hidden} × {_('Anonymous')}")
         return len(user_ids), ", ".join(names), viewer_id in user_ids
 
-    def best_of(values, others=None):
+    def best_of(key, values, others=None):
         """The rows of one card from (value, user_id, type_id, detail, unit, killmail_id)."""
         others = others or {}
+        mains = everyone if key in public else sharing
         best = sorted((row for row in values if row[0]), key=lambda row: row[:2], reverse=True)[:RANKED]
         return [
             (
@@ -444,7 +457,7 @@ def ranking(year, viewer_id):
                 value,
                 unit,
                 user_id == viewer_id,
-                named(others.get(user_id)),
+                named(others.get(user_id), mains),
                 killmail_id if mains.keys() & {user_id, *others.get(user_id, ())} else 0,
             )
             for value, user_id, type_id, detail, unit, killmail_id in best
@@ -455,19 +468,24 @@ def ranking(year, viewer_id):
         (
             _("Longest streak"),
             ICONS["active_day"],
-            best_of((streak, user_id, 0, "", ngettext("day", "days", streak), 0) for streak, user_id in streaks),
+            best_of(
+                "active_day",
+                ((streak, user_id, 0, "", ngettext("day", "days", streak), 0) for streak, user_id in streaks),
+            ),
+            "active_day" in public,
         )
     ]
     for label, metric, unit in RANKED_RECORDS:
         held = [(user_id, *best[metric]) for user_id, (_days, _hours, best) in records.items() if metric in best]
         others = None
         if metric == "pvp_biggest_kill":
-            held, others = one_row_per_kill(held, mains)
+            held, others = one_row_per_kill(held, shared)
         record_cards.append(
             (
                 label,
                 ICONS[metric],
                 best_of(
+                    metric,
                     (
                         (
                             value,
@@ -481,14 +499,23 @@ def ranking(year, viewer_id):
                     ),
                     others,
                 ),
+                metric in public,
             )
         )
     sum_cards = [
         (
             figure.label,
-            ICONS[figure.item_name or figure.metric],
-            best_of((figure_value(metrics, figure), user_id, 0, "", figure.unit, 0) for user_id, metrics in by_user.items()),
+            ICONS[key],
+            best_of(
+                key,
+                (
+                    (figure_value(metrics, figure), user_id, 0, "", figure.unit, 0)
+                    for user_id, metrics in by_user.items()
+                    if key in public or user_id in shared
+                ),
+            ),
+            key in public,
         )
-        for figure in RANKINGS
+        for key, figure in zip(SUM_LABELS, RANKINGS)
     ]
     return record_cards, sum_cards

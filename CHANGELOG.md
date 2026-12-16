@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.30] - 2026-12-16
+
+### Added
+
+- Public ranking categories: the card *Public rankings* on the Status page
+  has a checkbox for each of the 22 categories. A ticked one lists every
+  player with name and portrait, whether they shared their review or not,
+  and always links the kill to zKillboard; before, a category was only as
+  complete as the number of players who had shared. It holds for every year
+  and is marked "Public" in the ranking. The reviews stay private: whoever
+  has not shared is named without a link. Nothing is public after the
+  update. Needs `migrate` (0007).
+
 ## [0.0.29] - 2026-12-16
 
 ### Added

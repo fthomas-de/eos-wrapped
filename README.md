@@ -134,6 +134,12 @@ active from the start. A new year starts inactive, and *Wrapped* in the menu
 keeps leading to the latest active one: press *Activate* when the new year
 should open. *Deactivate* closes a year again without deleting anything.
 
+## Public rankings
+
+The ranking names only players who shared their review. A category ticked on
+the *Status* page (card *Public rankings*) names everyone, in every year; the
+reviews themselves stay private. Nothing is ticked at the start.
+
 ## Sharing the link
 
 `https://<your auth>/eos_wrapped/2026/?story=1` leads everyone to their own

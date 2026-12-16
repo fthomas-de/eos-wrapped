@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 from allianceauth.eveonline.models import EveCharacter
 
 from eos_wrapped import review as reviews
-from eos_wrapped.models import ActiveYear, Share, SnapshotMonth, Stat, ZkillCharacter, ZkillRun
+from eos_wrapped.models import ActiveYear, PublicRanking, Share, SnapshotMonth, Stat, ZkillCharacter, ZkillRun
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY, included_users, year_months
 from eos_wrapped.tasks import LOCK_KEY, build_year, fetch_missing, fetch_zkill, missing_characters
 
@@ -111,8 +111,16 @@ def ranking(request, year):
     check_active(request, year)
     records, sums = reviews.ranking(year, request.user.pk)
     sections = [
-        (_("Highlights"), _("All players count. Names are shown only for players who shared their review."), records),
-        (_("Year totals"), _("Only players who shared their review are listed."), sums),
+        (
+            _("Highlights"),
+            _("All players count. Names are shown only for players who shared their review, in public categories for everyone."),
+            records,
+        ),
+        (
+            _("Year totals"),
+            _("Only players who shared their review are listed, in public categories everyone."),
+            sums,
+        ),
     ]
     context = {"year": year, "banner": picture("banner", year), "sections": sections}
     return render(request, "eos_wrapped/ranking.html", context)
@@ -157,6 +165,11 @@ def status(request):
         "failures": [(names.get(f.character_id, f.character_id), f) for f in failures],
         "snapshots": [(year, month, built.get((year, month))) for year, month in year_months(today.year, today)],
         "building": cache.get(SNAPSHOT_LOCK_KEY) is not None,
+        "rankings": [
+            (_("Highlights"), reviews.RECORD_LABELS.items()),
+            (_("Year totals"), reviews.SUM_LABELS.items()),
+        ],
+        "public_rankings": set(PublicRanking.objects.values_list("key", flat=True)),
     }
     return render(request, "eos_wrapped/status.html", context)
 
@@ -198,6 +211,17 @@ def toggle_year(request, year):
     else:
         ActiveYear.objects.create(year=year)
         messages.success(request, _("%(year)s is open to everyone with access to Wrapped.") % {"year": year})
+    return redirect("eos_wrapped:status")
+
+
+@login_required
+@permission_required("eos_wrapped.view_status")
+@require_POST
+def set_public_rankings(request):
+    keys = {*reviews.RECORD_LABELS, *reviews.SUM_LABELS}.intersection(request.POST.getlist("public"))
+    PublicRanking.objects.exclude(key__in=keys).delete()
+    PublicRanking.objects.bulk_create([PublicRanking(key=key) for key in keys], ignore_conflicts=True)
+    messages.success(request, _("The public rankings are saved."))
     return redirect("eos_wrapped:status")
 
 

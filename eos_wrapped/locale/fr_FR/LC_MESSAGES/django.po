@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:04+0000\n"
+"POT-Creation-Date: 2026-12-16 20:04+0000\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -258,33 +258,33 @@ msgstr "Dépensé en réactions"
 msgid "Ansiblex jumps"
 msgstr "Sauts par Ansiblex"
 
-#: review.py:317 review.py:456
+#: review.py:163 review.py:321 review.py:469
 msgid "Longest streak"
 msgstr "Plus longue série"
 
-#: review.py:317 review.py:458
+#: review.py:321 review.py:473
 msgid "day"
 msgid_plural "days"
 msgstr[0] "jour"
 msgstr[1] "jours"
 
-#: review.py:321
+#: review.py:325
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "heure"
 msgstr[1] "heures"
 
-#: review.py:322
+#: review.py:326
 msgid "Most active month"
 msgstr "Mois le plus actif"
 
-#: review.py:334 review.py:477
+#: review.py:338 review.py:495
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 msgstr[1] "NPCs"
 
-#: review.py:361
+#: review.py:365
 msgid "Other Ansiblexes"
 msgstr "Autres Ansiblex"
 
@@ -313,15 +313,19 @@ msgstr "Mon Wrapped %(year)s"
 msgid "Play story"
 msgstr "Lancer l'histoire"
 
-#: templates/eos_wrapped/ranking.html:37
+#: templates/eos_wrapped/ranking.html:19
+msgid "Public"
+msgstr "Publique"
+
+#: templates/eos_wrapped/ranking.html:40
 msgid "Anonymous"
 msgstr "Anonyme"
 
-#: templates/eos_wrapped/ranking.html:39 templates/eos_wrapped/ranking.html:43
+#: templates/eos_wrapped/ranking.html:42 templates/eos_wrapped/ranking.html:46
 msgid "You"
 msgstr "Vous"
 
-#: templates/eos_wrapped/ranking.html:61
+#: templates/eos_wrapped/ranking.html:64
 msgid "Nobody yet."
 msgstr "Personne pour l'instant."
 
@@ -363,7 +367,7 @@ msgstr ""
 "Pas encore de données pour cette année. Le bilan est calculé chaque nuit."
 
 #: templates/eos_wrapped/review.html:82 templates/eos_wrapped/review.html:209
-#: views.py:114
+#: views.py:115 views.py:169
 msgid "Highlights"
 msgstr "Temps forts"
 
@@ -478,8 +482,8 @@ msgstr "À jour : récupérés depuis le début de la dernière exécution."
 msgid "Snapshots"
 msgstr "Snapshots"
 
-#: templates/eos_wrapped/status.html:86 templates/eos_wrapped/status.html:217
-#: templates/eos_wrapped/status.html:225
+#: templates/eos_wrapped/status.html:86 templates/eos_wrapped/status.html:244
+#: templates/eos_wrapped/status.html:252
 #, python-format
 msgid "Rebuild %(year)s"
 msgstr "Régénérer %(year)s"
@@ -555,11 +559,28 @@ msgstr "Récupérer les manquants"
 msgid "The first %(count)s only."
 msgstr "Seulement les %(count)s premiers."
 
-#: templates/eos_wrapped/status.html:218 templates/eos_wrapped/status.html:224
+#: templates/eos_wrapped/status.html:216
+msgid "Public rankings"
+msgstr "Classements publics"
+
+#: templates/eos_wrapped/status.html:217
+msgid "Save"
+msgstr "Enregistrer"
+
+#: templates/eos_wrapped/status.html:235
+msgid ""
+"A public category lists every player by name, in every year, whether they "
+"shared their review or not. The reviews themselves stay private."
+msgstr ""
+"Une catégorie publique affiche le nom de tous les joueurs, pour toutes les "
+"années, qu'ils aient partagé leur bilan ou non. Les bilans eux-mêmes restent "
+"privés."
+
+#: templates/eos_wrapped/status.html:245 templates/eos_wrapped/status.html:251
 msgid "Cancel"
 msgstr "Annuler"
 
-#: templates/eos_wrapped/status.html:221
+#: templates/eos_wrapped/status.html:248
 msgid ""
 "Every month listed is built again and overwritten, closed ones too. Players "
 "who have left the alliance since, and wallet entries corptools has purged "
@@ -573,49 +594,58 @@ msgstr ""
 msgid "No year is active at the moment."
 msgstr "Aucune année n'est active pour le moment."
 
-#: views.py:114
+#: views.py:116
 msgid ""
-"All players count. Names are shown only for players who shared their review."
+"All players count. Names are shown only for players who shared their review, "
+"in public categories for everyone."
 msgstr ""
 "Tous les joueurs comptent. Seuls les noms des joueurs qui ont partagé leur "
-"bilan sont affichés."
+"bilan sont affichés ; dans les catégories publiques, ceux de tous."
 
-#: views.py:115
+#: views.py:120 views.py:170
 msgid "Year totals"
 msgstr "Totaux de l'année"
 
-#: views.py:115
-msgid "Only players who shared their review are listed."
-msgstr "Seuls les joueurs qui ont partagé leur bilan apparaissent ici."
+#: views.py:121
+msgid ""
+"Only players who shared their review are listed, in public categories "
+"everyone."
+msgstr ""
+"Seuls les joueurs qui ont partagé leur bilan apparaissent ici ; dans les "
+"catégories publiques, tous."
 
-#: views.py:178
+#: views.py:191
 msgid "This job is already running."
 msgstr "Cette tâche est déjà en cours."
 
-#: views.py:183
+#: views.py:196
 msgid "The job could not be started: the task queue does not answer."
 msgstr ""
 "La tâche n'a pas pu être lancée : la file d'attente des tâches ne répond pas."
 
-#: views.py:185
+#: views.py:198
 msgid "The job is queued. Reload this page to follow it."
 msgstr "La tâche est en file d'attente. Rechargez cette page pour la suivre."
 
-#: views.py:197
+#: views.py:210
 #, python-format
 msgid "%(year)s is closed."
 msgstr "L'année %(year)s est fermée."
 
-#: views.py:200
+#: views.py:213
 #, python-format
 msgid "%(year)s is open to everyone with access to Wrapped."
 msgstr ""
 "L'année %(year)s est ouverte à toutes les personnes ayant accès à Wrapped."
 
-#: views.py:210
+#: views.py:224
+msgid "The public rankings are saved."
+msgstr "Les classements publics sont enregistrés."
+
+#: views.py:234
 msgid "Your review is private again."
 msgstr "Votre bilan est de nouveau privé."
 
-#: views.py:213
+#: views.py:237
 msgid "Your review is shared with everyone in Auth."
 msgstr "Votre bilan est partagé avec tout le monde dans Auth."

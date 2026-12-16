@@ -17,7 +17,7 @@ from django.utils import timezone, translation
 from allianceauth.hooks import get_hooks
 
 from eos_wrapped import review as reviews
-from eos_wrapped.models import ActiveYear, Share, SnapshotMonth, Stat, ZkillCharacter, ZkillKill, ZkillRun
+from eos_wrapped.models import ActiveYear, PublicRanking, Share, SnapshotMonth, Stat, ZkillCharacter, ZkillKill, ZkillRun
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
 from eos_wrapped.tasks import LOCK_KEY
 from eos_wrapped.templatetags.eos_wrapped import dotted
@@ -353,7 +353,7 @@ class RankingTest(ReviewTestCase):
         Share.objects.create(user=self.user, year=2026)
         Share.objects.create(user=third, year=2026)
         _records, sums = reviews.ranking(2026, self.user.pk)
-        label, _icon, rows = sums[0]
+        label, _icon, rows, _public = sums[0]
         self.assertEqual(label, "ISK earned")
         self.assertEqual(
             rows,
@@ -379,7 +379,7 @@ class RankingTest(ReviewTestCase):
         add_stat(self.user, "pvp_solo_kills", 128)
         _records, sums = reviews.ranking(2026, self.user.pk)
         self.assertEqual(
-            {str(label): rows[0][5:7] for label, _icon, rows in sums if rows},
+            {str(label): rows[0][5:7] for label, _icon, rows, _public in sums if rows},
             {
                 "ISK earned": (3, "ISK"),
                 "Insurance payouts": (2, "ISK"),
@@ -415,7 +415,7 @@ class RankingTest(ReviewTestCase):
         records, _sums = reviews.ranking(2026, self.user.pk)
         mine, thirds = (self.user.pk, 1, "Character 1"), (third.pk, 3, "Character 3")
         self.assertEqual(
-            [(str(label), rows) for label, _icon, rows in records],
+            [(str(label), rows) for label, _icon, rows, _public in records],
             [
                 (
                     "Longest streak",
@@ -562,6 +562,39 @@ class RankingTest(ReviewTestCase):
         self.assertContains(response, "Rifter")
         # the navbar shows the logged-in user's portrait, so look at the table only
         self.assertNotIn("/portrait", response.content.decode().split("<tbody>")[1].split("</tbody>")[0])
+
+    def test_a_public_category_names_everyone_without_opening_their_review(self):
+        third, _ = create_main("third", 3)
+        for key in ("pvp_biggest_kill", "insurance"):
+            PublicRanking.objects.create(key=key)
+        add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_name="Rifter", killmail_id=10)
+        self.on_kill(10, 2, 3)
+        add_stat(self.other, "isk_earned", 5, character_id=2, item_name="insurance")
+        # not public, one category of each kind
+        add_stat(self.other, "pvp_biggest_loss", 50, character_id=2, item_name="Merlin", killmail_id=12)
+
+        records, sums = reviews.ranking(2026, self.user.pk)
+
+        named, anonymous = (None, 2, "Character 2"), (None, None, None)
+        self.assertEqual(
+            {str(label): (rows, public) for label, _icon, rows, public in records + sums if rows or public},
+            {
+                "Biggest kill": ([(*named, 0, "Rifter", 60, "ISK", False, (1, "Character 3", False), 10)], True),
+                "Biggest loss": ([(*anonymous, 0, "Merlin", 50, "ISK", False, None, 0)], False),
+                # the same value makes no row under "ISK earned", which is not public
+                "Insurance payouts": ([(*named, 0, "", 5, "ISK", False, None, 0)], True),
+            },
+        )
+        response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
+        self.assertContains(response, "characters/2/portrait?size=32")
+        self.assertContains(response, ">Public</span>", count=2)
+        self.assertNotContains(response, self.review_url(self.other))
+        self.assertEqual(self.client.get(self.review_url(self.other)).status_code, 404)
+
+        # whoever shares gets the link back
+        Share.objects.create(user=self.other, year=2026)
+        response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
+        self.assertContains(response, self.review_url(self.other))
 
     def test_page_renders(self):
         Share.objects.create(user=self.user, year=2026)
@@ -910,6 +943,34 @@ class StatusTest(SnapshotTestCase):
         self.client.force_login(reader)
         self.assertEqual(self.client.post(url).status_code, 302)
         self.assertTrue(ActiveYear.objects.filter(year=2026).exists())
+
+    def test_the_ticked_rankings_are_public_and_the_others_not(self):
+        url = reverse("eos_wrapped:set_public_rankings")
+        PublicRanking.objects.create(key="missions")
+        PublicRanking.objects.create(key="pvp_kills")
+
+        self.client.post(url, {"public": ["pvp_kills", "active_day", "no_such_key"]})
+        self.assertEqual(set(PublicRanking.objects.values_list("key", flat=True)), {"pvp_kills", "active_day"})
+        response = self.page()
+        self.assertContains(response, 'name="public"', count=len(reviews.RANKED_RECORDS) + 1 + len(reviews.RANKINGS))
+        self.assertEqual(
+            set(re.findall(r'value="(\w+)" id="public-\w+" checked', response.content.decode())),
+            {"pvp_kills", "active_day"},
+        )
+
+        # no box ticked sends no field at all
+        self.client.post(url)
+        self.assertFalse(PublicRanking.objects.exists())
+
+    def test_public_rankings_need_post_and_the_permission(self):
+        url = reverse("eos_wrapped:set_public_rankings")
+        self.assertEqual(self.client.get(url).status_code, 405)
+
+        reader, _ = create_main("reader", 7)
+        reader.user_permissions.add(Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped"))
+        self.client.force_login(reader)
+        self.assertEqual(self.client.post(url, {"public": "pvp_kills"}).status_code, 302)
+        self.assertFalse(PublicRanking.objects.exists())
 
     def test_fetch_missing_is_offered_only_after_a_run_that_left_characters_out(self):
         url = reverse("eos_wrapped:start_job", args=["missing"])

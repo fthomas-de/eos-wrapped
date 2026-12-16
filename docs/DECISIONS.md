@@ -31,6 +31,11 @@ section.
 - The ranking's year totals list only players who have shared. Its
   highlights (records) rank everyone (2026-12-15): who has not shared shows
   as "Anonymous", without portrait and link, but with value, ship and day.
+- Public categories (2026-12-16) are the exception to the rule above and to
+  the zKillboard one below: ticked on the Status page, they list everyone by
+  name, shared or not, with the zKillboard link. Chosen: names over
+  "Anonymous", one switch for all years over one per year. The review itself
+  stays closed, so the name carries no link.
 - The biggest kill stands once per killmail (2026-12-16), with "+N" and a
   tooltip for the other players on it: names of those who shared, the rest
   as a number of "Anonymous".
