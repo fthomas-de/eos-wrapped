@@ -14,6 +14,8 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
 
+from allianceauth.hooks import get_hooks
+
 from eos_wrapped import review as reviews
 from eos_wrapped.models import ActiveYear, Share, SnapshotMonth, Stat, ZkillCharacter, ZkillKill, ZkillRun
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
@@ -124,6 +126,47 @@ class LinkTest(ReviewTestCase):
         for url in (reverse("eos_wrapped:index_year", args=[2026]), reverse("eos_wrapped:index")):
             response = self.client.get(url, {"story": "1"})
             self.assertTrue(response.url.endswith(f"/user/{self.user.pk}/?story=1"), response.url)
+
+
+class DashboardTest(ReviewTestCase):
+    WIDGET = 'id="eos-wrapped-dashboard-story"'
+
+    def dashboard(self):
+        # only Alliance Auth's own widgets beside ours: other apps' need data of their own
+        kept = ("allianceauth.", "eos_wrapped.")
+        hooks = [hook for hook in get_hooks("dashboard_hook") if hook.__module__.startswith(kept)]
+        with mock.patch("allianceauth.authentication.views.get_hooks", return_value=hooks):
+            return self.client.get(reverse("authentication:dashboard"))
+
+    def test_leads_to_the_story_above_every_other_widget(self):
+        add_stat(self.user, "isk_earned", 100)
+        response = self.dashboard()
+        self.assertContains(response, 'href="/eos_wrapped/2026/?story=1"')
+        self.assertContains(response, "eos_wrapped/banner-2026")
+        self.assertIn("eos-wrapped-dashboard-story", next(view for view in response.context["views"] if view))
+
+    def test_hidden_without_the_permission(self):
+        nobody, _ = create_main("nobody", 3)
+        add_stat(nobody, "isk_earned", 100, character_id=3)
+        self.client.force_login(nobody)
+        self.assertNotContains(self.dashboard(), self.WIDGET)
+
+    def test_hidden_without_own_data_for_the_active_year(self):
+        add_stat(self.other, "isk_earned", 100, character_id=2)
+        add_stat(self.user, "isk_earned", 100, year=2025)
+        self.assertNotContains(self.dashboard(), self.WIDGET)
+
+    def test_hidden_while_no_year_is_active(self):
+        add_stat(self.user, "isk_earned", 100)
+        ActiveYear.objects.all().delete()
+        self.assertNotContains(self.dashboard(), self.WIDGET)
+
+    @mock.patch("eos_wrapped.views.finders.find", return_value=None)
+    def test_a_year_without_its_picture_keeps_the_link(self, _find):
+        add_stat(self.user, "isk_earned", 100)
+        response = self.dashboard()
+        self.assertContains(response, 'href="/eos_wrapped/2026/?story=1"')
+        self.assertNotContains(response, "eos_wrapped/banner-")
 
 
 class ActiveYearTest(ReviewTestCase):
@@ -761,12 +804,35 @@ class StatusTest(SnapshotTestCase):
         response = self.page()
 
         self.assertContains(response, "2 of 3 characters")
+        self.assertContains(response, 'aria-valuenow="66"')
+        self.assertContains(response, 'style="width: 66%"')
+        self.assertContains(response, "eos_wrapped/status.")
 
-    def test_a_paused_chain_shows_until_when(self):
-        self.start_run(paused_until=datetime(2026, 12, 14, 13, 45, tzinfo=dt_timezone.utc))
+    def test_a_paused_chain_shows_until_when_and_how_far_it_got(self):
+        self.start_run(position=3, paused_until=datetime(2026, 12, 14, 13, 45, tzinfo=dt_timezone.utc))
         cache.add(LOCK_KEY, "lock")
 
-        self.assertContains(self.page(), "until 13:45")
+        response = self.page()
+
+        self.assertContains(response, "until 13:45")
+        self.assertContains(response, 'aria-valuenow="66"')
+
+    def test_no_progress_and_no_polling_without_a_running_chain(self):
+        self.start_run(position=3, finished_at=timezone.now(), result=ZkillRun.DONE)
+
+        response = self.page()
+
+        self.assertNotContains(response, "progressbar")
+        self.assertNotContains(response, "eos_wrapped/status.")
+
+    def test_a_run_without_any_character_does_not_break_the_page(self):
+        self.start_run()
+        cache.add(LOCK_KEY, "lock")
+
+        with mock.patch("eos_wrapped.views.included_users", return_value=[]), mock.patch(
+            "eos_wrapped.tasks.included_users", return_value=[]
+        ):
+            self.assertContains(self.page(), 'aria-valuenow="0"')
 
     def test_an_unfinished_run_without_its_lock_was_aborted(self):
         # a worker restart killed the chain: finished_at never got set

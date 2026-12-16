@@ -1,0 +1,18 @@
+{% load i18n %}
+{% load static %}
+
+<div id="eos-wrapped-dashboard-story" class="col-12 mb-3">
+    {% if banner %}
+        <a class="d-block position-relative" href="{% url 'eos_wrapped:index_year' year %}?story=1">
+            <img src="{% static banner %}" class="img-fluid w-100 rounded" alt="{% blocktranslate %}My Wrapped {{ year }}{% endblocktranslate %}">
+            <span class="btn btn-primary position-absolute bottom-0 end-0 m-3">{% translate "Play story" %}</span>
+        </a>
+    {% else %}
+        <div class="card">
+            <div class="card-body d-flex align-items-center justify-content-between gap-3">
+                <h4 class="mb-0">{% blocktranslate %}My Wrapped {{ year }}{% endblocktranslate %}</h4>
+                <a class="btn btn-primary stretched-link" href="{% url 'eos_wrapped:index_year' year %}?story=1">{% translate "Play story" %}</a>
+            </div>
+        </div>
+    {% endif %}
+</div>

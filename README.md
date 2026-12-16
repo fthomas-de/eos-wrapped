@@ -140,4 +140,5 @@ should open. *Deactivate* closes a year again without deleting anything.
 review of 2026 and starts the story, after the login if needed. Without
 `?story=1` the story starts only on the first visit in a browser. It needs
 the permission from step 6 of the installation, data for the year, and the
-year to be active.
+year to be active. Under the same conditions a widget at the top of the
+dashboard leads to the story of the latest active year.

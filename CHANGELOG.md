@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.28] - 2026-12-16
+
+### Added
+
+- A widget at the top of Alliance Auth's dashboard that starts the story of
+  the latest active year, with the year's banner: so far only the
+  menu and a posted link led there. It shows for everyone with
+  `basic_access` who has data for that year; without data there is no story
+  to play.
+- A progress bar for the zKillboard run on the Status page, with the
+  characters done and the percentage, also while the run is paused, which
+  hid the position before. The page refreshes it every 15 seconds by itself
+  until the run ends; it moves in steps of 30 characters, the size of a
+  batch. Needs `collectstatic`.
+
 ## [0.0.27] - 2026-12-16
 
 ### Added

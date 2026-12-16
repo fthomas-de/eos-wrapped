@@ -4,6 +4,7 @@ from allianceauth import hooks
 from allianceauth.services.hooks import MenuItemHook, UrlHook
 
 from . import urls
+from .views import dashboard_story
 
 
 class WrappedMenuItem(MenuItemHook):
@@ -24,3 +25,9 @@ def register_menu():
 @hooks.register("url_hook")
 def register_urls():
     return UrlHook(urls, "eos_wrapped", r"^eos_wrapped/")
+
+
+@hooks.register("dashboard_hook")
+def register_dashboard():
+    # Alliance Auth's own widgets start at 0
+    return hooks.DashboardItemHook(dashboard_story, -1)

@@ -9,6 +9,7 @@ from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -17,7 +18,7 @@ from django.views.decorators.http import require_POST
 from allianceauth.eveonline.models import EveCharacter
 
 from eos_wrapped import review as reviews
-from eos_wrapped.models import ActiveYear, Share, SnapshotMonth, ZkillCharacter, ZkillRun
+from eos_wrapped.models import ActiveYear, Share, SnapshotMonth, Stat, ZkillCharacter, ZkillRun
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY, included_users, year_months
 from eos_wrapped.tasks import LOCK_KEY, build_year, fetch_missing, fetch_zkill, missing_characters
 
@@ -51,6 +52,17 @@ def picture(kind, year):
     # the year is part of the picture: a year without its own file shows none rather than the wrong one
     path = f"eos_wrapped/{kind}-{year}.webp"
     return path if finders.find(path) else None
+
+
+def dashboard_story(request):
+    """The widget on Alliance Auth's dashboard; empty for who has no story to play."""
+    if not request.user.has_perm("eos_wrapped.basic_access"):
+        return ""
+    year = latest_active()
+    if year is None or not Stat.objects.filter(user=request.user, year=year).exists():
+        return ""
+    context = {"year": year, "banner": picture("banner", year)}
+    return render_to_string("eos_wrapped/dashboard.story.html", context, request=request)
 
 
 @access
@@ -126,6 +138,7 @@ def status(request):
     )
     built = {(m.year, m.month): m for m in SnapshotMonth.objects.filter(year__gte=today.year - 1)}
     active = set(ActiveYear.objects.values_list("year", flat=True))
+    position = characters.filter(character_id__lte=run.position).count() if running else 0
     context = {
         # the navbar's links; the jobs always work on the running year
         "year": latest_active() or today.year,
@@ -135,7 +148,8 @@ def status(request):
         "running": running,
         # fetch_missing holds the lock too, after the run has finished
         "fetching": fetching,
-        "position": characters.filter(character_id__lte=run.position).count() if running else 0,
+        "position": position,
+        "percent": position * 100 // total if total else 0,
         "total": total,
         "up_to_date": total - missing_count,
         "missing_count": missing_count,

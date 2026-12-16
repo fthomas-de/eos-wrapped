@@ -1,10 +1,17 @@
 {% extends "eos_wrapped/base.html" %}
 {% load i18n %}
 {% load eos_wrapped %}
+{% load sri %}
+
+{% block extra_javascript %}
+    {% if running %}
+        {% sri_static 'eos_wrapped/status.js' %}
+    {% endif %}
+{% endblock %}
 
 {% block details %}
-    <div class="row row-cols-1 row-cols-xl-2 g-3">
-        <div class="col">
+    <div class="row row-cols-1 row-cols-xl-2 g-3" id="eos-wrapped-status">
+        <div class="col" id="eos-wrapped-zkill">
             <div class="card h-100">
                 <div class="card-header d-flex align-items-center justify-content-between">
                     {% translate "zKillboard" %}
@@ -14,6 +21,16 @@
                     </form>
                 </div>
                 <div class="card-body">
+                    {% if running %}
+                        {% translate "Progress of the zKillboard run" as progress_label %}
+                        <div class="progress" id="eos-wrapped-progress" role="progressbar" aria-label="{{ progress_label }}" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar {% if run.paused_until %}bg-warning{% else %}progress-bar-striped progress-bar-animated{% endif %}" style="width: {{ percent }}%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between small mt-1 mb-3">
+                            <span>{% blocktranslate with position=position|dotted total=total|dotted %}{{ position }} of {{ total }} characters{% endblocktranslate %}</span>
+                            <span>{{ percent }} %</span>
+                        </div>
+                    {% endif %}
                     <table class="table table-sm">
                         <tbody>
                             <tr>
@@ -26,7 +43,6 @@
                                         {% blocktranslate with until=run.paused_until|date:"H:i" %}until {{ until }}{% endblocktranslate %}
                                     {% elif running %}
                                         <span class="badge text-bg-info">{% translate "Running" %}</span>
-                                        {% blocktranslate with position=position|dotted total=total|dotted %}{{ position }} of {{ total }} characters{% endblocktranslate %}
                                     {% elif run.result == "done" %}
                                         <span class="badge text-bg-success">{% translate "Finished" %}</span>
                                     {% elif run.result == "stopped" %}
