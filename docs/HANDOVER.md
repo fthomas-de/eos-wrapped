@@ -11,7 +11,7 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.28`, 2026-12-16, tag `v0.0.28` (`0.0.20`, `0.0.24` and
+- Version: `0.0.29`, 2026-12-16, tag `v0.0.29` (`0.0.20`, `0.0.24` and
   `0.0.25` have no tag)
 - Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
   reported a zKillboard run there (duration 3:24, unit not said) and that
@@ -19,29 +19,33 @@ one section), not at session start.
   the kills of 5 characters are still missing (Open 2). The version it runs
   now was not said; ask. `purge_old_wallet_data` is not scheduled
   there.
-- Not known to be deployed: `0.0.8` to `0.0.28`. Prod steps, all at once:
-  install `v0.0.28`, `python manage.py migrate eos_wrapped` (0002 to 0006;
+- Not known to be deployed: `0.0.8` to `0.0.29`. Prod steps, all at once:
+  install `v0.0.29`, `python manage.py migrate eos_wrapped` (0002 to 0006;
   0005 activates 2026, without it no year opens), `collectstatic` (banners,
   intro pictures, `banner.css`, `story.js`, `story.css`, `ranking.js`,
   `status.js`),
   restart AA, workers and beat (the workers need the new tasks `build_year`
   and `fetch_missing`), then give
   `eos_wrapped | general | Can view the zKillboard and snapshot status`
-  to the admins. The first zKillboard run on `0.0.28` fetches every
+  to the admins. The first zKillboard run on `0.0.29` fetches every
   character from 2026-01-01 again once (killmails without zKillboard's solo
   mark do not count as had, also those a version from `0.0.12` on fetched)
   and fills in the mark and the victim's ship. Only after it *Rebuild 2026*
   (see Open 1): it counts the solo kills (0 until then), takes the structures
   out of the biggest kills, stores the killmail that merges a fleet kill
-  into one row, that of the biggest loss for its zKillboard link, and the
-  favourite Ansiblex routes. A
+  into one row, that of the biggest loss for its zKillboard link, the
+  favourite Ansiblex routes and the losses per ship type (`pvp_lost_ships`,
+  new in `0.0.29`: a year built before it needs another rebuild, or the
+  card *Most ships lost of one type* stays empty or short). A
   zKillboard run alone changes nothing in the ranking, and the nightly build
   only the running and the previous month.
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
   active days, most active month, biggest kill (ships only, no
-  structures) and biggest loss with ship, biggest
+  structures) and biggest loss with ship, most ships lost of one type
+  (main and alts, the year added up, without capsules, shuttles and
+  corvettes), biggest
   single market purchase/sale, most NPCs in a day, biggest bounty tick by
   kills and by ISK); sharing per year and a ranking: the
   records of all players ("Anonymous" unless shared; a kill of several
@@ -80,7 +84,7 @@ one section), not at session start.
    *First run*).
    - zKillboard: the first run on `0.0.7` fetched 84,908 killmails in 25
      minutes, then three read timeouts in a row stopped it. Those rows lack
-     the solo mark, so the next run on `0.0.28` takes every character from
+     the solo mark, so the next run on `0.0.29` takes every character from
      the start of the year again (25+ minutes, pauses instead of stopping on
      timeout streaks).
    - On `0.0.7` there is no lock: a start by hand must not overlap the
@@ -149,6 +153,9 @@ one section), not at session start.
    count the character wallet only and may stay thin on production when jobs
    are paid by corporation wallets (on dev all 104 manufacturing entries are);
    look at them after the rollout.
+   *Most ships lost of one type* (0.0.29) was checked as HTML only, on dev
+   with sample rows rolled back: not looked at in a browser. On dev the card
+   stays empty, the only loss there is a shuttle.
    The zKillboard links and the *Years* card (0.0.23) were looked at as static
    copies in the light theme; no link was followed and no year switched in a
    browser, both are covered by tests.
@@ -163,7 +170,9 @@ one section), not at session start.
    - Highlights card and slide checked only server-side on dev (Claude in
      Chrome refused 127.0.0.1 then; since 2026-12-16 it opens it). The three
      ratting highlights (0.0.13) are covered by tests only: aa_dev has no
-     bounty data, so they first show with production amounts.
+     bounty data, so they first show with production amounts. Since
+     `0.0.29` the slide holds one more figure; whether it still fits
+     without scrolling was not looked at.
    - The PvP slide with the biggest kill (0.0.26) was looked at with sample
      values at 1536 x 695, where it scrolls a little; not on a phone, and
      not with a real ship (dev's snapshot has none until a rebuild). A long weapon
@@ -200,13 +209,14 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 
 - Installed editable, listed in `local.py` with both beat entries,
   migrations 0001-0006 applied (2026 active), `collectstatic` run for
-  `0.0.28`.
+  `0.0.28` (`0.0.29` has no new static files).
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
   in there in Chrome) and the Celery worker were both up on
   2026-12-16; the worker was started that day at 11:41 CET and runs code
-  from before the solo mark, so restart it before starting any job. New static files need
+  from before the solo mark and the losses per ship type, so restart it
+  before starting any job. New static files need
   `collectstatic` before the page renders them (manifest storage); a new
   template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters. The snapshots
