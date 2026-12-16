@@ -82,7 +82,7 @@
                         <div class="card-header"><i class="fa-solid fa-trophy fa-fw me-1" aria-hidden="true"></i>{% translate "Highlights" %}</div>
                         <div class="card-body">
                             <dl class="row mb-0">
-                                {% for label, type_id, detail, value, unit, killmail_id in highlights %}
+                                {% for label, type_id, detail, value, unit, killmail_id, metric in highlights %}
                                     <dt class="col-5">{{ label }}</dt>
                                     <dd class="col-7 text-end">
                                         {% if killmail_id %}<a href="https://zkillboard.com/kill/{{ killmail_id }}/" target="_blank" rel="noopener noreferrer" title="zKillboard">{% endif %}
@@ -208,8 +208,11 @@
                                     <div class="eos-wrapped-story-slide">
                                         <p class="eos-wrapped-story-kicker">{% translate "Highlights" %}</p>
                                         <div class="eos-wrapped-story-figures">
-                                            {% for label, type_id, detail, value, unit, killmail_id in highlights %}
+                                            {% for label, type_id, detail, value, unit, killmail_id, metric in highlights %}
                                                 <div class="eos-wrapped-story-figure">
+                                                    {% if metric == "pvp_biggest_kill" and type_id %}
+                                                        <img src="{{ type_id|type_render_url:512 }}" class="eos-wrapped-story-ship rounded mx-auto" width="256" height="256" alt="">
+                                                    {% endif %}
                                                     <span class="eos-wrapped-story-number">{{ value|dotted }} {{ unit }}</span>
                                                     <span class="eos-wrapped-story-label">{{ label }}{% if detail %}: {{ detail }}{% endif %}</span>
                                                 </div>

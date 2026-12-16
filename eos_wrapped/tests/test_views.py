@@ -216,7 +216,7 @@ class HighlightsTest(ReviewTestCase):
     def highlights(self):
         return [
             (str(label), type_id, str(detail), value, str(unit))
-            for label, type_id, detail, value, unit, _killmail_id in reviews.page(self.user, 2026, True)["highlights"]
+            for label, type_id, detail, value, unit, *_ in reviews.page(self.user, 2026, True)["highlights"]
         ]
 
     def test_records_take_the_largest_month_and_the_streak_crosses_months(self):
@@ -559,6 +559,21 @@ class StoryTest(ReviewTestCase):
         self.assertContains(response, 'data-bs-target="#eos-wrapped-story"')
         self.assertContains(response, 'class="carousel-item', count=4)
         self.assertContains(response, "types/587/render?size=256", count=1)
+
+    def test_the_biggest_kill_shows_its_ship_the_biggest_loss_does_not(self):
+        # records alone count as a year without data
+        add_stat(self.user, "isk_earned", 100)
+        add_stat(self.user, "pvp_biggest_kill", 900, item_id=24690, item_name="Vulture")
+        add_stat(self.user, "pvp_biggest_loss", 60, item_id=587, item_name="Rifter")
+        content = self.client.get(self.review_url(self.user)).content.decode()
+        self.assertEqual(re.findall(r"types/(\d+)/render", content), ["24690"])
+
+    def test_the_biggest_kill_without_a_known_ship_shows_no_picture(self):
+        add_stat(self.user, "isk_earned", 100)
+        add_stat(self.user, "pvp_biggest_kill", 900)
+        response = self.client.get(self.review_url(self.user))
+        self.assertContains(response, "Biggest kill")
+        self.assertNotContains(response, "eos-wrapped-story-ship")
 
     def test_activity_slide_shows_the_favourite_time(self):
         add_stat(self.user, "active_hours", 3)

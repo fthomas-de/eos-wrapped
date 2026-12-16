@@ -287,23 +287,24 @@ def year_records(stats, year):
 
 
 def highlights(days, hours, best):
-    """(label, type_id, detail, value, unit, killmail_id) for each record of the year the main has."""
+    """(label, type_id, detail, value, unit, killmail_id, metric) for each record of the year the main has."""
     records = []
     if days:
         streak = longest_streak(days)
-        records.append((_("Longest streak"), 0, "", streak, ngettext("day", "days", streak), 0))
+        records.append((_("Longest streak"), 0, "", streak, ngettext("day", "days", streak), 0, "active_day"))
     if hours:
         # a tie goes to the earlier month, not to whichever row came first
         month = max(sorted(hours), key=hours.get)
-        records.append((_("Most active month"), 0, MONTHS[month], hours[month], ngettext("hour", "hours", hours[month]), 0))
+        unit = ngettext("hour", "hours", hours[month])
+        records.append((_("Most active month"), 0, MONTHS[month], hours[month], unit, 0, "active_hours"))
     for label, metric in BIGGEST:
         if metric in best:
             killmail_id, *shown = best[metric]
-            records.append((label, *shown, ISK, killmail_id))
+            records.append((label, *shown, ISK, killmail_id, metric))
     for label, metric, unit in BEST_DAYS:
         if metric in best:
             killmail_id, type_id, day, value = best[metric]
-            records.append((label, type_id, day, value, unit or ngettext("NPC", "NPCs", value), killmail_id))
+            records.append((label, type_id, day, value, unit or ngettext("NPC", "NPCs", value), killmail_id, metric))
     return records
 
 

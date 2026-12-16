@@ -148,8 +148,9 @@ one section), not at session start.
 7. Pictures exist for 2026 and 2027 only; the user removed 2025 and 2028 on
    purpose. A year without them shows the page header and the plain gradient.
    A new year needs three files in `static/eos_wrapped/`:
-   `banner-<year>.webp` (2000 x 500), `intro-<year>.webp` (1920 x 1080) and
-   `intro-portrait-<year>.webp` (9:16), about 0.2-0.3 MB each (WebP quality
+   `banner-<year>.webp` (2000 x 500), `intro-<year>.webp` (3840 x 2160, never
+   scaled down, WebP quality 90, about 0.8 MB) and
+   `intro-portrait-<year>.webp` (9:16; like the banner about 0.2 MB, quality
    85-88), then `collectstatic` and a CHANGELOG entry. Files copied in from
    Windows bring `*:Zone.Identifier` files along: delete them before the
    commit. The browser shows the old picture until a hard reload (Ctrl+F5).

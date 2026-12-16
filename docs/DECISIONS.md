@@ -179,7 +179,9 @@ section.
 - One slide per card with data, built from the same cards as the page, so
   a new card gets its slide on its own; an intro (portrait, picture of
   its own: `intro-<year>.webp`, 16:9, and `intro-portrait-<year>.webp`,
-  9:16, on an upright screen) before, an end slide after.
+  9:16, on an upright screen) before, an end slide after. The 16:9 one
+  stays at 4K for large screens, compressed but not scaled down
+  (2026-12-16).
 - Starts on its own on the first visit of a page in a browser
   (`localStorage`), afterwards with "Play story"; "Skip" ends it at any
   time. On the own page and on shared pages alike. `?story=1` starts it on

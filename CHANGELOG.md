@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.25] - 2026-12-16
+
+### Added
+
+- The story shows the ship of the biggest kill as a large picture, as it does
+  the favourite ship. A kill whose ship is not stored shows none.
+
+### Changed
+
+- The intro pictures for 2026 and 2027 are 3840 x 2160 now, about 0.8 MB each.
+  They had been scaled down to 1920 x 1080 for a fast start, which made them
+  soft on larger screens. Needs `collectstatic`.
+
 ## [0.0.24] - 2026-12-16
 
 ### Added
