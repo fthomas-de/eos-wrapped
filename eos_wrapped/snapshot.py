@@ -33,6 +33,8 @@ SNAPSHOT_LOCK_KEY = "eos_wrapped-build_snapshot"
 SNAPSHOT_LOCK_TIMEOUT = 60 * 60
 
 SHIP_CATEGORY_ID = 6
+# capsule, shuttle, corvette: ships to the SDE, but lost in passing, they would lead every list of losses
+THROWAWAY_GROUP_IDS = (29, 31, 237)
 
 # transfers, also between alts, would count the same ISK twice
 TRANSFER_REF_TYPES = ("player_donation", "corporation_account_withdrawal", "gm_cash_transfer")
@@ -318,10 +320,12 @@ def pvp_stats(users, start, end):
     kills = ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end).values_list(
         "character_id", "killmail_id", "is_loss", "solo", "value", "ship_type_id", "weapon_type_id", "victim_ship_type_id"
     )
+    victims = ItemType.objects.filter(id__in={kill[-1] for kill in kills if kill[-1]})
     # a structure would outbid every ship; a victim the SDE does not know still counts
-    not_ships = set(
-        ItemType.objects.filter(id__in={kill[-1] for kill in kills if kill[-1]})
-        .exclude(group__category=SHIP_CATEGORY_ID)
+    not_ships = set(victims.exclude(group__category=SHIP_CATEGORY_ID).values_list("id", flat=True))
+    real_ships = set(
+        victims.filter(group__category=SHIP_CATEGORY_ID)
+        .exclude(group__in=THROWAWAY_GROUP_IDS)
         .values_list("id", flat=True)
     )
     sides = {}
@@ -334,7 +338,10 @@ def pvp_stats(users, start, end):
         record = main_character, "pvp_biggest_loss" if is_loss else "pvp_biggest_kill"
         if value > biggest.get(record, (0,))[0] and (is_loss or victim_ship_type_id not in not_ships):
             biggest[record] = value, victim_ship_type_id or 0, killmail_id
-        if not is_loss:
+        if is_loss:
+            if victim_ship_type_id in real_ships:  # one victim per killmail: no alt can count it twice
+                totals[main_character, "pvp_lost_ships", victim_ship_type_id] += 1
+        else:
             if solo:  # one player on the killmail: no alt can count it twice
                 totals[main_character, "pvp_solo_kills", 0] += 1
             flown.add((main_character, killmail_id, "pvp_ships", ship_type_id))

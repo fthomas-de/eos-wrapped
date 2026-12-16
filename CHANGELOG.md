@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.29] - 2026-12-16
+
+### Added
+
+- "Most ships lost of one type" in the ranking's records, the highlights and
+  the story: the ship type a player lost most often in the year, main and
+  alts together. Each player stands once, with their own type, whatever it
+  is. Capsules, shuttles and corvettes do not count, they would lead every
+  list; structures and deployables are no ships. The snapshots did not hold
+  the losses per ship before, so the year needs a rebuild
+  (*Rebuild <year>*) after a zKillboard run that has stored the ships.
+
 ## [0.0.28] - 2026-12-16
 
 ### Added

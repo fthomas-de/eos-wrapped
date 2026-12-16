@@ -310,6 +310,15 @@ class HighlightsTest(ReviewTestCase):
             ],
         )
 
+    def test_the_ship_lost_most_adds_up_its_months(self):
+        # the Cruor has the biggest month, the Ishtar the biggest year
+        for month, value in ((3, 6), (5, 7)):
+            add_stat(self.user, "pvp_lost_ships", value, month=month, item_id=12005, item_name="Ishtar")
+        add_stat(self.user, "pvp_lost_ships", 10, month=4, item_id=17926, item_name="Cruor")
+        add_stat(self.user, "pvp_lost_ships", 99, year=2025, item_id=17926, item_name="Cruor")
+
+        self.assertEqual(self.highlights(), [("Most ships lost of one type", 12005, "Ishtar", 13, "")])
+
     def test_shown_as_a_card_and_a_slide_after_the_intro(self):
         add_stat(self.user, "isk_earned", 100)
         add_stat(self.user, "pvp_biggest_kill", 900, item_id=24690, item_name="Vulture")
@@ -396,6 +405,11 @@ class RankingTest(ReviewTestCase):
             add_stat(self.user, "pvp_biggest_kill", value, month=month, item_id=587, item_name="Rifter")
         add_stat(third, "pvp_biggest_kill", 100, character_id=3, item_id=603, item_name="Merlin")
         add_stat(third, "npc_best_day", 1, character_id=3, item_id=7)
+        # each with their own type, once
+        for month, value in ((5, 6), (6, 7)):
+            add_stat(self.user, "pvp_lost_ships", value, month=month, item_id=12005, item_name="Ishtar")
+        add_stat(self.user, "pvp_lost_ships", 10, item_id=17926, item_name="Cruor")
+        add_stat(self.other, "pvp_lost_ships", 15, character_id=2, item_id=3764, item_name="Leviathan")
         # only the records with a place in the ranking
         add_stat(third, "market_biggest_sale", 999, character_id=3)
         records, _sums = reviews.ranking(2026, self.user.pk)
@@ -413,6 +427,13 @@ class RankingTest(ReviewTestCase):
                 ),
                 ("Biggest kill", [(*thirds, 603, "Merlin", 100, "ISK", False, None, 0), (*mine, 587, "Rifter", 60, "ISK", True, None, 0)]),
                 ("Biggest loss", []),
+                (
+                    "Most ships lost of one type",
+                    [
+                        (None, None, None, 3764, "Leviathan", 15, "", False, None, 0),
+                        (*mine, 12005, "Ishtar", 13, "", True, None, 0),
+                    ],
+                ),
                 ("Most NPCs in a day", [(*thirds, 0, date(2026, 5, 7), 1, "NPC", False, None, 0)]),
                 ("Most NPCs in one tick", []),
                 ("Biggest bounty tick", []),

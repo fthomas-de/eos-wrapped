@@ -122,18 +122,24 @@ BIGGEST = (
     (_("Biggest purchase"), "market_biggest_buy"),
     (_("Biggest sale"), "market_biggest_sale"),
 )
-# (label, metric, unit): the same, with its day; COUNT reads "NPC"/"NPCs"
+# (label, metric, unit): the ship type lost most often in the year, its months added up
+MOST_LOST = (_("Most ships lost of one type"), "pvp_lost_ships", COUNT)
+# (label, metric, unit): the largest single value again, with its day; None reads "NPC"/"NPCs"
 BEST_DAYS = (
-    (_("Most NPCs in a day"), "npc_best_day", COUNT),
-    (_("Most NPCs in one tick"), "npc_biggest_tick_kills", COUNT),
+    (_("Most NPCs in a day"), "npc_best_day", None),
+    (_("Most NPCs in one tick"), "npc_biggest_tick_kills", None),
     (_("Biggest bounty tick"), "npc_biggest_tick_isk", ISK),
 )
 DAY_METRICS = {metric for _, metric, _unit in BEST_DAYS}
-# read by year_records() only: a sum over the months would be meaningless
-RECORDS = ("active_day", *(metric for _, metric in BIGGEST), *DAY_METRICS)
+# read by year_records() only: no card shows their sum
+RECORDS = ("active_day", *(metric for _, metric in BIGGEST), MOST_LOST[1], *DAY_METRICS)
 
 # without the market records: whether they are right is not verified on production data yet
-RANKED_RECORDS = (*((label, metric, ISK) for label, metric in BIGGEST if metric.startswith("pvp_")), *BEST_DAYS)
+RANKED_RECORDS = (
+    *((label, metric, ISK) for label, metric in BIGGEST if metric.startswith("pvp_")),
+    MOST_LOST,
+    *BEST_DAYS,
+)
 
 RANKINGS = (
     Figure(_("ISK earned"), "isk_earned", ISK),
@@ -182,6 +188,7 @@ ICONS = {
     "pvp_solo_kills": "user-ninja",
     "pvp_biggest_kill": "skull",
     "pvp_biggest_loss": "explosion",
+    "pvp_lost_ships": "rocket",
     "pvp_isk_destroyed": "explosion",
     "activity": "clock",
     "active_hours": "clock",
@@ -278,6 +285,7 @@ def longest_streak(days):
 def year_records(stats, year):
     """{user_id: (active days, {month: active hours}, {metric: (killmail_id, type_id, detail, value)})} of one year."""
     records = defaultdict(lambda: (set(), Counter(), {}))
+    lost = Counter()
     # by day, so a tie keeps the earlier one
     rows = (
         stats.filter(year=year, metric__in=(*RECORDS, "active_hours"))
@@ -286,6 +294,10 @@ def year_records(stats, year):
     )
     for user_id, metric, month, item_id, item_name, value, killmail_id in rows:
         days, hours, best = records[user_id]
+        if metric == MOST_LOST[1]:
+            # the running total competes: it only grows, so the largest one wins in the end
+            lost[user_id, item_id] += value
+            value = lost[user_id, item_id]
         if metric == "active_day":
             days.add(date(year, month, item_id))
         elif metric == "active_hours":
@@ -312,10 +324,15 @@ def highlights(days, hours, best):
         if metric in best:
             killmail_id, *shown = best[metric]
             records.append((label, *shown, ISK, killmail_id, metric))
+    label, metric, unit = MOST_LOST
+    if metric in best:
+        killmail_id, *shown = best[metric]
+        records.append((label, *shown, unit, killmail_id, metric))
     for label, metric, unit in BEST_DAYS:
         if metric in best:
             killmail_id, type_id, day, value = best[metric]
-            records.append((label, type_id, day, value, unit or ngettext("NPC", "NPCs", value), killmail_id, metric))
+            unit = ngettext("NPC", "NPCs", value) if unit is None else unit
+            records.append((label, type_id, day, value, unit, killmail_id, metric))
     return records
 
 
@@ -452,7 +469,14 @@ def ranking(year, viewer_id):
                 ICONS[metric],
                 best_of(
                     (
-                        (value, user_id, type_id, detail, unit or ngettext("NPC", "NPCs", value), killmail_id)
+                        (
+                            value,
+                            user_id,
+                            type_id,
+                            detail,
+                            ngettext("NPC", "NPCs", value) if unit is None else unit,
+                            killmail_id,
+                        )
                         for user_id, killmail_id, type_id, detail, value in held
                     ),
                     others,

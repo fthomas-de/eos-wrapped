@@ -542,6 +542,32 @@ class PvpTest(SnapshotTestCase):
 
         self.assertEqual(stats("pvp_biggest_kill"), [("pilot", 1, "", 90)])
 
+    def test_counts_the_ships_lost_per_type_over_all_alts_without_capsules_and_structures(self):
+        ship = ItemCategory.objects.create(id=6, name="Ship")
+        structure = ItemCategory.objects.create(id=65, name="Structure")
+        ItemType.objects.filter(id=587).update(group=ItemGroup.objects.create(id=25, name="Frigate", category=ship))
+        for type_id, name, group_id, category in (
+            (3764, "Leviathan", 30, ship),
+            (670, "Capsule", 29, ship),
+            (672, "Caldari Shuttle", 31, ship),
+            (601, "Ibis", 237, ship),
+            (35832, "Astrahus", 1657, structure),
+        ):
+            group = ItemGroup.objects.create(id=group_id, name=name, category=category)
+            ItemType.objects.create(id=type_id, name=name, group=group)
+        for killmail_id, (character_id, victim) in enumerate(
+            # 99999: not in the SDE, None: fetched before the ship was stored
+            ((1, 587), (2, 587), (1, 3764), (1, 670), (1, 672), (1, 601), (1, 35832), (1, 99999), (1, None)),
+            start=10,
+        ):
+            self.kill(character_id, killmail_id, is_loss=True, victim=victim)
+        # a kill is no loss
+        self.kill(1, 30, victim=587)
+
+        build_month(2026, 5)
+
+        self.assertCountEqual(stats("pvp_lost_ships"), [("pilot", 1, "Rifter", 2), ("pilot", 1, "Leviathan", 1)])
+
 
 def at(day, hour, minute=0):
     return datetime(2026, 5, day, hour, minute, tzinfo=timezone.utc)

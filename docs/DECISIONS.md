@@ -150,6 +150,11 @@ section.
     once and filled in, none is deleted. The biggest kill counts ships
     only, no structures or deployables (2026-12-15), everywhere it shows;
     sums and the biggest loss still count them.
+  - Most ships lost of one type (2026-12-16): per main, alts added up;
+    the one exception to the rule above, its months are summed. One row
+    per player, with the type lost most often. Without capsules, shuttles,
+    corvettes, structures and deployables; a type the SDE does not know
+    does not count.
   - Biggest purchase and sale: the largest single `market_transaction`
     entry per character (quantity × price, as booked). The item comes from
     the text corptools writes into the entry's reason
