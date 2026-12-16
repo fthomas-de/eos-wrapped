@@ -18,7 +18,16 @@ from django.views.decorators.http import require_POST
 from allianceauth.eveonline.models import EveCharacter
 
 from eos_wrapped import review as reviews
-from eos_wrapped.models import ActiveYear, PublicRanking, Share, SnapshotMonth, Stat, ZkillCharacter, ZkillRun
+from eos_wrapped.models import (
+    ActiveYear,
+    PublicRanking,
+    Share,
+    SnapshotMonth,
+    Stat,
+    ZkillCharacter,
+    ZkillKill,
+    ZkillRun,
+)
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY, included_users, year_months
 from eos_wrapped.tasks import LOCK_KEY, build_year, fetch_missing, fetch_zkill, missing_characters
 
@@ -110,6 +119,7 @@ def review(request, year, user_id):
 def ranking(request, year):
     check_active(request, year)
     context = {"year": year, "banner": picture("banner", year), "themes": reviews.ranking(year, request.user.pk)}
+    context["ranked"] = reviews.RANKED
     return render(request, "eos_wrapped/ranking.html", context)
 
 
@@ -134,6 +144,13 @@ def status(request):
     built = {(m.year, m.month): m for m in SnapshotMonth.objects.filter(year__gte=today.year - 1)}
     active = set(ActiveYear.objects.values_list("year", flat=True))
     position = characters.filter(character_id__lte=run.position).count() if running else 0
+    snapshots = [(year, month, built.get((year, month))) for year, month in year_months(today.year, today)]
+    # without the running and the previous month: the nightly build renews them anyway
+    closed = [snapshot for _year, _month, snapshot in snapshots[:-2]]
+    # as in fetch_character(): whoever has one complete killmail is not fetched from the start again
+    incomplete = characters.filter(
+        character_id__in=ZkillKill.objects.filter(solo__isnull=True).values("character_id")
+    ).exclude(character_id__in=ZkillKill.objects.filter(solo__isnull=False).values("character_id"))
     context = {
         # the navbar's links; the jobs always work on the running year
         "year": latest_active() or today.year,
@@ -150,7 +167,10 @@ def status(request):
         "missing_count": missing_count,
         "missing": missing.values_list("character_name", flat=True)[:MISSING_SHOWN],
         "failures": [(names.get(f.character_id, f.character_id), f) for f in failures],
-        "snapshots": [(year, month, built.get((year, month))) for year, month in year_months(today.year, today)],
+        "snapshots": snapshots,
+        "incomplete_count": incomplete.count(),
+        "outdated_months": sum(snapshot is None or snapshot.outdated for snapshot in closed),
+        "late_kills": sum(snapshot.late_kills for snapshot in closed if snapshot),
         "building": cache.get(SNAPSHOT_LOCK_KEY) is not None,
         "rankings": [
             (title, [(key, reviews.LABELS[key]) for key in keys]) for title, _colour, keys in reviews.THEMES

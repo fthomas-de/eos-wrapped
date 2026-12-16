@@ -17,7 +17,17 @@ from django.utils import timezone, translation
 from allianceauth.hooks import get_hooks
 
 from eos_wrapped import review as reviews
-from eos_wrapped.models import ActiveYear, PublicRanking, Share, SnapshotMonth, Stat, ZkillCharacter, ZkillKill, ZkillRun
+from eos_wrapped.models import (
+    SNAPSHOT_FORMAT,
+    ActiveYear,
+    PublicRanking,
+    Share,
+    SnapshotMonth,
+    Stat,
+    ZkillCharacter,
+    ZkillKill,
+    ZkillRun,
+)
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
 from eos_wrapped.tasks import LOCK_KEY
 from eos_wrapped.templatetags.eos_wrapped import dotted
@@ -39,12 +49,21 @@ def add_stat(user, metric, value, character_id=1, year=2026, month=5, item_id=0,
     )
 
 
+def create_viewer(username, character_id):
+    user, _ = create_main(username, character_id)
+    user.user_permissions.add(Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped"))
+    return user
+
+
 def figures(page, key):
     return next([value for _, value, _ in entry["figures"]] for entry in page["cards"] if entry["card"].key == key)
 
 
+# the values of the ranking live in the cache, which is the dev instance's Redis
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
 class ReviewTestCase(TestCase):
     def setUp(self):
+        cache.clear()
         self.user, _ = create_main("pilot", 1)
         self.other, _ = create_main("other", 2)
         permission = Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped")
@@ -346,9 +365,9 @@ class HighlightsTest(ReviewTestCase):
 
 class RankingTest(ReviewTestCase):
     def cards(self):
-        """{label: (rows, public)} of the cards with rows or public."""
+        """{label: (rows without their place, public)} of the cards with rows or public."""
         return {
-            str(label): (rows, public)
+            str(label): ([row[1:] for row in rows], public)
             for _title, _colour, cards in reviews.ranking(2026, self.user.pk)
             for label, _icon, rows, public in cards
             if rows or public
@@ -603,6 +622,75 @@ class RankingTest(ReviewTestCase):
         Share.objects.create(user=self.other, year=2026)
         response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
         self.assertContains(response, self.review_url(self.other))
+
+    def rows(self, label):
+        """[(place, value, own row)] of one card."""
+        cards = [card for _title, _colour, cards in reviews.ranking(2026, self.user.pk) for card in cards]
+        rows = next(rows for card, _icon, rows, _public in cards if str(card) == label)
+        return [(row[0], row[6], row[8]) for row in rows]
+
+    def add_ahead(self, metric, count, **kwargs):
+        """`count` more players, with the values 101, 102, ..."""
+        for number in range(1, count + 1):
+            user, _ = create_main(f"ahead {number}", 100 + number)
+            add_stat(user, metric, 100 + number, character_id=100 + number, **kwargs)
+
+    def test_a_viewer_below_the_best_gets_their_own_row_with_its_place(self):
+        self.add_ahead("pvp_kills", 12)
+        add_stat(self.user, "pvp_kills", 7)
+        add_stat(self.other, "pvp_kills", 5, character_id=2)
+        best = [(place, 113 - place, False) for place in range(1, 11)]
+        self.assertEqual(self.rows("PvP kills"), [*best, (13, 7, True)])
+
+        url = reverse("eos_wrapped:ranking", args=[2026])
+        response = self.client.get(url)
+        self.assertContains(response, "<td>13.</td>")
+        self.assertContains(response, "table-group-divider", count=1)
+        # for the viewer only, and nothing without a value
+        self.client.force_login(create_viewer("nobody", 3))
+        response = self.client.get(url)
+        self.assertNotContains(response, "<td>13.</td>")
+        self.assertNotContains(response, "table-group-divider")
+
+    def test_a_viewer_among_the_best_stands_once(self):
+        self.add_ahead("pvp_kills", 12)
+        add_stat(self.user, "pvp_kills", 104)
+        rows = self.rows("PvP kills")
+        self.assertEqual(len(rows), 10)
+        self.assertEqual([row for row in rows if row[2]], [(10, 104, True)])
+
+    def test_a_kill_below_the_best_is_the_viewers_under_someone_elses_name_too(self):
+        self.add_ahead("pvp_biggest_kill", 10)
+        Share.objects.create(user=self.other, year=2026)
+        for user, character_id in ((self.user, 1), (self.other, 2)):
+            add_stat(user, "pvp_biggest_kill", 60, character_id=character_id, killmail_id=10)
+        self.on_kill(10, 1, 2)
+        # under the other's name, so not the viewer's own row but one they are on
+        self.assertEqual(self.rows("Biggest kill")[10:], [(11, 60, False)])
+        self.assertEqual(self.cards()["Biggest kill"][0][-1][-2], (1, "1 × Anonymous", True))
+
+    def test_a_kill_among_the_best_under_someone_elses_name_brings_no_second_row(self):
+        self.add_ahead("pvp_biggest_kill", 12)
+        add_stat(self.other, "pvp_biggest_kill", 500, character_id=2, killmail_id=10)
+        # the snapshot was built before the viewer's side of the kill arrived
+        add_stat(self.user, "pvp_biggest_kill", 60, killmail_id=11)
+        self.on_kill(10, 1, 2)
+        self.assertEqual(len(self.rows("Biggest kill")), 10)
+
+    def test_values_come_from_the_cache_but_names_do_not(self):
+        add_stat(self.other, "pvp_kills", 5, character_id=2)
+        self.assertEqual(self.cards()["PvP kills"][0][0][:3], (None, None, None))
+        add_stat(self.other, "pvp_kills", 5, character_id=2, month=6)
+        Share.objects.create(user=self.other, year=2026)
+        with mock.patch("eos_wrapped.review.ranked_values") as ranked_values:
+            row = self.cards()["PvP kills"][0][0]
+        ranked_values.assert_not_called()
+        self.assertEqual((row[2], row[5]), ("Character 2", 5))
+        Share.objects.all().delete()
+        self.assertIsNone(self.cards()["PvP kills"][0][0][2])
+
+        reviews.cache_ranking(2026)
+        self.assertEqual(self.cards()["PvP kills"][0][0][5], 10)
 
     def test_page_renders(self):
         Share.objects.create(user=self.user, year=2026)
@@ -927,6 +1015,47 @@ class StatusTest(SnapshotTestCase):
         )
         self.assertContains(response, '<td class="text-end">1.234</td>', html=True)
         self.assertContains(response, "Not built")
+
+    def test_says_whether_the_closed_months_need_a_rebuild(self):
+        for year, month in ((2025, 12), (2026, 1), (2026, 2), (2026, 3)):
+            SnapshotMonth.objects.create(year=year, month=month, rows=1, format=SNAPSHOT_FORMAT)
+        # the nightly build renews these two: no reason to rebuild the year
+        SnapshotMonth.objects.filter(year=2026, month__gte=2).update(format=0, late_kills=5)
+        closed = SnapshotMonth.objects.filter(year=2026, month=1)
+
+        with mock.patch("eos_wrapped.views.timezone.now", return_value=datetime(2026, 3, 5, tzinfo=dt_timezone.utc)):
+            response = self.page()
+            self.assertContains(response, "No rebuild needed.")
+            self.assertContains(response, "Older version", count=2)
+
+            closed.update(late_kills=1234)
+            response = self.page()
+            self.assertContains(response, "kills have arrived in closed months")
+            self.assertContains(response, "+1.234")
+
+            closed.update(format=SNAPSHOT_FORMAT - 1)
+            self.assertContains(self.page(), "Rebuild needed: 1 month is")
+
+            closed.delete()
+            self.assertContains(self.page(), "Rebuild needed: 1 month is")
+
+    def test_says_whether_kills_from_an_older_version_need_a_run(self):
+        self.start_run(finished_at=timezone.now(), result=ZkillRun.DONE)
+        # 99 is nobody's character: no run would fetch it
+        for killmail_id, character_id, solo in ((1, 3, None), (2, 3, None), (3, 5, None), (4, 99, None)):
+            ZkillKill.objects.create(
+                killmail_id=killmail_id, killmail_hash="h", character_id=character_id, is_loss=False, value=1,
+                killed_at=datetime(2026, 5, 1, tzinfo=dt_timezone.utc), solo=solo,
+            )
+        self.assertContains(self.page(), "the kills of 2 characters were stored by an older version")
+
+        # fetched again: what is still empty, zKillboard no longer lists
+        ZkillKill.objects.filter(killmail_id=1).update(solo=False)
+        self.assertContains(self.page(), "the kills of 1 character were stored by an older version")
+        ZkillKill.objects.filter(killmail_id=3).update(solo=True)
+        response = self.page()
+        self.assertNotContains(response, "Run needed")
+        self.assertContains(response, "No stored kills from an older version.")
 
     def test_lists_the_years_and_switches_them(self):
         SnapshotMonth.objects.create(year=2025, month=12, rows=1)

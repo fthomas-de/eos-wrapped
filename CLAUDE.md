@@ -77,6 +77,11 @@ is the reference, not the dev database.
   `corptools/task_helpers/housekeeping_tasks.py`). That is why snapshots are
   stored per month and a closed month is never recomputed on its own, only
   by hand (`build_year`, `eos_wrapped_backfill`).
+- A change to what `build_month()` stores adds one to `SNAPSHOT_FORMAT`
+  (`models.py`): the Status page then asks for a rebuild. Without it nobody
+  learns that the closed months lack the new value. A new column of
+  `ZkillKill` starts null, like `solo`, and joins the checks on it in
+  `fetch_character()` and on the Status page.
 
 ## Code
 
@@ -114,7 +119,9 @@ The same holds for the locks of `fetch_zkill` (`LOCK_KEY`) and of the
 snapshot builds (`SNAPSHOT_LOCK_KEY`), both in the default cache: a test
 that runs one of the tasks or renders the Status page carries
 `@override_settings(CACHES=<LocMemCache>)` and clears the cache in
-`setUp`, or it blocks or releases the dev instance's real run.
+`setUp`, or it blocks or releases the dev instance's real run. The values
+of the ranking (`RANKING_KEY`) live there too: a test that renders it
+inherits from `ReviewTestCase`.
 
 ## Translations
 

@@ -1,5 +1,6 @@
 import itertools
 from datetime import date, datetime, timezone
+from unittest import mock
 
 from allianceauth.authentication.models import CharacterOwnership
 from allianceauth.eveonline.models import EveAllianceInfo, EveCharacter
@@ -656,3 +657,18 @@ class SnapshotMonthTest(SnapshotTestCase):
         self.assertEqual(again.rows, Stat.objects.filter(year=2026, month=5).count())
         self.assertGreater(again.rows, first.rows)
         self.assertGreaterEqual(again.built_at, first.built_at)
+
+    def test_a_build_is_current_and_has_taken_in_the_kills_that_came_before_it(self):
+        SnapshotMonth.objects.create(year=2026, month=5, rows=0, late_kills=7)
+        self.assertTrue(SnapshotMonth.objects.get().outdated)
+
+        def arrives_meanwhile(*args):
+            SnapshotMonth.objects.update(late_kills=9)
+            return []
+
+        with mock.patch("eos_wrapped.snapshot.pvp_stats", arrives_meanwhile):
+            build_month(2026, 5)
+
+        month = SnapshotMonth.objects.get()
+        self.assertFalse(month.outdated)
+        self.assertEqual(month.late_kills, 2)

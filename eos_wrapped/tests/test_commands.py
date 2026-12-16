@@ -9,6 +9,8 @@ from django.test import SimpleTestCase, override_settings
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
 
 
+# no database here
+@mock.patch("eos_wrapped.snapshot.cache_ranking", new=mock.Mock())
 @mock.patch("eos_wrapped.snapshot.build_month", return_value=7)
 # the lock lives in the cache, which is the dev instance's Redis
 @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})

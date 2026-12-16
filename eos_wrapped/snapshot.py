@@ -23,7 +23,8 @@ from django.db.models.functions import TruncDate, TruncHour
 from allianceauth.eveonline.models import EveCharacter
 from allianceauth.services.hooks import get_extension_logger
 
-from eos_wrapped.models import SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
+from eos_wrapped.models import SNAPSHOT_FORMAT, SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
+from eos_wrapped.review import cache_ranking
 
 logger = get_extension_logger(__name__)
 
@@ -476,6 +477,8 @@ def build_month(year, month):
     start = datetime(year, month, 1, tzinfo=timezone.utc)
     end = datetime(year + month // 12, month % 12 + 1, 1, tzinfo=timezone.utc)
     users = included_users()
+    # kills that arrive while the month is being built may miss it: only those before count as built in
+    late_kills = SnapshotMonth.objects.filter(year=year, month=month).values_list("late_kills", flat=True).first() or 0
     stats = [
         row
         for source in (
@@ -498,7 +501,10 @@ def build_month(year, month):
     with transaction.atomic():
         Stat.objects.filter(year=year, month=month).delete()
         Stat.objects.bulk_create(stats, batch_size=1000)
-        SnapshotMonth.objects.update_or_create(year=year, month=month, defaults={"rows": len(stats)})
+        SnapshotMonth.objects.update_or_create(
+            year=year, month=month, defaults={"rows": len(stats), "format": SNAPSHOT_FORMAT}
+        )
+        SnapshotMonth.objects.filter(year=year, month=month).update(late_kills=F("late_kills") - late_kills)
     return len(stats)
 
 
@@ -520,5 +526,7 @@ def build_months(months):
             count = build_month(year, month)
             logger.info("eos_wrapped: %s-%02d rebuilt, %s stats", year, month, count)
             yield year, month, count
+        for year in {year for year, _month in months}:
+            cache_ranking(year)
     finally:
         cache.delete(SNAPSHOT_LOCK_KEY)

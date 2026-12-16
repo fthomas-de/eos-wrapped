@@ -12,6 +12,8 @@ from eos_wrapped.tasks import LOCK_KEY, MAX_PAUSES, build_snapshot, build_year, 
 from eos_wrapped.tests.test_snapshot import OTHER_ALLIANCE_ID, SnapshotTestCase, create_character, create_main
 
 
+# no database here
+@mock.patch("eos_wrapped.snapshot.cache_ranking", new=mock.Mock())
 @mock.patch("eos_wrapped.snapshot.build_month", return_value=0)
 # the lock lives in the cache, which is the dev instance's Redis
 @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
@@ -33,6 +35,15 @@ class BuildSnapshotTest(SimpleTestCase):
         months = self.run_at(datetime(2027, 1, 31, 23, tzinfo=timezone.utc), build_month)
 
         self.assertEqual(months, [(2026, 12), (2027, 1)])
+
+    def test_a_build_renews_the_ranking_of_every_year_it_touched_after_the_last_month(self, build_month):
+        calls = mock.Mock()
+        calls.attach_mock(build_month, "build")
+        with mock.patch("eos_wrapped.snapshot.cache_ranking") as cache_ranking:
+            calls.attach_mock(cache_ranking, "cache")
+            self.run_at(datetime(2027, 1, 5, tzinfo=timezone.utc), build_month)
+        self.assertEqual([call[0] for call in calls.mock_calls], ["build", "build", "cache", "cache"])
+        self.assertCountEqual(cache_ranking.call_args_list, [mock.call(2026), mock.call(2027)])
 
     def test_build_year_takes_every_month_up_to_the_running_one(self, build_month):
         months = self.run_at(datetime(2026, 3, 5, tzinfo=timezone.utc), build_month, build_year)

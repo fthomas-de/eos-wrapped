@@ -127,6 +127,19 @@ previous month. After installing, the older months have to be built once.
 A month built before its kills were fetched is not wrong for long: the
 nightly `build_snapshot` rebuilds the running and the previous month.
 
+## After an update
+
+The *Status* page says what the stored data needs, so nothing has to be run
+on suspicion:
+
+- *Run needed* (card *zKillboard*): an older version stored kills without
+  something this one shows. The nightly run completes them, *Start run* does
+  it at once.
+- *Rebuild needed* (card *Snapshots*): a closed month is missing or was built
+  by an older version. If a run is needed too, let it finish first.
+- *New kills* counts what arrived in a month after it was built. A handful is
+  not worth a rebuild, thousands are.
+
 ## Opening a year
 
 Only years active on the *Status* page (card *Years*) can be opened; 2026 is

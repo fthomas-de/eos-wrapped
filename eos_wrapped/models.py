@@ -65,6 +65,11 @@ class Stat(models.Model):
         ]
 
 
+# add one whenever build_month() stores something else than before: the Status page
+# then asks for a rebuild. Not for changes to the pages alone
+SNAPSHOT_FORMAT = 1
+
+
 class SnapshotMonth(models.Model):
     """When a month was last built, for the status page."""
 
@@ -72,10 +77,18 @@ class SnapshotMonth(models.Model):
     month = models.PositiveSmallIntegerField()
     built_at = models.DateTimeField(auto_now=True)
     rows = models.PositiveIntegerField()
+    # SNAPSHOT_FORMAT at the build
+    format = models.PositiveSmallIntegerField(default=0)
+    # killmails of the month stored or completed since the build, one per character on them
+    late_kills = models.PositiveIntegerField(default=0)
 
     class Meta:
         default_permissions = ()
         constraints = [models.UniqueConstraint(fields=["year", "month"], name="eos_wrapped_snapshotmonth_year_month")]
+
+    @property
+    def outdated(self):
+        return self.format < SNAPSHOT_FORMAT
 
 
 class ActiveYear(models.Model):

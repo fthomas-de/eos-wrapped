@@ -72,6 +72,14 @@
                             </tr>
                         </tbody>
                     </table>
+                    {% if incomplete_count %}
+                        <div class="alert alert-warning py-2">
+                            {% blocktranslate count count=incomplete_count with number=incomplete_count|dotted %}Run needed: the kills of {{ number }} character were stored by an older version and are incomplete.{% plural %}Run needed: the kills of {{ number }} characters were stored by an older version and are incomplete.{% endblocktranslate %}
+                            {% translate "The nightly run completes them too. Rebuild only after it." %}
+                        </div>
+                    {% elif run %}
+                        <div class="alert alert-success py-2">{% translate "No stored kills from an older version." %}</div>
+                    {% endif %}
                     <p class="text-body-secondary small mb-0">{% translate "Up to date: fetched since the latest run started." %}</p>
                 </div>
             </div>
@@ -87,11 +95,23 @@
                     </button>
                 </div>
                 <div class="card-body">
-                    <table class="table table-sm mb-0">
+                    {% if outdated_months %}
+                        <div class="alert alert-warning py-2">
+                            {% blocktranslate count count=outdated_months %}Rebuild needed: {{ count }} month is not built or was built by an older version.{% plural %}Rebuild needed: {{ count }} months are not built or were built by an older version.{% endblocktranslate %}
+                        </div>
+                    {% elif late_kills %}
+                        <div class="alert alert-info py-2">
+                            {% translate "No rebuild needed for this version, but kills have arrived in closed months since they were built. With many of them a rebuild is worth it." %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-success py-2">{% translate "No rebuild needed." %}</div>
+                    {% endif %}
+                    <table class="table table-sm">
                         <thead>
                             <tr>
                                 <th>{% translate "Month" %}</th>
                                 <th class="text-end">{% translate "Rows" %}</th>
+                                <th class="text-end">{% translate "New kills" %}</th>
                                 <th class="text-end">{% translate "Built" %}</th>
                             </tr>
                         </thead>
@@ -101,14 +121,16 @@
                                     <td>{{ year }}-{{ month|stringformat:"02d" }}</td>
                                     {% if snapshot %}
                                         <td class="text-end">{{ snapshot.rows|dotted }}</td>
-                                        <td class="text-end">{{ snapshot.built_at|date:"Y-m-d H:i" }}</td>
+                                        <td class="text-end">{% if snapshot.late_kills %}+{{ snapshot.late_kills|dotted }}{% endif %}</td>
+                                        <td class="text-end">{% if snapshot.outdated %}<span class="badge text-bg-warning">{% translate "Older version" %}</span> {% endif %}{{ snapshot.built_at|date:"Y-m-d H:i" }}</td>
                                     {% else %}
-                                        <td class="text-end" colspan="2"><span class="badge text-bg-secondary">{% translate "Not built" %}</span></td>
+                                        <td class="text-end" colspan="3"><span class="badge text-bg-secondary">{% translate "Not built" %}</span></td>
                                     {% endif %}
                                 </tr>
                             {% endfor %}
                         </tbody>
                     </table>
+                    <p class="text-body-secondary small mb-0">{% translate "New kills: stored since the month was built, counted per character. The running and the previous month are built again every night." %}</p>
                 </div>
             </div>
         </div>

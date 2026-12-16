@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 21:02+0000\n"
+"POT-Creation-Date: 2026-12-16 21:38+0000\n"
 "Language: ko_KR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,282 +14,282 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:43 review.py:146
+#: review.py:48 review.py:151
 msgid "ISK earned"
 msgstr "번 ISK"
 
-#: review.py:43
+#: review.py:48
 msgid "Top sources"
 msgstr "주요 수입원"
 
-#: review.py:44
+#: review.py:49
 msgid "ISK spent"
 msgstr "쓴 ISK"
 
-#: review.py:44
+#: review.py:49
 msgid "Top expenses"
 msgstr "주요 지출"
 
-#: review.py:47
+#: review.py:52
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:48 review.py:148
+#: review.py:53 review.py:153
 msgid "Ratting ISK"
 msgstr "Ratting ISK"
 
-#: review.py:48
+#: review.py:53
 msgid "NPCs killed"
 msgstr "처치한 NPC"
 
-#: review.py:49
+#: review.py:54
 msgid "Favourite NPCs"
 msgstr "가장 많이 잡은 NPC"
 
-#: review.py:53
+#: review.py:58
 msgid "Missions and daily goals"
 msgstr "미션과 일일 목표"
 
-#: review.py:55 review.py:159
+#: review.py:60 review.py:164
 msgid "Missions"
 msgstr "미션"
 
-#: review.py:56
+#: review.py:61
 msgid "Mission ISK"
 msgstr "미션 ISK"
 
-#: review.py:57 review.py:160
+#: review.py:62 review.py:165
 msgid "Daily goals"
 msgstr "일일 목표"
 
-#: review.py:58
+#: review.py:63
 msgid "Daily goal ISK"
 msgstr "일일 목표 ISK"
 
-#: review.py:63 review.py:192
+#: review.py:68 review.py:203
 msgid "Mining"
 msgstr "채굴"
 
-#: review.py:64
+#: review.py:69
 msgid "Value at today's prices"
 msgstr "오늘 시세 기준 가치"
 
-#: review.py:64
+#: review.py:69
 msgid "Volume"
 msgstr "부피"
 
-#: review.py:65
+#: review.py:70
 msgid "Top ores"
 msgstr "주요 광석"
 
-#: review.py:67
+#: review.py:72
 msgid "Skills"
 msgstr "스킬"
 
-#: review.py:67 review.py:150
+#: review.py:72 review.py:155
 msgid "Skill points gained"
 msgstr "획득한 스킬 포인트"
 
-#: review.py:70 review.py:193
+#: review.py:75 review.py:204
 msgid "Industry"
 msgstr "산업"
 
-#: review.py:71
+#: review.py:76
 msgid "Jobs"
 msgstr "작업"
 
-#: review.py:71
+#: review.py:76
 msgid "Runs"
 msgstr "런"
 
-#: review.py:72
+#: review.py:77
 msgid "Top products (runs)"
 msgstr "주요 생산품 (런)"
 
-#: review.py:76 review.py:194
+#: review.py:81 review.py:205
 msgid "Trade"
 msgstr "거래"
 
-#: review.py:78 review.py:157
+#: review.py:83 review.py:162
 msgid "Sold"
 msgstr "판매"
 
-#: review.py:79 review.py:158
+#: review.py:84 review.py:163
 msgid "Bought"
 msgstr "구매"
 
-#: review.py:80
+#: review.py:85
 msgid "Sales tax"
 msgstr "판매세"
 
-#: review.py:81
+#: review.py:86
 msgid "Broker fees"
 msgstr "중개 수수료"
 
-#: review.py:86
+#: review.py:91
 msgid "Ansiblex"
 msgstr "Ansiblex"
 
-#: review.py:87
+#: review.py:92
 msgid "Jumps"
 msgstr "점프"
 
-#: review.py:87
+#: review.py:92
 msgid "Fees"
 msgstr "수수료"
 
-#: review.py:88
+#: review.py:93
 msgid "Favourite routes"
 msgstr "자주 이용한 경로"
 
-#: review.py:92 review.py:93
+#: review.py:97 review.py:98
 msgid "Contracts"
 msgstr "계약"
 
-#: review.py:93
+#: review.py:98
 msgid "Contract ISK"
 msgstr "계약 ISK"
 
-#: review.py:94
+#: review.py:99
 msgid "By type"
 msgstr "유형별"
 
-#: review.py:99 review.py:175
+#: review.py:104 review.py:186
 msgid "PvP"
 msgstr "PvP"
 
-#: review.py:101
+#: review.py:106
 msgid "Kills"
 msgstr "킬"
 
-#: review.py:102 review.py:152
+#: review.py:107 review.py:157
 msgid "Solo kills"
 msgstr "솔로 킬"
 
-#: review.py:103
+#: review.py:108
 msgid "Losses"
 msgstr "손실"
 
-#: review.py:104 review.py:153
+#: review.py:109 review.py:158
 msgid "ISK destroyed"
 msgstr "파괴한 ISK"
 
-#: review.py:105
+#: review.py:110
 msgid "ISK lost"
 msgstr "잃은 ISK"
 
-#: review.py:107
+#: review.py:112
 msgid "Favourite ships"
 msgstr "자주 탄 함선"
 
-#: review.py:107
+#: review.py:112
 msgid "Favourite weapons"
 msgstr "자주 쓴 무기"
 
-#: review.py:112
+#: review.py:117
 msgid "Activity"
 msgstr "활동"
 
-#: review.py:113
+#: review.py:118
 msgid "Active days"
 msgstr "활동한 날"
 
-#: review.py:113 review.py:162
+#: review.py:118 review.py:167
 msgid "Active hours"
 msgstr "활동 시간"
 
-#: review.py:120
+#: review.py:125
 msgid "Biggest kill"
 msgstr "최대 킬"
 
-#: review.py:121
+#: review.py:126
 msgid "Biggest loss"
 msgstr "최대 손실"
 
-#: review.py:122
+#: review.py:127
 msgid "Biggest purchase"
 msgstr "최대 구매"
 
-#: review.py:123
+#: review.py:128
 msgid "Biggest sale"
 msgstr "최대 판매"
 
-#: review.py:126
+#: review.py:131
 msgid "Most ships lost of one type"
 msgstr "동일 함선 최다 손실"
 
-#: review.py:129
+#: review.py:134
 msgid "Most NPCs in a day"
 msgstr "하루 최다 NPC"
 
-#: review.py:130
+#: review.py:135
 msgid "Most NPCs in one tick"
 msgstr "한 틱 최다 NPC"
 
-#: review.py:131
+#: review.py:136
 msgid "Biggest bounty tick"
 msgstr "최대 바운티 틱"
 
-#: review.py:147
+#: review.py:152
 msgid "Insurance payouts"
 msgstr "보험금"
 
-#: review.py:149
+#: review.py:154
 msgid "Mining value"
 msgstr "채굴 가치"
 
-#: review.py:151
+#: review.py:156
 msgid "PvP kills"
 msgstr "PvP 킬"
 
-#: review.py:154
+#: review.py:159
 msgid "Industry runs"
 msgstr "산업 런"
 
-#: review.py:155
+#: review.py:160
 msgid "Spent on manufacturing"
 msgstr "제조 지출"
 
-#: review.py:156
+#: review.py:161
 msgid "Spent on reactions"
 msgstr "반응 지출"
 
-#: review.py:161
+#: review.py:166
 msgid "Ansiblex jumps"
 msgstr "Ansiblex 점프"
 
-#: review.py:167 review.py:355
+#: review.py:178 review.py:366
 msgid "Longest streak"
 msgstr "최장 연속 활동"
 
-#: review.py:188
+#: review.py:199
 msgid "PvE"
 msgstr "PvE"
 
-#: review.py:195
+#: review.py:206
 msgid "General"
 msgstr "일반"
 
-#: review.py:355 review.py:503
+#: review.py:366 review.py:533
 msgid "day"
 msgid_plural "days"
 msgstr[0] "일"
 
-#: review.py:359
+#: review.py:370
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "시간"
 
-#: review.py:360
+#: review.py:371
 msgid "Most active month"
 msgstr "가장 활발한 달"
 
-#: review.py:372 review.py:514
+#: review.py:383 review.py:534
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 
-#: review.py:399
+#: review.py:410
 msgid "Other Ansiblexes"
 msgstr "기타 Ansiblex"
 
@@ -330,15 +330,15 @@ msgstr ""
 msgid "Public"
 msgstr "공개"
 
-#: templates/eos_wrapped/ranking.html:44
+#: templates/eos_wrapped/ranking.html:46
 msgid "Anonymous"
 msgstr "익명"
 
-#: templates/eos_wrapped/ranking.html:46 templates/eos_wrapped/ranking.html:50
+#: templates/eos_wrapped/ranking.html:48 templates/eos_wrapped/ranking.html:52
 msgid "You"
 msgstr "나"
 
-#: templates/eos_wrapped/ranking.html:68
+#: templates/eos_wrapped/ranking.html:70
 msgid "Nobody yet."
 msgstr "아직 아무도 없습니다."
 
@@ -456,7 +456,7 @@ msgstr "일시 중지"
 msgid "until %(until)s"
 msgstr "%(until)s까지"
 
-#: templates/eos_wrapped/status.html:45 templates/eos_wrapped/status.html:86
+#: templates/eos_wrapped/status.html:45 templates/eos_wrapped/status.html:94
 msgid "Running"
 msgstr "실행 중"
 
@@ -480,102 +480,161 @@ msgstr "시작"
 msgid "Characters up to date"
 msgstr "최신 Character"
 
-#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:184
+#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:206
 msgid "Characters missing"
 msgstr "누락된 Character"
 
-#: templates/eos_wrapped/status.html:75
+#: templates/eos_wrapped/status.html:77
+#, python-format
+msgid ""
+"Run needed: the kills of %(number)s character were stored by an older "
+"version and are incomplete."
+msgid_plural ""
+"Run needed: the kills of %(number)s characters were stored by an older "
+"version and are incomplete."
+msgstr[0] ""
+"실행 필요: Character %(number)s개의 킬이 이전 버전에서 저장되어 불완전합니다."
+
+#: templates/eos_wrapped/status.html:78
+msgid "The nightly run completes them too. Rebuild only after it."
+msgstr "야간 실행에서도 보완됩니다. 그 후에만 다시 생성하세요."
+
+#: templates/eos_wrapped/status.html:81
+msgid "No stored kills from an older version."
+msgstr "이전 버전에서 저장된 킬이 없습니다."
+
+#: templates/eos_wrapped/status.html:83
 msgid "Up to date: fetched since the latest run started."
 msgstr "최신: 마지막 실행이 시작된 이후에 가져온 항목입니다."
 
-#: templates/eos_wrapped/status.html:83
+#: templates/eos_wrapped/status.html:91
 msgid "Snapshots"
 msgstr "스냅샷"
 
-#: templates/eos_wrapped/status.html:86 templates/eos_wrapped/status.html:244
-#: templates/eos_wrapped/status.html:252
+#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:266
+#: templates/eos_wrapped/status.html:274
 #, python-format
 msgid "Rebuild %(year)s"
 msgstr "%(year)s 다시 생성"
 
-#: templates/eos_wrapped/status.html:93
+#: templates/eos_wrapped/status.html:100
+#, python-format
+msgid ""
+"Rebuild needed: %(count)s month is not built or was built by an older "
+"version."
+msgid_plural ""
+"Rebuild needed: %(count)s months are not built or were built by an older "
+"version."
+msgstr[0] ""
+"다시 생성 필요: %(count)s개월이 생성되지 않았거나 이전 버전에서 생성되었습니"
+"다."
+
+#: templates/eos_wrapped/status.html:104
+msgid ""
+"No rebuild needed for this version, but kills have arrived in closed months "
+"since they were built. With many of them a rebuild is worth it."
+msgstr ""
+"이 버전 때문에 다시 생성할 필요는 없지만, 마감된 달이 생성된 이후 킬이 추가되"
+"었습니다. 추가된 킬이 많다면 다시 생성하는 것이 좋습니다."
+
+#: templates/eos_wrapped/status.html:107
+msgid "No rebuild needed."
+msgstr "다시 생성할 필요가 없습니다."
+
+#: templates/eos_wrapped/status.html:112
 msgid "Month"
 msgstr "월"
 
-#: templates/eos_wrapped/status.html:94
+#: templates/eos_wrapped/status.html:113
 msgid "Rows"
 msgstr "행"
 
-#: templates/eos_wrapped/status.html:95
+#: templates/eos_wrapped/status.html:114
+msgid "New kills"
+msgstr "새 킬"
+
+#: templates/eos_wrapped/status.html:115
 msgid "Built"
 msgstr "생성 시각"
 
-#: templates/eos_wrapped/status.html:106
+#: templates/eos_wrapped/status.html:125
+msgid "Older version"
+msgstr "이전 버전"
+
+#: templates/eos_wrapped/status.html:127
 msgid "Not built"
 msgstr "생성 안 됨"
 
-#: templates/eos_wrapped/status.html:118
+#: templates/eos_wrapped/status.html:133
+msgid ""
+"New kills: stored since the month was built, counted per character. The "
+"running and the previous month are built again every night."
+msgstr ""
+"새 킬: 해당 달이 생성된 이후 저장된 킬이며 Character별로 셉니다. 이번 달과 지"
+"난달은 매일 밤 다시 생성됩니다."
+
+#: templates/eos_wrapped/status.html:140
 msgid "Years"
 msgstr "연도 목록"
 
-#: templates/eos_wrapped/status.html:123
+#: templates/eos_wrapped/status.html:145
 msgid "Year"
 msgstr "연도"
 
-#: templates/eos_wrapped/status.html:124
+#: templates/eos_wrapped/status.html:146
 msgid "Months built"
 msgstr "생성된 달 수"
 
-#: templates/eos_wrapped/status.html:125
+#: templates/eos_wrapped/status.html:147
 msgid "Access"
 msgstr "접근"
 
-#: templates/eos_wrapped/status.html:136
+#: templates/eos_wrapped/status.html:158
 msgid "Active"
 msgstr "활성"
 
-#: templates/eos_wrapped/status.html:138
+#: templates/eos_wrapped/status.html:160
 msgid "Inactive"
 msgstr "비활성"
 
-#: templates/eos_wrapped/status.html:145
+#: templates/eos_wrapped/status.html:167
 msgid "Deactivate"
 msgstr "비활성화"
 
-#: templates/eos_wrapped/status.html:145
+#: templates/eos_wrapped/status.html:167
 msgid "Activate"
 msgstr "활성화"
 
-#: templates/eos_wrapped/status.html:153
+#: templates/eos_wrapped/status.html:175
 msgid "An inactive year opens only for those who can see this page."
 msgstr "비활성 연도는 이 페이지를 볼 수 있는 사람만 열 수 있습니다."
 
-#: templates/eos_wrapped/status.html:160
+#: templates/eos_wrapped/status.html:182
 msgid "Last errors"
 msgstr "최근 오류"
 
-#: templates/eos_wrapped/status.html:175 templates/eos_wrapped/status.html:205
+#: templates/eos_wrapped/status.html:197 templates/eos_wrapped/status.html:227
 msgid "None."
 msgstr "없음."
 
-#: templates/eos_wrapped/status.html:188
+#: templates/eos_wrapped/status.html:210
 msgid "Fetch missing"
 msgstr "누락 항목 가져오기"
 
-#: templates/eos_wrapped/status.html:201
+#: templates/eos_wrapped/status.html:223
 #, python-format
 msgid "The first %(count)s only."
 msgstr "처음 %(count)s개만 표시합니다."
 
-#: templates/eos_wrapped/status.html:216
+#: templates/eos_wrapped/status.html:238
 msgid "Public rankings"
 msgstr "공개 순위"
 
-#: templates/eos_wrapped/status.html:217
+#: templates/eos_wrapped/status.html:239
 msgid "Save"
 msgstr "저장"
 
-#: templates/eos_wrapped/status.html:235
+#: templates/eos_wrapped/status.html:257
 msgid ""
 "A public category lists every player by name, in every year, whether they "
 "shared their review or not. The reviews themselves stay private."
@@ -583,11 +642,11 @@ msgstr ""
 "공개 부문에는 연말 결산 공유 여부와 관계없이 모든 연도에서 모든 플레이어의 이"
 "름이 표시됩니다. 연말 결산 자체는 비공개로 유지됩니다."
 
-#: templates/eos_wrapped/status.html:245 templates/eos_wrapped/status.html:251
+#: templates/eos_wrapped/status.html:267 templates/eos_wrapped/status.html:273
 msgid "Cancel"
 msgstr "취소"
 
-#: templates/eos_wrapped/status.html:248
+#: templates/eos_wrapped/status.html:270
 msgid ""
 "Every month listed is built again and overwritten, closed ones too. Players "
 "who have left the alliance since, and wallet entries corptools has purged "
@@ -597,41 +656,41 @@ msgstr ""
 "Alliance를 떠난 플레이어와 corptools가 삭제한 지갑 기록은 해당 달에서 영구히 "
 "사라집니다."
 
-#: views.py:72
+#: views.py:81
 msgid "No year is active at the moment."
 msgstr "현재 활성화된 연도가 없습니다."
 
-#: views.py:177
+#: views.py:197
 msgid "This job is already running."
 msgstr "이 작업은 이미 실행 중입니다."
 
-#: views.py:182
+#: views.py:202
 msgid "The job could not be started: the task queue does not answer."
 msgstr "작업을 시작할 수 없습니다. 작업 대기열이 응답하지 않습니다."
 
-#: views.py:184
+#: views.py:204
 msgid "The job is queued. Reload this page to follow it."
 msgstr ""
 "작업이 대기열에 추가되었습니다. 진행 상황을 보려면 이 페이지를 새로 고치세요."
 
-#: views.py:196
+#: views.py:216
 #, python-format
 msgid "%(year)s is closed."
 msgstr "%(year)s년이 닫혔습니다."
 
-#: views.py:199
+#: views.py:219
 #, python-format
 msgid "%(year)s is open to everyone with access to Wrapped."
 msgstr "%(year)s년이 Wrapped에 접근할 수 있는 모든 사람에게 열렸습니다."
 
-#: views.py:210
+#: views.py:230
 msgid "The public rankings are saved."
 msgstr "공개 순위가 저장되었습니다."
 
-#: views.py:220
+#: views.py:240
 msgid "Your review is private again."
 msgstr "연말 결산이 다시 비공개가 되었습니다."
 
-#: views.py:223
+#: views.py:243
 msgid "Your review is shared with everyone in Auth."
 msgstr "연말 결산이 Auth의 모두와 공유되었습니다."

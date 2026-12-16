@@ -25,15 +25,17 @@
                             {% if rows %}
                                 <table class="table table-sm mb-0">
                                     <tbody>
-                                        {% for user_id, character_id, name, type_id, detail, value, unit, mine, others, killmail_id in rows %}
+                                        {% for place, user_id, character_id, name, type_id, detail, value, unit, mine, others, killmail_id in rows %}
+                                            {# the viewer's own row, further down than the best: Bootstrap's thicker line #}
+                                            {% if forloop.counter > ranked %}</tbody><tbody class="table-group-divider">{% endif %}
                                             {# table-active, not table-primary: that one stays light in dark themes, under light text #}
                                             <tr{% if mine or others.2 %} class="table-active"{% endif %}>
-                                                <td>{{ forloop.counter }}.</td>
+                                                <td>{{ place }}.</td>
                                                 {# w-100 keeps the rank and value columns as narrow as their content #}
                                                 <td class="w-100">
                                                     {# the name follows the portrait: alt text would only repeat it #}
                                                     {% if character_id %}
-                                                        <img src="{{ character_id|character_portrait_url:32 }}" class="rounded-circle me-1" width="24" height="24" alt="">
+                                                        <img src="{{ character_id|character_portrait_url:32 }}" class="rounded-circle me-1" width="24" height="24" alt="" loading="lazy">
                                                     {% endif %}
                                                     {% if user_id %}
                                                         <a href="{% url 'eos_wrapped:review' year user_id %}">{{ name }}</a>

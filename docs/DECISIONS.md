@@ -50,6 +50,9 @@ section.
 - The viewer's own rows are marked with "You" (2026-12-16), also a kill they
   were on under someone else's name. Not shared, their row still says
   "Anonymous"; showing them their own name there was offered and not chosen.
+- A viewer outside the ten best of a card sees their own row below them, with
+  its real place (2026-12-16). Without a value there is no row: showing "0" was
+  offered and not chosen.
 
 ## Icons
 

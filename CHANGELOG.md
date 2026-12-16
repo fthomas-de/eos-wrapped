@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.32] - 2026-12-16
+
+### Added
+
+- Whoever is not among the ten best of a ranking card sees their own row
+  below them, with its real place: so far only the best ten learned where
+  they stand. Only the viewer sees it, and a card they have no value in
+  stays without it. A kill listed under someone else's name counts as the
+  viewer's when they were on it.
+- The Status page says whether a zKillboard run or a rebuild is needed. Both
+  take hours, and after an update nothing told whether the stored data lacked
+  something the new version shows. *zKillboard* counts the characters whose
+  kills an older version stored without the solo mark and the victim's ship;
+  *Snapshots* marks the months an older version built and counts the kills
+  that arrived in a month after it was built. The running and the previous
+  month raise no alarm, the nightly build renews them. Needs `migrate`
+  (0008), which recognises months that already hold everything, so it asks
+  for no rebuild of its own; kills that arrived before it are not counted.
+
+### Changed
+
+- The ranking page no longer adds up the whole year on every visit, about
+  seven seconds on production, nearly all of it in the database. The values
+  of all players are cached and renewed at the end of every snapshot build,
+  the only thing that changes them, so normally no visitor waits for them.
+  Names, shares and public categories are still read on every visit: a
+  review made private is anonymous at once. The mining value follows the
+  prices once a day instead of on every visit. Needs a restart of the
+  workers: they renew the cache.
+- The portraits in the ranking load when they scroll into view, not all
+  with the page.
+
 ## [0.0.31] - 2026-12-16
 
 ### Added

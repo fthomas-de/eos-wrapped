@@ -9,6 +9,7 @@ from eve_sde.models import ItemType
 
 from allianceauth.eveonline.models import EveCharacter
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.db.models import Sum
 from django.utils.dates import MONTHS, WEEKDAYS
 from django.utils.translation import gettext_lazy as _
@@ -19,6 +20,10 @@ from eos_wrapped.models import PublicRanking, Share, Stat, ZkillKill
 ISK, M3, SP, COUNT = "ISK", "m³", "SP", ""
 TOP = 5
 RANKED = 10
+# change it whenever ranked_values() returns another shape: an update does not empty the cache
+RANKING_KEY = "eos_wrapped-ranking-{}"
+# longer than a day: the nightly build renews the values before they run out
+RANKING_TIMEOUT = 25 * 60 * 60
 
 
 class Figure(NamedTuple):
@@ -160,6 +165,12 @@ RANKINGS = {
     "daily_goals": Figure(_("Daily goals"), "daily_goals", COUNT),
     "ansiblex_jumps": Figure(_("Ansiblex jumps"), "ansiblex_jumps", COUNT),
     "active_hours": Figure(_("Active hours"), "active_hours", COUNT),
+}
+
+# {key: unit} of every ranking category except the streak; None reads "NPC"/"NPCs"
+UNITS = {
+    **{metric: unit for _label, metric, unit in RANKED_RECORDS},
+    **{key: figure.unit for key, figure in RANKINGS.items()},
 }
 
 # {key: label} of every ranking category: the keys of PublicRanking
@@ -416,7 +427,56 @@ def page(user, year, own):
     }
 
 
-def one_row_per_kill(held, shared):
+def players_on(killmail_ids):
+    """{killmail_id: {user_id}} of our players on the killers' side; alts count as their player."""
+    on_killmail = ZkillKill.objects.filter(killmail_id__in=killmail_ids, is_loss=False).values_list(
+        "killmail_id", "character_id"
+    )
+    owners = dict(
+        EveCharacter.objects.filter(
+            character_id__in={character_id for _, character_id in on_killmail}, character_ownership__isnull=False
+        ).values_list("character_id", "character_ownership__user")
+    )
+    players = defaultdict(set)
+    for killmail_id, character_id in on_killmail:
+        if character_id in owners:
+            players[killmail_id].add(owners[character_id])
+    return dict(players)
+
+
+def ranked_values(year):
+    """({key: [(value, user_id, type_id, detail, killmail_id)]}, {killmail_id: {user_id}}) of every player.
+
+    Cached for everyone: nothing in it may depend on the viewer, their
+    language or who has shared.
+    """
+    # only what the cards need, as this covers every player; add_mining() and add_skill_gain() derive theirs
+    needed = {"mining", "skill_points", *(figure.metric for figure in RANKINGS.values())}
+    by_user, _unpriced, _since = year_sums(Stat.objects.filter(metric__in=needed), year, "user")
+    records = year_records(Stat.objects.all(), year)
+    values = {
+        "active_day": [(longest_streak(days), user_id, 0, "", 0) for user_id, (days, _hours, _best) in records.items() if days]
+    }
+    for _label, metric, _unit in RANKED_RECORDS:
+        values[metric] = [
+            (value, user_id, type_id, detail, killmail_id)
+            for user_id, (_days, _hours, best) in records.items()
+            if metric in best
+            for killmail_id, type_id, detail, value in [best[metric]]
+        ]
+    for key, figure in RANKINGS.items():
+        values[key] = [
+            (value, user_id, 0, "", 0) for user_id, metrics in by_user.items() if (value := figure_value(metrics, figure))
+        ]
+    return values, players_on({row[-1] for row in values["pvp_biggest_kill"]})
+
+
+def cache_ranking(year):
+    """Renew the values behind the ranking, so that no visitor waits for them after a build."""
+    cache.set(RANKING_KEY.format(year), ranked_values(year), RANKING_TIMEOUT)
+
+
+def one_row_per_kill(held, shared, on_killmail):
     """(the rows of `held` with each kill once, {its player: the other players on the killmail}).
 
     The row goes to someone who shared, if any of those whose biggest kill it is did.
@@ -424,20 +484,14 @@ def one_row_per_kill(held, shared):
     kills = defaultdict(list)
     for row in held:
         # without a killmail the player stands alone; negative, so it cannot meet a killmail's id
-        kills[row[1] or -row[0]].append(row)
-    rows = {killmail_id: max(rows, key=lambda row: (row[0] in shared, row[0])) for killmail_id, rows in kills.items()}
-    players = {killmail_id: {row[0] for row in rows} for killmail_id, rows in kills.items()}
-    # also those with a bigger kill of their own; alts count as their player
-    on_killmail = ZkillKill.objects.filter(killmail_id__in=kills, is_loss=False).values_list("killmail_id", "character_id")
-    owners = dict(
-        EveCharacter.objects.filter(
-            character_id__in={character_id for _, character_id in on_killmail}, character_ownership__isnull=False
-        ).values_list("character_id", "character_ownership__user")
-    )
-    for killmail_id, character_id in on_killmail:
-        if character_id in owners:
-            players[killmail_id].add(owners[character_id])
-    return list(rows.values()), {row[0]: players[killmail_id] - {row[0]} for killmail_id, row in rows.items()}
+        kills[row[-1] or -row[1]].append(row)
+    rows, others = [], {}
+    for killmail_id, same in kills.items():
+        row = max(same, key=lambda row: (row[1] in shared, row[1]))
+        rows.append(row)
+        # on_killmail: also those with a bigger kill of their own
+        others[row[1]] = ({other[1] for other in same} | on_killmail.get(killmail_id, set())) - {row[1]}
+    return rows, others
 
 
 def ranking(year, viewer_id):
@@ -445,19 +499,16 @@ def ranking(year, viewer_id):
 
     Everyone is ranked; whoever has not shared carries neither user,
     character nor name. A public category names everyone, but whoever has
-    not shared carries no user: their review stays closed. The last three
-    fields of a row are whether it is the viewer's own, (number, names,
-    whether the viewer is one of them) of the other players on the same kill,
-    and its killmail, 0 unless one of these players is named: zKillboard names
-    everyone on it.
+    not shared carries no user: their review stays closed. A row starts with
+    its place; a viewer further down than RANKED gets their own row after the
+    others. The last three fields of a row are whether it is the viewer's own,
+    (number, names, whether the viewer is one of them) of the other players on
+    the same kill, and its killmail, 0 unless one of these players is named:
+    zKillboard names everyone on it.
     """
+    values, on_killmail = cache.get_or_set(RANKING_KEY.format(year), lambda: ranked_values(year), RANKING_TIMEOUT)
     public = set(PublicRanking.objects.values_list("key", flat=True))
     shared = set(Share.objects.filter(year=year).values_list("user", flat=True))
-    stats = Stat.objects.all()
-    # only what the cards need, as this covers every player; add_mining() and add_skill_gain() derive theirs
-    needed = {"mining", "skill_points", *(figure.metric for figure in RANKINGS.values())}
-    by_user, _unpriced, _since = year_sums(stats.filter(metric__in=needed), year, "user")
-    records = year_records(stats, year)
     users = User.objects.all() if public else User.objects.filter(pk__in=shared)
     everyone = {
         # without a main the username, as on the review page
@@ -477,50 +528,39 @@ def ranking(year, viewer_id):
             names.append(f"{hidden} × {_('Anonymous')}")
         return len(user_ids), ", ".join(names), viewer_id in user_ids
 
-    def best_of(key, values, others=None):
-        """The rows of one card from (value, user_id, type_id, detail, unit, killmail_id)."""
-        others = others or {}
+    def unit_of(key, value):
+        if key == "active_day":
+            return ngettext("day", "days", value)
+        return ngettext("NPC", "NPCs", value) if UNITS[key] is None else UNITS[key]
+
+    def best_of(key):
+        """The rows of one card."""
+        held, others = values[key], {}
+        if key == "pvp_biggest_kill":
+            held, others = one_row_per_kill(held, shared, on_killmail)
         mains = everyone if key in public else sharing
-        best = sorted((row for row in values if row[0]), key=lambda row: row[:2], reverse=True)[:RANKED]
+        places = list(enumerate(sorted(held, key=lambda row: row[:2], reverse=True), 1))
+        # the first one: a kill among the best under someone else's name is the viewer's too
+        own = next((row for row in places if viewer_id in {row[1][1], *others.get(row[1][1], ())}), None)
+        best = places[:RANKED]
+        if own and own[0] > RANKED:
+            best.append(own)
         return [
             (
+                place,
                 *mains.get(user_id, (None, None, None)),
                 type_id,
                 detail,
                 value,
-                unit,
+                unit_of(key, value),
                 user_id == viewer_id,
                 named(others.get(user_id), mains),
                 killmail_id if mains.keys() & {user_id, *others.get(user_id, ())} else 0,
             )
-            for value, user_id, type_id, detail, unit, killmail_id in best
+            for place, (value, user_id, type_id, detail, killmail_id) in best
         ]
 
-    streaks = ((longest_streak(days), user_id) for user_id, (days, _hours, _best) in records.items())
-    rows = {
-        "active_day": best_of(
-            "active_day",
-            ((streak, user_id, 0, "", ngettext("day", "days", streak), 0) for streak, user_id in streaks),
-        )
-    }
-    for _label, metric, unit in RANKED_RECORDS:
-        held = [(user_id, *best[metric]) for user_id, (_days, _hours, best) in records.items() if metric in best]
-        others = None
-        if metric == "pvp_biggest_kill":
-            held, others = one_row_per_kill(held, shared)
-        rows[metric] = best_of(
-            metric,
-            (
-                (value, user_id, type_id, detail, ngettext("NPC", "NPCs", value) if unit is None else unit, killmail_id)
-                for user_id, killmail_id, type_id, detail, value in held
-            ),
-            others,
-        )
-    for key, figure in RANKINGS.items():
-        rows[key] = best_of(
-            key, ((figure_value(metrics, figure), user_id, 0, "", figure.unit, 0) for user_id, metrics in by_user.items())
-        )
     return [
-        (title, colour, [(LABELS[key], ICONS[key], rows[key], key in public) for key in keys])
+        (title, colour, [(LABELS[key], ICONS[key], best_of(key), key in public) for key in keys])
         for title, colour, keys in THEMES
     ]

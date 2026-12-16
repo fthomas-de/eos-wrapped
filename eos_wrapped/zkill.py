@@ -1,12 +1,13 @@
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from time import sleep
 
 import requests
-from django.db.models import Max
+from django.db.models import F, Max
 from django.utils.dateparse import parse_datetime
 
 from eos_wrapped import __version__
-from eos_wrapped.models import ZkillKill
+from eos_wrapped.models import SnapshotMonth, ZkillKill
 
 URL = "https://zkillboard.com/api/characterID/{}/page/{}/"
 # zKillboard asks for a User-Agent naming the project; requests sends gzip by itself
@@ -67,9 +68,19 @@ def fetch_character(character_id):
         if len(rows) < page * PAGE_SIZE or rows[-1].killed_at < since:
             break
     # all pages first: a failed page stores nothing, so the next run starts from the same point
+    rows = [row for row in rows if row.killed_at >= since]
+    had = set(
+        ZkillKill.objects.filter(character_id=character_id, killed_at__gte=since, solo__isnull=False).values_list(
+            "killmail_id", flat=True
+        )
+    )
     ZkillKill.objects.bulk_create(
-        [r for r in rows if r.killed_at >= since],
+        rows,
         batch_size=1000,
         update_conflicts=True,
         update_fields=["victim_ship_type_id", "solo"],
     )
+    # for the Status page: months already built miss these until they are built again
+    late = Counter((row.killed_at.year, row.killed_at.month) for row in rows if row.killmail_id not in had)
+    for (year, month), count in late.items():
+        SnapshotMonth.objects.filter(year=year, month=month).update(late_kills=F("late_kills") + count)

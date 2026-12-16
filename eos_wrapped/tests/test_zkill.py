@@ -5,7 +5,7 @@ import requests
 
 from django.test import TestCase
 
-from eos_wrapped.models import ZkillKill
+from eos_wrapped.models import SnapshotMonth, ZkillKill
 from eos_wrapped.zkill import fetch_character
 
 ME = 1001
@@ -119,6 +119,24 @@ class FetchCharacterTest(TestCase):
         self.assertEqual(
             dict(ZkillKill.objects.values_list("killmail_id", "solo")), {8: False, 9: False, 10: False, 11: True}
         )
+
+    def test_counts_new_and_completed_killmails_for_the_months_already_built(self, get, sleep):
+        for month in (4, 5):
+            SnapshotMonth.objects.create(year=2026, month=month, rows=1, late_kills=1)
+        # stored before solo was
+        ZkillKill.objects.create(
+            killmail_id=2, killmail_hash="h", character_id=ME, is_loss=False, value=1,
+            killed_at=datetime(2026, 5, 2, tzinfo=timezone.utc),
+        )
+        # June is not built yet
+        get.return_value = response(data=[killmail(4, "06-01"), killmail(3, "05-30"), killmail(2, "05-02"), killmail(1, "04-30")])
+
+        fetch_character(ME)
+        self.assertEqual(dict(SnapshotMonth.objects.values_list("month", "late_kills")), {4: 2, 5: 3})
+
+        # the next night brings the last week again: nothing new
+        fetch_character(ME)
+        self.assertEqual(dict(SnapshotMonth.objects.values_list("month", "late_kills")), {4: 2, 5: 3})
 
     def test_waits_and_retries_once_when_rate_limited(self, get, sleep):
         get.side_effect = [response(429, headers={"Retry-After": "3"}), response(data=[killmail(1, "05-01")])]

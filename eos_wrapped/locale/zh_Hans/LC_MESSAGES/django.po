@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 21:02+0000\n"
+"POT-Creation-Date: 2026-12-16 21:38+0000\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,282 +14,282 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:43 review.py:146
+#: review.py:48 review.py:151
 msgid "ISK earned"
 msgstr "赚取的 ISK"
 
-#: review.py:43
+#: review.py:48
 msgid "Top sources"
 msgstr "主要收入来源"
 
-#: review.py:44
+#: review.py:49
 msgid "ISK spent"
 msgstr "花费的 ISK"
 
-#: review.py:44
+#: review.py:49
 msgid "Top expenses"
 msgstr "主要支出"
 
-#: review.py:47
+#: review.py:52
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:48 review.py:148
+#: review.py:53 review.py:153
 msgid "Ratting ISK"
 msgstr "Ratting ISK"
 
-#: review.py:48
+#: review.py:53
 msgid "NPCs killed"
 msgstr "击杀的 NPC"
 
-#: review.py:49
+#: review.py:54
 msgid "Favourite NPCs"
 msgstr "最常击杀的 NPC"
 
-#: review.py:53
+#: review.py:58
 msgid "Missions and daily goals"
 msgstr "任务与每日目标"
 
-#: review.py:55 review.py:159
+#: review.py:60 review.py:164
 msgid "Missions"
 msgstr "任务"
 
-#: review.py:56
+#: review.py:61
 msgid "Mission ISK"
 msgstr "任务 ISK"
 
-#: review.py:57 review.py:160
+#: review.py:62 review.py:165
 msgid "Daily goals"
 msgstr "每日目标"
 
-#: review.py:58
+#: review.py:63
 msgid "Daily goal ISK"
 msgstr "每日目标 ISK"
 
-#: review.py:63 review.py:192
+#: review.py:68 review.py:203
 msgid "Mining"
 msgstr "采矿"
 
-#: review.py:64
+#: review.py:69
 msgid "Value at today's prices"
 msgstr "按今日价格计算的价值"
 
-#: review.py:64
+#: review.py:69
 msgid "Volume"
 msgstr "体积"
 
-#: review.py:65
+#: review.py:70
 msgid "Top ores"
 msgstr "主要矿石"
 
-#: review.py:67
+#: review.py:72
 msgid "Skills"
 msgstr "技能"
 
-#: review.py:67 review.py:150
+#: review.py:72 review.py:155
 msgid "Skill points gained"
 msgstr "获得的技能点"
 
-#: review.py:70 review.py:193
+#: review.py:75 review.py:204
 msgid "Industry"
 msgstr "工业"
 
-#: review.py:71
+#: review.py:76
 msgid "Jobs"
 msgstr "作业"
 
-#: review.py:71
+#: review.py:76
 msgid "Runs"
 msgstr "流程数"
 
-#: review.py:72
+#: review.py:77
 msgid "Top products (runs)"
 msgstr "主要产品（流程数）"
 
-#: review.py:76 review.py:194
+#: review.py:81 review.py:205
 msgid "Trade"
 msgstr "交易"
 
-#: review.py:78 review.py:157
+#: review.py:83 review.py:162
 msgid "Sold"
 msgstr "卖出"
 
-#: review.py:79 review.py:158
+#: review.py:84 review.py:163
 msgid "Bought"
 msgstr "买入"
 
-#: review.py:80
+#: review.py:85
 msgid "Sales tax"
 msgstr "销售税"
 
-#: review.py:81
+#: review.py:86
 msgid "Broker fees"
 msgstr "中介费"
 
-#: review.py:86
+#: review.py:91
 msgid "Ansiblex"
 msgstr "Ansiblex"
 
-#: review.py:87
+#: review.py:92
 msgid "Jumps"
 msgstr "跳跃"
 
-#: review.py:87
+#: review.py:92
 msgid "Fees"
 msgstr "费用"
 
-#: review.py:88
+#: review.py:93
 msgid "Favourite routes"
 msgstr "最常用的路线"
 
-#: review.py:92 review.py:93
+#: review.py:97 review.py:98
 msgid "Contracts"
 msgstr "合同"
 
-#: review.py:93
+#: review.py:98
 msgid "Contract ISK"
 msgstr "合同 ISK"
 
-#: review.py:94
+#: review.py:99
 msgid "By type"
 msgstr "按类型"
 
-#: review.py:99 review.py:175
+#: review.py:104 review.py:186
 msgid "PvP"
 msgstr "PvP"
 
-#: review.py:101
+#: review.py:106
 msgid "Kills"
 msgstr "击杀"
 
-#: review.py:102 review.py:152
+#: review.py:107 review.py:157
 msgid "Solo kills"
 msgstr "单人击杀"
 
-#: review.py:103
+#: review.py:108
 msgid "Losses"
 msgstr "损失"
 
-#: review.py:104 review.py:153
+#: review.py:109 review.py:158
 msgid "ISK destroyed"
 msgstr "摧毁的 ISK"
 
-#: review.py:105
+#: review.py:110
 msgid "ISK lost"
 msgstr "损失的 ISK"
 
-#: review.py:107
+#: review.py:112
 msgid "Favourite ships"
 msgstr "最常用的舰船"
 
-#: review.py:107
+#: review.py:112
 msgid "Favourite weapons"
 msgstr "最常用的武器"
 
-#: review.py:112
+#: review.py:117
 msgid "Activity"
 msgstr "活跃度"
 
-#: review.py:113
+#: review.py:118
 msgid "Active days"
 msgstr "活跃天数"
 
-#: review.py:113 review.py:162
+#: review.py:118 review.py:167
 msgid "Active hours"
 msgstr "活跃小时数"
 
-#: review.py:120
+#: review.py:125
 msgid "Biggest kill"
 msgstr "最大击杀"
 
-#: review.py:121
+#: review.py:126
 msgid "Biggest loss"
 msgstr "最大损失"
 
-#: review.py:122
+#: review.py:127
 msgid "Biggest purchase"
 msgstr "最大买入"
 
-#: review.py:123
+#: review.py:128
 msgid "Biggest sale"
 msgstr "最大卖出"
 
-#: review.py:126
+#: review.py:131
 msgid "Most ships lost of one type"
 msgstr "同型舰船最多损失"
 
-#: review.py:129
+#: review.py:134
 msgid "Most NPCs in a day"
 msgstr "单日最多 NPC"
 
-#: review.py:130
+#: review.py:135
 msgid "Most NPCs in one tick"
 msgstr "单次 tick 最多 NPC"
 
-#: review.py:131
+#: review.py:136
 msgid "Biggest bounty tick"
 msgstr "最大赏金 tick"
 
-#: review.py:147
+#: review.py:152
 msgid "Insurance payouts"
 msgstr "保险赔付"
 
-#: review.py:149
+#: review.py:154
 msgid "Mining value"
 msgstr "采矿价值"
 
-#: review.py:151
+#: review.py:156
 msgid "PvP kills"
 msgstr "PvP 击杀"
 
-#: review.py:154
+#: review.py:159
 msgid "Industry runs"
 msgstr "工业流程数"
 
-#: review.py:155
+#: review.py:160
 msgid "Spent on manufacturing"
 msgstr "制造支出"
 
-#: review.py:156
+#: review.py:161
 msgid "Spent on reactions"
 msgstr "反应支出"
 
-#: review.py:161
+#: review.py:166
 msgid "Ansiblex jumps"
 msgstr "Ansiblex 跳跃"
 
-#: review.py:167 review.py:355
+#: review.py:178 review.py:366
 msgid "Longest streak"
 msgstr "最长连续活跃"
 
-#: review.py:188
+#: review.py:199
 msgid "PvE"
 msgstr "PvE"
 
-#: review.py:195
+#: review.py:206
 msgid "General"
 msgstr "综合"
 
-#: review.py:355 review.py:503
+#: review.py:366 review.py:533
 msgid "day"
 msgid_plural "days"
 msgstr[0] "天"
 
-#: review.py:359
+#: review.py:370
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "小时"
 
-#: review.py:360
+#: review.py:371
 msgid "Most active month"
 msgstr "最活跃月份"
 
-#: review.py:372 review.py:514
+#: review.py:383 review.py:534
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 
-#: review.py:399
+#: review.py:410
 msgid "Other Ansiblexes"
 msgstr "其他 Ansiblex"
 
@@ -330,15 +330,15 @@ msgstr ""
 msgid "Public"
 msgstr "公开"
 
-#: templates/eos_wrapped/ranking.html:44
+#: templates/eos_wrapped/ranking.html:46
 msgid "Anonymous"
 msgstr "匿名"
 
-#: templates/eos_wrapped/ranking.html:46 templates/eos_wrapped/ranking.html:50
+#: templates/eos_wrapped/ranking.html:48 templates/eos_wrapped/ranking.html:52
 msgid "You"
 msgstr "你"
 
-#: templates/eos_wrapped/ranking.html:68
+#: templates/eos_wrapped/ranking.html:70
 msgid "Nobody yet."
 msgstr "暂时还没有人。"
 
@@ -456,7 +456,7 @@ msgstr "已暂停"
 msgid "until %(until)s"
 msgstr "直到 %(until)s"
 
-#: templates/eos_wrapped/status.html:45 templates/eos_wrapped/status.html:86
+#: templates/eos_wrapped/status.html:45 templates/eos_wrapped/status.html:94
 msgid "Running"
 msgstr "运行中"
 
@@ -480,102 +480,158 @@ msgstr "开始"
 msgid "Characters up to date"
 msgstr "已更新的 Character"
 
-#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:184
+#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:206
 msgid "Characters missing"
 msgstr "缺失的 Character"
 
-#: templates/eos_wrapped/status.html:75
+#: templates/eos_wrapped/status.html:77
+#, python-format
+msgid ""
+"Run needed: the kills of %(number)s character were stored by an older "
+"version and are incomplete."
+msgid_plural ""
+"Run needed: the kills of %(number)s characters were stored by an older "
+"version and are incomplete."
+msgstr[0] "需要运行：%(number)s 个 Character 的击杀由旧版本保存，数据不完整。"
+
+#: templates/eos_wrapped/status.html:78
+msgid "The nightly run completes them too. Rebuild only after it."
+msgstr "夜间运行也会补全这些数据。请在其完成后再重新生成。"
+
+#: templates/eos_wrapped/status.html:81
+msgid "No stored kills from an older version."
+msgstr "没有由旧版本保存的击杀。"
+
+#: templates/eos_wrapped/status.html:83
 msgid "Up to date: fetched since the latest run started."
 msgstr "已更新：自上次运行开始后已获取。"
 
-#: templates/eos_wrapped/status.html:83
+#: templates/eos_wrapped/status.html:91
 msgid "Snapshots"
 msgstr "快照"
 
-#: templates/eos_wrapped/status.html:86 templates/eos_wrapped/status.html:244
-#: templates/eos_wrapped/status.html:252
+#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:266
+#: templates/eos_wrapped/status.html:274
 #, python-format
 msgid "Rebuild %(year)s"
 msgstr "重新生成 %(year)s"
 
-#: templates/eos_wrapped/status.html:93
+#: templates/eos_wrapped/status.html:100
+#, python-format
+msgid ""
+"Rebuild needed: %(count)s month is not built or was built by an older "
+"version."
+msgid_plural ""
+"Rebuild needed: %(count)s months are not built or were built by an older "
+"version."
+msgstr[0] "需要重新生成：%(count)s 个月尚未生成或由旧版本生成。"
+
+#: templates/eos_wrapped/status.html:104
+msgid ""
+"No rebuild needed for this version, but kills have arrived in closed months "
+"since they were built. With many of them a rebuild is worth it."
+msgstr ""
+"此版本无需重新生成，但已结束的月份在生成之后又新增了击杀。如果数量较多，建议"
+"重新生成。"
+
+#: templates/eos_wrapped/status.html:107
+msgid "No rebuild needed."
+msgstr "无需重新生成。"
+
+#: templates/eos_wrapped/status.html:112
 msgid "Month"
 msgstr "月份"
 
-#: templates/eos_wrapped/status.html:94
+#: templates/eos_wrapped/status.html:113
 msgid "Rows"
 msgstr "行数"
 
-#: templates/eos_wrapped/status.html:95
+#: templates/eos_wrapped/status.html:114
+msgid "New kills"
+msgstr "新增击杀"
+
+#: templates/eos_wrapped/status.html:115
 msgid "Built"
 msgstr "生成时间"
 
-#: templates/eos_wrapped/status.html:106
+#: templates/eos_wrapped/status.html:125
+msgid "Older version"
+msgstr "旧版本"
+
+#: templates/eos_wrapped/status.html:127
 msgid "Not built"
 msgstr "未生成"
 
-#: templates/eos_wrapped/status.html:118
+#: templates/eos_wrapped/status.html:133
+msgid ""
+"New kills: stored since the month was built, counted per character. The "
+"running and the previous month are built again every night."
+msgstr ""
+"新增击杀：在该月生成之后保存，按 Character 计数。当前月份和上个月每晚都会重新"
+"生成。"
+
+#: templates/eos_wrapped/status.html:140
 msgid "Years"
 msgstr "年份列表"
 
-#: templates/eos_wrapped/status.html:123
+#: templates/eos_wrapped/status.html:145
 msgid "Year"
 msgstr "年份"
 
-#: templates/eos_wrapped/status.html:124
+#: templates/eos_wrapped/status.html:146
 msgid "Months built"
 msgstr "已生成月数"
 
-#: templates/eos_wrapped/status.html:125
+#: templates/eos_wrapped/status.html:147
 msgid "Access"
 msgstr "访问"
 
-#: templates/eos_wrapped/status.html:136
+#: templates/eos_wrapped/status.html:158
 msgid "Active"
 msgstr "已启用"
 
-#: templates/eos_wrapped/status.html:138
+#: templates/eos_wrapped/status.html:160
 msgid "Inactive"
 msgstr "未启用"
 
-#: templates/eos_wrapped/status.html:145
+#: templates/eos_wrapped/status.html:167
 msgid "Deactivate"
 msgstr "停用"
 
-#: templates/eos_wrapped/status.html:145
+#: templates/eos_wrapped/status.html:167
 msgid "Activate"
 msgstr "启用"
 
-#: templates/eos_wrapped/status.html:153
+#: templates/eos_wrapped/status.html:175
 msgid "An inactive year opens only for those who can see this page."
 msgstr "未启用的年份只有能查看此页面的人才能打开。"
 
-#: templates/eos_wrapped/status.html:160
+#: templates/eos_wrapped/status.html:182
 msgid "Last errors"
 msgstr "最近错误"
 
-#: templates/eos_wrapped/status.html:175 templates/eos_wrapped/status.html:205
+#: templates/eos_wrapped/status.html:197 templates/eos_wrapped/status.html:227
 msgid "None."
 msgstr "无。"
 
-#: templates/eos_wrapped/status.html:188
+#: templates/eos_wrapped/status.html:210
 msgid "Fetch missing"
 msgstr "获取缺失项"
 
-#: templates/eos_wrapped/status.html:201
+#: templates/eos_wrapped/status.html:223
 #, python-format
 msgid "The first %(count)s only."
 msgstr "仅显示前 %(count)s 个。"
 
-#: templates/eos_wrapped/status.html:216
+#: templates/eos_wrapped/status.html:238
 msgid "Public rankings"
 msgstr "公开排行榜"
 
-#: templates/eos_wrapped/status.html:217
+#: templates/eos_wrapped/status.html:239
 msgid "Save"
 msgstr "保存"
 
-#: templates/eos_wrapped/status.html:235
+#: templates/eos_wrapped/status.html:257
 msgid ""
 "A public category lists every player by name, in every year, whether they "
 "shared their review or not. The reviews themselves stay private."
@@ -583,11 +639,11 @@ msgstr ""
 "公开类别会在所有年份中显示每位玩家的名字，无论其是否分享了年度回顾。年度回顾"
 "本身仍为私密。"
 
-#: templates/eos_wrapped/status.html:245 templates/eos_wrapped/status.html:251
+#: templates/eos_wrapped/status.html:267 templates/eos_wrapped/status.html:273
 msgid "Cancel"
 msgstr "取消"
 
-#: templates/eos_wrapped/status.html:248
+#: templates/eos_wrapped/status.html:270
 msgid ""
 "Every month listed is built again and overwritten, closed ones too. Players "
 "who have left the alliance since, and wallet entries corptools has purged "
@@ -596,40 +652,40 @@ msgstr ""
 "列表中的每个月都会重新生成并被覆盖，包括已结束的月份。此后离开 Alliance 的玩"
 "家以及 corptools 已清除的钱包记录将永久从中消失。"
 
-#: views.py:72
+#: views.py:81
 msgid "No year is active at the moment."
 msgstr "目前没有已启用的年份。"
 
-#: views.py:177
+#: views.py:197
 msgid "This job is already running."
 msgstr "此任务已在运行。"
 
-#: views.py:182
+#: views.py:202
 msgid "The job could not be started: the task queue does not answer."
 msgstr "无法启动任务：任务队列没有响应。"
 
-#: views.py:184
+#: views.py:204
 msgid "The job is queued. Reload this page to follow it."
 msgstr "任务已加入队列。刷新此页面即可查看进度。"
 
-#: views.py:196
+#: views.py:216
 #, python-format
 msgid "%(year)s is closed."
 msgstr "%(year)s 年已关闭。"
 
-#: views.py:199
+#: views.py:219
 #, python-format
 msgid "%(year)s is open to everyone with access to Wrapped."
 msgstr "%(year)s 年已对所有可访问 Wrapped 的人开放。"
 
-#: views.py:210
+#: views.py:230
 msgid "The public rankings are saved."
 msgstr "公开排行榜已保存。"
 
-#: views.py:220
+#: views.py:240
 msgid "Your review is private again."
 msgstr "你的年度回顾已恢复为私密。"
 
-#: views.py:223
+#: views.py:243
 msgid "Your review is shared with everyone in Auth."
 msgstr "你的年度回顾已与 Auth 中的所有人分享。"

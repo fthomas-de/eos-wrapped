@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 21:02+0000\n"
+"POT-Creation-Date: 2026-12-16 21:38+0000\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,285 +14,285 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:43 review.py:146
+#: review.py:48 review.py:151
 msgid "ISK earned"
 msgstr "ISK ganados"
 
-#: review.py:43
+#: review.py:48
 msgid "Top sources"
 msgstr "Principales ingresos"
 
-#: review.py:44
+#: review.py:49
 msgid "ISK spent"
 msgstr "ISK gastados"
 
-#: review.py:44
+#: review.py:49
 msgid "Top expenses"
 msgstr "Principales gastos"
 
-#: review.py:47
+#: review.py:52
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:48 review.py:148
+#: review.py:53 review.py:153
 msgid "Ratting ISK"
 msgstr "ISK de ratting"
 
-#: review.py:48
+#: review.py:53
 msgid "NPCs killed"
 msgstr "NPCs destruidos"
 
-#: review.py:49
+#: review.py:54
 msgid "Favourite NPCs"
 msgstr "NPCs favoritos"
 
-#: review.py:53
+#: review.py:58
 msgid "Missions and daily goals"
 msgstr "Misiones y objetivos diarios"
 
-#: review.py:55 review.py:159
+#: review.py:60 review.py:164
 msgid "Missions"
 msgstr "Misiones"
 
-#: review.py:56
+#: review.py:61
 msgid "Mission ISK"
 msgstr "ISK de misiones"
 
-#: review.py:57 review.py:160
+#: review.py:62 review.py:165
 msgid "Daily goals"
 msgstr "Objetivos diarios"
 
-#: review.py:58
+#: review.py:63
 msgid "Daily goal ISK"
 msgstr "ISK de objetivos diarios"
 
-#: review.py:63 review.py:192
+#: review.py:68 review.py:203
 msgid "Mining"
 msgstr "Minería"
 
-#: review.py:64
+#: review.py:69
 msgid "Value at today's prices"
 msgstr "Valor a precios de hoy"
 
-#: review.py:64
+#: review.py:69
 msgid "Volume"
 msgstr "Volumen"
 
-#: review.py:65
+#: review.py:70
 msgid "Top ores"
 msgstr "Menas principales"
 
-#: review.py:67
+#: review.py:72
 msgid "Skills"
 msgstr "Skills"
 
-#: review.py:67 review.py:150
+#: review.py:72 review.py:155
 msgid "Skill points gained"
 msgstr "Puntos de skill ganados"
 
-#: review.py:70 review.py:193
+#: review.py:75 review.py:204
 msgid "Industry"
 msgstr "Industria"
 
-#: review.py:71
+#: review.py:76
 msgid "Jobs"
 msgstr "Trabajos"
 
-#: review.py:71
+#: review.py:76
 msgid "Runs"
 msgstr "Runs"
 
-#: review.py:72
+#: review.py:77
 msgid "Top products (runs)"
 msgstr "Productos principales (runs)"
 
-#: review.py:76 review.py:194
+#: review.py:81 review.py:205
 msgid "Trade"
 msgstr "Comercio"
 
-#: review.py:78 review.py:157
+#: review.py:83 review.py:162
 msgid "Sold"
 msgstr "Vendido"
 
-#: review.py:79 review.py:158
+#: review.py:84 review.py:163
 msgid "Bought"
 msgstr "Comprado"
 
-#: review.py:80
+#: review.py:85
 msgid "Sales tax"
 msgstr "Impuesto de venta"
 
-#: review.py:81
+#: review.py:86
 msgid "Broker fees"
 msgstr "Comisiones de broker"
 
-#: review.py:86
+#: review.py:91
 msgid "Ansiblex"
 msgstr "Ansiblex"
 
-#: review.py:87
+#: review.py:92
 msgid "Jumps"
 msgstr "Saltos"
 
-#: review.py:87
+#: review.py:92
 msgid "Fees"
 msgstr "Tasas"
 
-#: review.py:88
+#: review.py:93
 msgid "Favourite routes"
 msgstr "Rutas favoritas"
 
-#: review.py:92 review.py:93
+#: review.py:97 review.py:98
 msgid "Contracts"
 msgstr "Contratos"
 
-#: review.py:93
+#: review.py:98
 msgid "Contract ISK"
 msgstr "ISK de contratos"
 
-#: review.py:94
+#: review.py:99
 msgid "By type"
 msgstr "Por tipo"
 
-#: review.py:99 review.py:175
+#: review.py:104 review.py:186
 msgid "PvP"
 msgstr "PvP"
 
-#: review.py:101
+#: review.py:106
 msgid "Kills"
 msgstr "Kills"
 
-#: review.py:102 review.py:152
+#: review.py:107 review.py:157
 msgid "Solo kills"
 msgstr "Kills en solitario"
 
-#: review.py:103
+#: review.py:108
 msgid "Losses"
 msgstr "Pérdidas"
 
-#: review.py:104 review.py:153
+#: review.py:109 review.py:158
 msgid "ISK destroyed"
 msgstr "ISK destruidos"
 
-#: review.py:105
+#: review.py:110
 msgid "ISK lost"
 msgstr "ISK perdidos"
 
-#: review.py:107
+#: review.py:112
 msgid "Favourite ships"
 msgstr "Naves favoritas"
 
-#: review.py:107
+#: review.py:112
 msgid "Favourite weapons"
 msgstr "Armas favoritas"
 
-#: review.py:112
+#: review.py:117
 msgid "Activity"
 msgstr "Actividad"
 
-#: review.py:113
+#: review.py:118
 msgid "Active days"
 msgstr "Días activos"
 
-#: review.py:113 review.py:162
+#: review.py:118 review.py:167
 msgid "Active hours"
 msgstr "Horas activas"
 
-#: review.py:120
+#: review.py:125
 msgid "Biggest kill"
 msgstr "Mayor kill"
 
-#: review.py:121
+#: review.py:126
 msgid "Biggest loss"
 msgstr "Mayor pérdida"
 
-#: review.py:122
+#: review.py:127
 msgid "Biggest purchase"
 msgstr "Mayor compra"
 
-#: review.py:123
+#: review.py:128
 msgid "Biggest sale"
 msgstr "Mayor venta"
 
-#: review.py:126
+#: review.py:131
 msgid "Most ships lost of one type"
 msgstr "Más naves perdidas de un mismo tipo"
 
-#: review.py:129
+#: review.py:134
 msgid "Most NPCs in a day"
 msgstr "Más NPCs en un día"
 
-#: review.py:130
+#: review.py:135
 msgid "Most NPCs in one tick"
 msgstr "Más NPCs en un tick"
 
-#: review.py:131
+#: review.py:136
 msgid "Biggest bounty tick"
 msgstr "Mayor tick de bounties"
 
-#: review.py:147
+#: review.py:152
 msgid "Insurance payouts"
 msgstr "Pagos del seguro"
 
-#: review.py:149
+#: review.py:154
 msgid "Mining value"
 msgstr "Valor de minería"
 
-#: review.py:151
+#: review.py:156
 msgid "PvP kills"
 msgstr "Kills PvP"
 
-#: review.py:154
+#: review.py:159
 msgid "Industry runs"
 msgstr "Runs de industria"
 
-#: review.py:155
+#: review.py:160
 msgid "Spent on manufacturing"
 msgstr "Gastado en fabricación"
 
-#: review.py:156
+#: review.py:161
 msgid "Spent on reactions"
 msgstr "Gastado en reacciones"
 
-#: review.py:161
+#: review.py:166
 msgid "Ansiblex jumps"
 msgstr "Saltos por Ansiblex"
 
-#: review.py:167 review.py:355
+#: review.py:178 review.py:366
 msgid "Longest streak"
 msgstr "Racha más larga"
 
-#: review.py:188
+#: review.py:199
 msgid "PvE"
 msgstr "PvE"
 
-#: review.py:195
+#: review.py:206
 msgid "General"
 msgstr "General"
 
-#: review.py:355 review.py:503
+#: review.py:366 review.py:533
 msgid "day"
 msgid_plural "days"
 msgstr[0] "día"
 msgstr[1] "días"
 
-#: review.py:359
+#: review.py:370
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "hora"
 msgstr[1] "horas"
 
-#: review.py:360
+#: review.py:371
 msgid "Most active month"
 msgstr "Mes más activo"
 
-#: review.py:372 review.py:514
+#: review.py:383 review.py:534
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 msgstr[1] "NPCs"
 
-#: review.py:399
+#: review.py:410
 msgid "Other Ansiblexes"
 msgstr "Otros Ansiblex"
 
@@ -333,15 +333,15 @@ msgstr ""
 msgid "Public"
 msgstr "Pública"
 
-#: templates/eos_wrapped/ranking.html:44
+#: templates/eos_wrapped/ranking.html:46
 msgid "Anonymous"
 msgstr "Anónimo"
 
-#: templates/eos_wrapped/ranking.html:46 templates/eos_wrapped/ranking.html:50
+#: templates/eos_wrapped/ranking.html:48 templates/eos_wrapped/ranking.html:52
 msgid "You"
 msgstr "Tú"
 
-#: templates/eos_wrapped/ranking.html:68
+#: templates/eos_wrapped/ranking.html:70
 msgid "Nobody yet."
 msgstr "Nadie todavía."
 
@@ -460,7 +460,7 @@ msgstr "En pausa"
 msgid "until %(until)s"
 msgstr "hasta las %(until)s"
 
-#: templates/eos_wrapped/status.html:45 templates/eos_wrapped/status.html:86
+#: templates/eos_wrapped/status.html:45 templates/eos_wrapped/status.html:94
 msgid "Running"
 msgstr "En curso"
 
@@ -484,102 +484,169 @@ msgstr "Iniciada"
 msgid "Characters up to date"
 msgstr "Characters al día"
 
-#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:184
+#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:206
 msgid "Characters missing"
 msgstr "Characters pendientes"
 
-#: templates/eos_wrapped/status.html:75
+#: templates/eos_wrapped/status.html:77
+#, python-format
+msgid ""
+"Run needed: the kills of %(number)s character were stored by an older "
+"version and are incomplete."
+msgid_plural ""
+"Run needed: the kills of %(number)s characters were stored by an older "
+"version and are incomplete."
+msgstr[0] ""
+"Ejecución necesaria: los kills de %(number)s Character los guardó una "
+"versión anterior y están incompletos."
+msgstr[1] ""
+"Ejecución necesaria: los kills de %(number)s Characters los guardó una "
+"versión anterior y están incompletos."
+
+#: templates/eos_wrapped/status.html:78
+msgid "The nightly run completes them too. Rebuild only after it."
+msgstr ""
+"La ejecución nocturna también los completa. Regenera solo después de ella."
+
+#: templates/eos_wrapped/status.html:81
+msgid "No stored kills from an older version."
+msgstr "No hay kills guardados por una versión anterior."
+
+#: templates/eos_wrapped/status.html:83
 msgid "Up to date: fetched since the latest run started."
 msgstr "Al día: obtenidos desde el inicio de la última ejecución."
 
-#: templates/eos_wrapped/status.html:83
+#: templates/eos_wrapped/status.html:91
 msgid "Snapshots"
 msgstr "Snapshots"
 
-#: templates/eos_wrapped/status.html:86 templates/eos_wrapped/status.html:244
-#: templates/eos_wrapped/status.html:252
+#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:266
+#: templates/eos_wrapped/status.html:274
 #, python-format
 msgid "Rebuild %(year)s"
 msgstr "Regenerar %(year)s"
 
-#: templates/eos_wrapped/status.html:93
+#: templates/eos_wrapped/status.html:100
+#, python-format
+msgid ""
+"Rebuild needed: %(count)s month is not built or was built by an older "
+"version."
+msgid_plural ""
+"Rebuild needed: %(count)s months are not built or were built by an older "
+"version."
+msgstr[0] ""
+"Hay que regenerar: %(count)s mes no está generado o lo generó una versión "
+"anterior."
+msgstr[1] ""
+"Hay que regenerar: %(count)s meses no están generados o los generó una "
+"versión anterior."
+
+#: templates/eos_wrapped/status.html:104
+msgid ""
+"No rebuild needed for this version, but kills have arrived in closed months "
+"since they were built. With many of them a rebuild is worth it."
+msgstr ""
+"Esta versión no requiere regenerar, pero han llegado kills a meses cerrados "
+"desde que se generaron. Si son muchos, vale la pena regenerar."
+
+#: templates/eos_wrapped/status.html:107
+msgid "No rebuild needed."
+msgstr "No hace falta regenerar."
+
+#: templates/eos_wrapped/status.html:112
 msgid "Month"
 msgstr "Mes"
 
-#: templates/eos_wrapped/status.html:94
+#: templates/eos_wrapped/status.html:113
 msgid "Rows"
 msgstr "Filas"
 
-#: templates/eos_wrapped/status.html:95
+#: templates/eos_wrapped/status.html:114
+msgid "New kills"
+msgstr "Kills nuevos"
+
+#: templates/eos_wrapped/status.html:115
 msgid "Built"
 msgstr "Generado"
 
-#: templates/eos_wrapped/status.html:106
+#: templates/eos_wrapped/status.html:125
+msgid "Older version"
+msgstr "Versión anterior"
+
+#: templates/eos_wrapped/status.html:127
 msgid "Not built"
 msgstr "No generado"
 
-#: templates/eos_wrapped/status.html:118
+#: templates/eos_wrapped/status.html:133
+msgid ""
+"New kills: stored since the month was built, counted per character. The "
+"running and the previous month are built again every night."
+msgstr ""
+"Kills nuevos: guardados desde que se generó el mes, contados por Character. "
+"El mes en curso y el anterior se generan de nuevo cada noche."
+
+#: templates/eos_wrapped/status.html:140
 msgid "Years"
 msgstr "Años"
 
-#: templates/eos_wrapped/status.html:123
+#: templates/eos_wrapped/status.html:145
 msgid "Year"
 msgstr "Año"
 
-#: templates/eos_wrapped/status.html:124
+#: templates/eos_wrapped/status.html:146
 msgid "Months built"
 msgstr "Meses generados"
 
-#: templates/eos_wrapped/status.html:125
+#: templates/eos_wrapped/status.html:147
 msgid "Access"
 msgstr "Acceso"
 
-#: templates/eos_wrapped/status.html:136
+#: templates/eos_wrapped/status.html:158
 msgid "Active"
 msgstr "Activo"
 
-#: templates/eos_wrapped/status.html:138
+#: templates/eos_wrapped/status.html:160
 msgid "Inactive"
 msgstr "Inactivo"
 
-#: templates/eos_wrapped/status.html:145
+#: templates/eos_wrapped/status.html:167
 msgid "Deactivate"
 msgstr "Desactivar"
 
-#: templates/eos_wrapped/status.html:145
+#: templates/eos_wrapped/status.html:167
 msgid "Activate"
 msgstr "Activar"
 
-#: templates/eos_wrapped/status.html:153
+#: templates/eos_wrapped/status.html:175
 msgid "An inactive year opens only for those who can see this page."
 msgstr "Un año inactivo solo lo pueden abrir quienes pueden ver esta página."
 
-#: templates/eos_wrapped/status.html:160
+#: templates/eos_wrapped/status.html:182
 msgid "Last errors"
 msgstr "Últimos errores"
 
-#: templates/eos_wrapped/status.html:175 templates/eos_wrapped/status.html:205
+#: templates/eos_wrapped/status.html:197 templates/eos_wrapped/status.html:227
 msgid "None."
 msgstr "Ninguno."
 
-#: templates/eos_wrapped/status.html:188
+#: templates/eos_wrapped/status.html:210
 msgid "Fetch missing"
 msgstr "Obtener pendientes"
 
-#: templates/eos_wrapped/status.html:201
+#: templates/eos_wrapped/status.html:223
 #, python-format
 msgid "The first %(count)s only."
 msgstr "Solo los primeros %(count)s."
 
-#: templates/eos_wrapped/status.html:216
+#: templates/eos_wrapped/status.html:238
 msgid "Public rankings"
 msgstr "Clasificaciones públicas"
 
-#: templates/eos_wrapped/status.html:217
+#: templates/eos_wrapped/status.html:239
 msgid "Save"
 msgstr "Guardar"
 
-#: templates/eos_wrapped/status.html:235
+#: templates/eos_wrapped/status.html:257
 msgid ""
 "A public category lists every player by name, in every year, whether they "
 "shared their review or not. The reviews themselves stay private."
@@ -588,11 +655,11 @@ msgstr ""
 "los años, hayan compartido su resumen o no. Los resúmenes siguen siendo "
 "privados."
 
-#: templates/eos_wrapped/status.html:245 templates/eos_wrapped/status.html:251
+#: templates/eos_wrapped/status.html:267 templates/eos_wrapped/status.html:273
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: templates/eos_wrapped/status.html:248
+#: templates/eos_wrapped/status.html:270
 msgid ""
 "Every month listed is built again and overwritten, closed ones too. Players "
 "who have left the alliance since, and wallet entries corptools has purged "
@@ -603,40 +670,40 @@ msgstr ""
 "las entradas de la wallet que corptools haya eliminado faltarán en ellos "
 "para siempre."
 
-#: views.py:72
+#: views.py:81
 msgid "No year is active at the moment."
 msgstr "No hay ningún año activo en este momento."
 
-#: views.py:177
+#: views.py:197
 msgid "This job is already running."
 msgstr "Esta tarea ya está en curso."
 
-#: views.py:182
+#: views.py:202
 msgid "The job could not be started: the task queue does not answer."
 msgstr "No se pudo iniciar la tarea: la cola de tareas no responde."
 
-#: views.py:184
+#: views.py:204
 msgid "The job is queued. Reload this page to follow it."
 msgstr "La tarea está en cola. Recarga esta página para seguirla."
 
-#: views.py:196
+#: views.py:216
 #, python-format
 msgid "%(year)s is closed."
 msgstr "%(year)s está cerrado."
 
-#: views.py:199
+#: views.py:219
 #, python-format
 msgid "%(year)s is open to everyone with access to Wrapped."
 msgstr "%(year)s está abierto para todos los que tienen acceso a Wrapped."
 
-#: views.py:210
+#: views.py:230
 msgid "The public rankings are saved."
 msgstr "Las clasificaciones públicas se han guardado."
 
-#: views.py:220
+#: views.py:240
 msgid "Your review is private again."
 msgstr "Tu resumen vuelve a ser privado."
 
-#: views.py:223
+#: views.py:243
 msgid "Your review is shared with everyone in Auth."
 msgstr "Tu resumen está compartido con todos en Auth."
