@@ -485,6 +485,9 @@ class BannerTest(ReviewTestCase):
             response = self.client.get(url)
             # the manifest storage puts a hash between name and extension
             self.assertContains(response, "eos_wrapped/banner-2026.")
+            # the review has an extra_css block of its own and would drop the base's
+            self.assertContains(response, "eos_wrapped/banner.")
+            self.assertContains(response, 'class="eos-wrapped-banner ')
             self.assertNotContains(response, "aa-page-header")
 
     # mocked rather than a year picked without a file: every banner added later would break the test

@@ -1,0 +1,5 @@
+/* every year's picture at the same height, whatever its own ratio; the lettering sits in the middle */
+.eos-wrapped-banner {
+    aspect-ratio: 4 / 1;
+    object-fit: cover;
+}

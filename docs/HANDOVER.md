@@ -111,11 +111,13 @@ one section), not at session start.
      bounty data, so they first show with production amounts.
    - Not looked at under `prefers-reduced-motion`.
    - The intro slide lays the banner behind portrait and title; the
-     banner's own "MY WRAPPED <year>" lettering shows through. Offered: lower
-     its opacity or drop it there.
+     banner's own "MY WRAPPED <year>" lettering shows through, larger with
+     the new 2026 picture. Offered: lower its opacity or drop it there; the
+     user decides after seeing it live.
 5. The banners for 2025, 2027 and 2028 are placeholders at 998 px wide
-   (2026: 2000 x 750) and look soft on wide screens. The user will send
-   better files: replace `static/eos_wrapped/banner-<year>.webp` under the
+   (2026: 2000 x 640) and look soft on wide screens. The page shows every
+   banner at 4:1 (`banner.css`). The user will send better files, best
+   2000 x 640 with the lettering in the middle: replace `static/eos_wrapped/banner-<year>.webp` under the
    same name, run `collectstatic`, CHANGELOG entry.
 6. Known limit: three characters zKillboard always fails on, in a row,
    stop the run at the same place every night (six pauses, then stop).

@@ -1,8 +1,15 @@
 {% extends "allianceauth/base-bs5.html" %}
 {% load i18n %}
 {% load static %}
+{% load sri %}
 
 {% block page_title %}{% translate "Wrapped" %}{% endblock %}
+
+{% block extra_css %}
+    {% if banner %}
+        {% sri_static 'eos_wrapped/banner.css' %}
+    {% endif %}
+{% endblock %}
 
 {% block header_nav_collapse_left %}
     {% url "eos_wrapped:review" year request.user.pk as own_url %}
@@ -23,7 +30,7 @@
 {% block content %}
     {# the banner carries title and year itself: the page header would only repeat them #}
     {% if banner %}
-        <img src="{% static banner %}" class="img-fluid w-100 rounded mb-3" alt="{% blocktranslate %}My Wrapped {{ year }}{% endblocktranslate %}">
+        <img src="{% static banner %}" class="eos-wrapped-banner img-fluid w-100 rounded mb-3" alt="{% blocktranslate %}My Wrapped {{ year }}{% endblocktranslate %}">
     {% else %}
         {% translate "Wrapped" as app_title %}
         {% include "framework/header/page-header.html" with title=app_title subtitle=year %}

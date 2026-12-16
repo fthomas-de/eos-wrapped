@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.20] - 2026-12-16
+
+### Changed
+
+- The banner takes a third less height: at 2000 x 750 it pushed the content
+  far down the page. It is now shown at 4:1 for every year, cut evenly at
+  the top and bottom by CSS instead of in the files, because the story's
+  intro lays the same picture behind a full screen and needs its height.
+  Needs `collectstatic` (`banner.css`).
+- A new 2026 banner (2000 x 640) with clean lettering.
+
 ## [0.0.19] - 2026-12-16
 
 ### Changed
