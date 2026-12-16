@@ -182,6 +182,9 @@ section.
   9:16, on an upright screen) before, an end slide after. The 16:9 one
   stays at 4K for large screens, compressed but not scaled down
   (2026-12-16).
+- The biggest kill stands on the highlights and on the PvP slide
+  (2026-12-16): shown twice on purpose, moving it was offered and not
+  chosen.
 - Starts on its own on the first visit of a page in a browser
   (`localStorage`), afterwards with "Play story"; "Skip" ends it at any
   time. On the own page and on shared pages alike. `?story=1` starts it on

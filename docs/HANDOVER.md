@@ -11,15 +11,16 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.23`, 2026-12-16, tag `v0.0.23` (`0.0.20` has no tag)
+- Version: `0.0.26`, 2026-12-16, tag `v0.0.26` (`0.0.20`, `0.0.24` and
+  `0.0.25` have no tag)
 - Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
   reported a zKillboard run there (duration 3:24, unit not said) and that
   the top two entries of the ranking were still there after it, later that
   the kills of 5 characters are still missing (Open 2). The version it runs
   now was not said; ask. `purge_old_wallet_data` is not scheduled
   there.
-- Not known to be deployed: `0.0.8` to `0.0.23`. Prod steps, all at once:
-  install `v0.0.23`, `python manage.py migrate eos_wrapped` (0002 to 0005;
+- Not known to be deployed: `0.0.8` to `0.0.26`. Prod steps, all at once:
+  install `v0.0.26`, `python manage.py migrate eos_wrapped` (0002 to 0005;
   0005 activates 2026, without it no year opens), `collectstatic` (banners,
   intro pictures, `banner.css`, `story.js`, `story.css`, `ranking.js`),
   restart AA, workers and beat (the workers need the new tasks `build_year`
@@ -28,9 +29,10 @@ one section), not at session start.
   to the admins. The first zKillboard run from `0.0.12` on fetches every
   character from 2026-01-01 again once (killmails without the victim's ship
   do not count as had) and fills in the ship. Only after it, and after
-  `0.0.23` is installed, *Rebuild 2026* (see Open 1): it takes the structures
+  `0.0.26` is installed, *Rebuild 2026* (see Open 1): it takes the structures
   out of the biggest kills, stores the killmail that merges a fleet kill
-  into one row, and that of the biggest loss for its zKillboard link. A
+  into one row, that of the biggest loss for its zKillboard link, and the
+  favourite Ansiblex routes. A
   zKillboard run alone changes nothing in the ranking, and the nightly build
   only the running and the previous month.
 - What the app does: a yearly review page per main ("Wrapped") with sums
@@ -45,9 +47,12 @@ one section), not at session start.
   above the year totals of those who shared; the viewer's own rows are
   marked "You", for the viewer only. The ship of the biggest kill and loss
   links to zKillboard (in the ranking only once someone on it has shared).
-  Banner per year, the main's portrait, the most flown ship as a render, a symbol in every card title and the item's icon next to its row
-  (EVE image server) and a story mode (full-screen slides: intro, highlights, one per
-  card with data; arrows, arrow keys, mouse wheel). `/eos_wrapped/<year>/`
+  Banner per year, the main's portrait, a symbol in every card title and
+  the item's icon next to its row (EVE image server) and a story mode
+  (full-screen slides: intro, highlights, one per card with data; large
+  pictures of the favourite ship and the biggest kill's, the latter on the
+  highlights and the PvP slide; arrows, arrow keys, mouse wheel).
+  `/eos_wrapped/<year>/`
   leads everyone to their own review of that year, `?story=1` starts the
   story on every visit. Numbers use dots as
   thousands separator in every language (filter `dotted`). A *Status* page
@@ -136,6 +141,10 @@ one section), not at session start.
      Chrome refused 127.0.0.1 then; since 2026-12-16 it opens it). The three
      ratting highlights (0.0.13) are covered by tests only: aa_dev has no
      bounty data, so they first show with production amounts.
+   - The PvP slide with the biggest kill (0.0.26) was looked at with sample
+     values at 1536 x 695, where it scrolls a little; not on a phone, and
+     not with a real ship (dev has none stored for the kill). A long weapon
+     name moves the weapon to a second line.
    - Not looked at under `prefers-reduced-motion`.
    - The intro has its own pictures since 0.0.23, landscape and, on an
      upright screen, portrait. Looked at with both years at 1600 x 900 and
@@ -167,7 +176,7 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 
 - Installed editable, listed in `local.py` with both beat entries,
   migrations 0001-0005 applied (2026 active), `collectstatic` run for
-  `0.0.23`.
+  `0.0.26`.
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
