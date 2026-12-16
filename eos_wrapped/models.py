@@ -51,6 +51,9 @@ class Stat(models.Model):
     item_id = models.PositiveIntegerField(default=0)
     item_name = models.CharField(max_length=254, blank=True, default="")
     value = models.BigIntegerField()
+    # only on the biggest kill: the ranking shows one killmail once, however
+    # many players were on it. 0 also when the month was built before it was stored
+    killmail_id = models.PositiveIntegerField(default=0)
 
     class Meta:
         default_permissions = ()

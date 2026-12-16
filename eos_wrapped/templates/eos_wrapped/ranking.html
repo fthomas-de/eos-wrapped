@@ -2,6 +2,11 @@
 {% load i18n %}
 {% load eos_wrapped %}
 {% load evelinks %}
+{% load sri %}
+
+{% block extra_javascript %}
+    {% sri_static 'eos_wrapped/ranking.js' %}
+{% endblock %}
 
 {% block details %}
     {% for title, note, cards in sections %}
@@ -16,7 +21,7 @@
                             {% if rows %}
                                 <table class="table table-sm mb-0">
                                     <tbody>
-                                        {% for user_id, character_id, name, type_id, detail, value, unit in rows %}
+                                        {% for user_id, character_id, name, type_id, detail, value, unit, others in rows %}
                                             <tr>
                                                 <td>{{ forloop.counter }}.</td>
                                                 {# w-100 keeps the rank and value columns as narrow as their content #}
@@ -29,6 +34,10 @@
                                                         <a href="{% url 'eos_wrapped:review' year user_id %}">{{ name }}</a>
                                                     {% else %}
                                                         <span class="text-body-secondary">{% translate "Anonymous" %}</span>
+                                                    {% endif %}
+                                                    {% if others %}
+                                                        {# tabindex: the names open by keyboard and by tap too #}
+                                                        <span class="badge text-bg-secondary" tabindex="0" data-bs-toggle="tooltip" title="{{ others.1 }}">+{{ others.0 }}</span>
                                                     {% endif %}
                                                     {% if detail or type_id %}
                                                         <div class="small text-body-secondary">

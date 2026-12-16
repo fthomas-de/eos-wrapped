@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.19] - 2026-12-16
+
+### Changed
+
+- The ranking's *Biggest kill* shows each kill once: a fleet kill took one
+  place per player on it and pushed the others off the list. A "+12" next to
+  the name counts the other players on the killmail and lists them in a
+  tooltip, also those with a bigger kill of their own; who has not shared
+  their review is only counted as "Anonymous". The snapshot stores the
+  killmail for this (migration 0004), so months built before need a rebuild
+  (*Rebuild <year>* or `eos_wrapped_backfill`); until then their kills stay
+  listed per player. Needs `collectstatic` (`ranking.js`).
+
 ## [0.0.18] - 2026-12-15
 
 ### Added

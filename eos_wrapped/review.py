@@ -6,13 +6,15 @@ from typing import NamedTuple
 
 from corptools.models import TypePrice
 from eve_sde.models import ItemType
+
+from allianceauth.eveonline.models import EveCharacter
 from django.contrib.auth.models import User
 from django.db.models import Sum
 from django.utils.dates import MONTHS, WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
-from eos_wrapped.models import Share, Stat
+from eos_wrapped.models import Share, Stat, ZkillKill
 
 ISK, M3, SP, COUNT = "ISK", "m³", "SP", ""
 TOP = 5
@@ -337,11 +339,43 @@ def page(user, year, own):
     }
 
 
+def one_row_per_kill(held, year, shared):
+    """(the rows of `held` with each kill once, {its player: the other players on the killmail}).
+
+    The row goes to someone who shared, if any of those whose biggest kill it is did.
+    """
+    # by month, so on a tie the earlier kill wins, as in year_records()
+    killmails = {
+        (user_id, value): killmail_id
+        for user_id, value, killmail_id in Stat.objects.filter(year=year, metric="pvp_biggest_kill")
+        .order_by("-month")
+        .values_list("user", "value", "killmail_id")
+    }
+    kills = defaultdict(list)
+    for row in held:
+        # without a killmail the player stands alone; negative, so it cannot meet a killmail's id
+        kills[killmails[row[0], row[-1]] or -row[0]].append(row)
+    rows = {killmail_id: max(rows, key=lambda row: (row[0] in shared, row[0])) for killmail_id, rows in kills.items()}
+    players = {killmail_id: {row[0] for row in rows} for killmail_id, rows in kills.items()}
+    # also those with a bigger kill of their own; alts count as their player
+    on_killmail = ZkillKill.objects.filter(killmail_id__in=kills, is_loss=False).values_list("killmail_id", "character_id")
+    owners = dict(
+        EveCharacter.objects.filter(
+            character_id__in={character_id for _, character_id in on_killmail}, character_ownership__isnull=False
+        ).values_list("character_id", "character_ownership__user")
+    )
+    for killmail_id, character_id in on_killmail:
+        if character_id in owners:
+            players[killmail_id].add(owners[character_id])
+    return list(rows.values()), {row[0]: players[killmail_id] - {row[0]} for killmail_id, row in rows.items()}
+
+
 def ranking(year):
     """(records, sums), each a list of (label, icon, rows) with the best mains.
 
     The sums rank those who shared; the records rank everyone, and whoever
-    has not shared carries neither user, character nor name.
+    has not shared carries neither user, character nor name. The last field
+    of a row is (number, names) of the other players on the same kill.
     """
     shared = Share.objects.filter(year=year).values("user")
     by_user, _unpriced, _since = year_sums(Stat.objects.filter(user__in=shared), year, "user")
@@ -354,10 +388,22 @@ def ranking(year):
         )
     }
 
-    def best_of(values):
+    def named(user_ids):
+        """(number, "name, name, 3 × Anonymous"), None without any."""
+        if not user_ids:
+            return None
+        names = sorted(mains[user_id][2] for user_id in user_ids if user_id in mains)
+        if hidden := len(user_ids) - len(names):
+            names.append(f"{hidden} × {_('Anonymous')}")
+        return len(user_ids), ", ".join(names)
+
+    def best_of(values, others=None):
         """The rows of one card from (value, user_id, type_id, detail, unit)."""
         best = sorted((row for row in values if row[0]), key=lambda row: row[:2], reverse=True)[:RANKED]
-        return [(*mains.get(user_id, (None, None, None)), type_id, detail, value, unit) for value, user_id, type_id, detail, unit in best]
+        return [
+            (*mains.get(user_id, (None, None, None)), type_id, detail, value, unit, named((others or {}).get(user_id)))
+            for value, user_id, type_id, detail, unit in best
+        ]
 
     streaks = ((longest_streak(days), user_id) for user_id, (days, _hours, _best) in records.items())
     record_cards = [
@@ -368,14 +414,20 @@ def ranking(year):
         )
     ]
     for label, metric, unit in RANKED_RECORDS:
-        held = ((user_id, *best[metric]) for user_id, (_days, _hours, best) in records.items() if metric in best)
+        held = [(user_id, *best[metric]) for user_id, (_days, _hours, best) in records.items() if metric in best]
+        others = None
+        if metric == "pvp_biggest_kill":
+            held, others = one_row_per_kill(held, year, mains)
         record_cards.append(
             (
                 label,
                 ICONS[metric],
                 best_of(
-                    (value, user_id, type_id, detail, unit or ngettext("NPC", "NPCs", value))
-                    for user_id, type_id, detail, value in held
+                    (
+                        (value, user_id, type_id, detail, unit or ngettext("NPC", "NPCs", value))
+                        for user_id, type_id, detail, value in held
+                    ),
+                    others,
                 ),
             )
         )

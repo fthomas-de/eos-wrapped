@@ -300,7 +300,7 @@ def pvp_stats(users, start, end):
         sides[main_character, killmail_id, is_loss] = value
         record = main_character, "pvp_biggest_loss" if is_loss else "pvp_biggest_kill"
         if value > biggest.get(record, (0,))[0] and (is_loss or victim_ship_type_id not in not_ships):
-            biggest[record] = value, victim_ship_type_id or 0
+            biggest[record] = value, victim_ship_type_id or 0, killmail_id
         if not is_loss:
             flown.add((main_character, killmail_id, "pvp_ships", ship_type_id))
             flown.add((main_character, killmail_id, "pvp_weapons", weapon_type_id))
@@ -312,12 +312,13 @@ def pvp_stats(users, start, end):
     for main_character, _, metric, type_id in flown:
         if type_id:
             totals[main_character, metric, type_id] += 1
-    for (main_character, metric), (value, type_id) in biggest.items():
+    for (main_character, metric), (value, type_id, _) in biggest.items():
         totals[main_character, metric, type_id] = value
     # the sums carry type 0, which the SDE has too, as "#System"
     names = dict(ItemType.objects.filter(id__in={key[2] for key in totals if key[2]}).values_list("id", "name"))
     for (main_character, metric, type_id), value in totals.items():
-        yield stat(main_character, metric, value, names.get(type_id, ""), type_id)
+        killmail_id = biggest[main_character, metric][2] if metric == "pvp_biggest_kill" else 0
+        yield stat(main_character, metric, value, names.get(type_id, ""), type_id, killmail_id)
 
 
 def distinct(queryset, *fields):
@@ -415,7 +416,7 @@ def market_stats(users, start, end):
             yield stat(character, "market_biggest_buy", -row["purchase"], item_traded(row["purchase_reason"]))
 
 
-def stat(character, metric, value, item_name="", item_id=0):
+def stat(character, metric, value, item_name="", item_id=0, killmail_id=0):
     user_id, character_id, character_name = character
     return Stat(
         user_id=user_id,
@@ -425,6 +426,7 @@ def stat(character, metric, value, item_name="", item_id=0):
         item_id=item_id,
         item_name=item_name,
         value=round(value),
+        killmail_id=killmail_id,
     )
 
 

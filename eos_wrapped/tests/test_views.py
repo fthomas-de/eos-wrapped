@@ -15,14 +15,14 @@ from django.urls import reverse
 from django.utils import timezone, translation
 
 from eos_wrapped import review as reviews
-from eos_wrapped.models import Share, SnapshotMonth, Stat, ZkillCharacter, ZkillRun
+from eos_wrapped.models import Share, SnapshotMonth, Stat, ZkillCharacter, ZkillKill, ZkillRun
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
 from eos_wrapped.tasks import LOCK_KEY
 from eos_wrapped.templatetags.eos_wrapped import dotted
 from eos_wrapped.tests.test_snapshot import SnapshotTestCase, create_character, create_main
 
 
-def add_stat(user, metric, value, character_id=1, year=2026, month=5, item_id=0, item_name=""):
+def add_stat(user, metric, value, character_id=1, year=2026, month=5, item_id=0, item_name="", killmail_id=0):
     Stat.objects.create(
         user=user,
         year=year,
@@ -33,6 +33,7 @@ def add_stat(user, metric, value, character_id=1, year=2026, month=5, item_id=0,
         item_id=item_id,
         item_name=item_name,
         value=value,
+        killmail_id=killmail_id,
     )
 
 
@@ -258,7 +259,11 @@ class RankingTest(ReviewTestCase):
         label, _icon, rows = sums[0]
         self.assertEqual(label, "ISK earned")
         self.assertEqual(
-            rows, [(third.pk, 3, "Character 3", 0, "", 300, "ISK"), (self.user.pk, 1, "Character 1", 0, "", 100, "ISK")]
+            rows,
+            [
+                (third.pk, 3, "Character 3", 0, "", 300, "ISK", None),
+                (self.user.pk, 1, "Character 1", 0, "", 100, "ISK", None),
+            ],
         )
 
     def test_records_are_single_values_of_everyone_without_the_names_not_shared(self):
@@ -283,14 +288,69 @@ class RankingTest(ReviewTestCase):
         self.assertEqual(
             [(str(label), rows) for label, _icon, rows in records],
             [
-                ("Longest streak", [(None, None, None, 0, "", 3, "days"), (*mine, 0, "", 2, "days"), (*thirds, 0, "", 1, "day")]),
-                ("Biggest kill", [(*thirds, 603, "Merlin", 100, "ISK"), (*mine, 587, "Rifter", 60, "ISK")]),
+                (
+                    "Longest streak",
+                    [
+                        (None, None, None, 0, "", 3, "days", None),
+                        (*mine, 0, "", 2, "days", None),
+                        (*thirds, 0, "", 1, "day", None),
+                    ],
+                ),
+                ("Biggest kill", [(*thirds, 603, "Merlin", 100, "ISK", None), (*mine, 587, "Rifter", 60, "ISK", None)]),
                 ("Biggest loss", []),
-                ("Most NPCs in a day", [(*thirds, 0, date(2026, 5, 7), 1, "NPC")]),
+                ("Most NPCs in a day", [(*thirds, 0, date(2026, 5, 7), 1, "NPC", None)]),
                 ("Most NPCs in one tick", []),
                 ("Biggest bounty tick", []),
             ],
         )
+
+    def on_kill(self, killmail_id, *character_ids, is_loss=False):
+        for character_id in character_ids:
+            ZkillKill.objects.create(
+                killmail_id=killmail_id,
+                killmail_hash="h",
+                character_id=character_id,
+                is_loss=is_loss,
+                killed_at=datetime(2026, 5, 1, tzinfo=dt_timezone.utc),
+                value=1,
+            )
+
+    def test_a_kill_of_several_players_stands_once_and_names_who_else_was_on_it(self):
+        third, _ = create_main("third", 3)
+        fourth, _ = create_main("fourth", 4)
+        victim, _ = create_main("victim", 5)
+        create_character(self.user, 6)
+        for user in (self.user, third):
+            Share.objects.create(user=user, year=2026)
+        for user, character_id in ((self.user, 1), (self.other, 2), (fourth, 4)):
+            add_stat(user, "pvp_biggest_kill", 60, character_id=character_id, item_name="Rifter", killmail_id=10)
+        # on the same kill, but with a bigger one of their own
+        add_stat(third, "pvp_biggest_kill", 90, character_id=3, item_name="Merlin", killmail_id=11)
+        # an alt is no other player, a victim of ours was not on the killers' side, 99 is nobody's character
+        self.on_kill(10, 1, 2, 3, 4, 6, 99)
+        self.on_kill(10, 5, is_loss=True)
+        self.on_kill(11, 3)
+
+        records, _sums = reviews.ranking(2026)
+        # the shared player stands for the kill
+        self.assertEqual(
+            records[1][2],
+            [
+                (third.pk, 3, "Character 3", 0, "Merlin", 90, "ISK", None),
+                (self.user.pk, 1, "Character 1", 0, "Rifter", 60, "ISK", (3, "Character 3, 2 × Anonymous")),
+            ],
+        )
+        response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
+        self.assertContains(response, 'title="Character 3, 2 × Anonymous">+3</span>')
+        self.assertContains(response, "eos_wrapped/ranking")
+        for trace in ("Character 2", "Character 4", "Character 5"):
+            self.assertNotContains(response, trace)
+
+    def test_kills_built_before_the_killmail_was_stored_stay_apart(self):
+        add_stat(self.user, "pvp_biggest_kill", 60, item_name="Rifter")
+        add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_name="Rifter")
+        records, _sums = reviews.ranking(2026)
+        self.assertEqual([row[-1] for row in records[1][2]], [None, None])
 
     def test_page_hides_who_holds_a_record_until_shared(self):
         add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_id=587, item_name="Rifter")

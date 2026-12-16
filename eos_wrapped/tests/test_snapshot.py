@@ -471,6 +471,9 @@ class PvpTest(SnapshotTestCase):
         build_month(2026, 5)
 
         self.assertEqual(stats("pvp_biggest_kill"), [("pilot", 1, "Vulture", 900)])
+        # the ranking tells by it who was on the same kill
+        self.assertEqual(Stat.objects.get(metric="pvp_biggest_kill").killmail_id, 11)
+        self.assertFalse(Stat.objects.exclude(metric="pvp_biggest_kill").exclude(killmail_id=0).exists())
         self.assertEqual(stats("pvp_biggest_loss"), [("pilot", 1, "Rifter", 60)])
 
     def test_the_biggest_kill_is_a_ship_not_a_structure(self):
