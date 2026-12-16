@@ -11,35 +11,20 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.31`, 2026-12-16, tag `v0.0.31` (`0.0.20`, `0.0.24` and
+- Version: `0.0.32`, 2026-12-16, tag `v0.0.32` (`0.0.20`, `0.0.24` and
   `0.0.25` have no tag)
-- Production was installed as `0.0.7` on 2026-12-14. On 2026-12-16 the user
-  reported a zKillboard run there (duration 3:24, unit not said) and that
-  the top two entries of the ranking were still there after it, later that
-  the kills of 5 characters are still missing (Open 2). The version it runs
-  now was not said; ask. `purge_old_wallet_data` is not scheduled
-  there.
-- Not known to be deployed: `0.0.8` to `0.0.31`. Prod steps, all at once:
-  install `v0.0.31`, `python manage.py migrate eos_wrapped` (0002 to 0007;
-  0005 activates 2026, without it no year opens), `collectstatic` (banners,
-  intro pictures, `banner.css`, `story.js`, `story.css`, `ranking.js`,
-  `status.js`),
-  restart AA, workers and beat (the workers need the new tasks `build_year`
-  and `fetch_missing`), then give
-  `eos_wrapped | general | Can view the zKillboard and snapshot status`
-  to the admins. The first zKillboard run on `0.0.31` fetches every
-  character from 2026-01-01 again once (killmails without zKillboard's solo
-  mark do not count as had, also those a version from `0.0.12` on fetched)
-  and fills in the mark and the victim's ship. Only after it *Rebuild 2026*
-  (see Open 1): it counts the solo kills (0 until then), takes the structures
-  out of the biggest kills, stores the killmail that merges a fleet kill
-  into one row, that of the biggest loss for its zKillboard link, the
-  favourite Ansiblex routes and the losses per ship type (`pvp_lost_ships`,
-  new in `0.0.29`: a year built before it needs another rebuild, or the
-  card *Most ships lost of one type* stays empty or short). A
-  zKillboard run alone changes nothing in the ranking, and the nightly build
-  only the running and the previous month. No ranking category is public
-  after the install: tick them on the Status page (card *Public rankings*).
+- Production runs `0.0.31`: the line numbers in a profile the user ran there
+  on 2026-12-16 fit that version only. A zKillboard run takes about 3.5
+  hours there, whatever is new (about one character a second), and the kills
+  of 5 characters were missing after one (Open 2). Whether the year was
+  rebuilt on `0.0.31` after a complete run is not known.
+  `purge_old_wallet_data` is not scheduled there.
+- Not deployed: `0.0.32`. Prod steps: install `v0.0.32`, `python manage.py
+  migrate eos_wrapped` (0008), restart AA and the workers (they renew the
+  cache of the ranking). No `collectstatic`. Then read the Status page: it
+  says whether a zKillboard run or a rebuild is needed (README, *After an
+  update*). The first visit to the ranking takes as long as before unless a
+  build ran since.
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
@@ -53,7 +38,10 @@ one section), not at session start.
   in `review.py`: PvP, PvE, mining, industry, trade, general). Every card
   counts all players, "Anonymous" unless shared; a kill of several players
   stands once, with "+N" and a tooltip for the others; the viewer's own rows
-  are marked "You", for the viewer only. The ship of the biggest kill and loss
+  are marked "You", for the viewer only, and whoever is not among the ten best
+  of a card sees their own row with its place below them. The values behind the
+  ranking are cached (`RANKING_KEY`), renewed after every snapshot build; names
+  and shares are read live. The ship of the biggest kill and loss
   links to zKillboard (in the ranking only once someone on it has shared).
   A ranking category ticked on the Status page (`PublicRanking`, the
   keys of `LABELS` in `review.py`, for every year) names
@@ -78,7 +66,10 @@ one section), not at session start.
   (`fetch_missing`: the characters the latest run left out, each once, at
   most 30 per click, shown only after a run with characters missing) and
   *Rebuild <year>* (`build_year`, asks first). The first two share a lock.
-  All snapshot builds share one lock. The card *Years* there opens and closes
+  All snapshot builds share one lock. The page also says whether a run is
+  needed (characters whose kills all lack `solo`) or a rebuild (closed months
+  not built or with an older `SNAPSHOT_FORMAT`) and how many kills arrived in a
+  month since it was built (`late_kills`). The card *Years* there opens and closes
   years (`ActiveYear`): an inactive year is a 404 except for `view_status`,
   a new one starts inactive, and the menu leads to the latest active one.
 
@@ -86,16 +77,10 @@ one section), not at session start.
 
 1. **First production run before 2026-12-31** (user, by the README's
    *First run*).
-   - zKillboard: the first run on `0.0.7` fetched 84,908 killmails in 25
-     minutes, then three read timeouts in a row stopped it. Those rows lack
-     the solo mark, so the next run on `0.0.31` takes every character from
-     the start of the year again (25+ minutes, pauses instead of stopping on
-     timeout streaks).
-   - On `0.0.7` there is no lock: a start by hand must not overlap the
-     01:00 beat run.
-   - After the install the run can be started with *Start run* on the
-     Status page.
-   - Then build the year: *Rebuild 2026* on the Status page, or `python
+   - zKillboard: the Status page of `0.0.32` says whether characters still
+     hold kills from before the solo mark; the next run, nightly or by *Start
+     run*, fetches those from the start of the year again.
+   - Then build the year, if the Status page asks for it: *Rebuild 2026* on the Status page, or `python
      manage.py eos_wrapped_backfill 2026` in `tmux`, which can be measured
      with `/usr/bin/time -v` (peak memory estimated 200-400 MB per month,
      not measured; with the button it is the worker's memory). Both
@@ -103,7 +88,7 @@ one section), not at session start.
      alliance since.
    - Once the year is built, the user posts
      `https://<auth>/eos_wrapped/2026/?story=1` in Discord (README,
-     *Sharing the link*); it needs `0.0.16` or later on production.
+     *Sharing the link*).
    - Should structures still lead the biggest kills after the rebuild: the
      victim's ship is missing (`victim_ship_type_id` null) or the SDE there
      does not know it; both count as a ship. The user has a read-only shell
@@ -171,8 +156,16 @@ one section), not at session start.
    The themed ranking and the grouped *Public rankings* card (0.0.31) were
    seen on dev in the dark theme. Not seen: the light theme, a phone, the
    "Public" badge on a coloured header (light since 0.0.31), the two trade
-   cards with values. The ranking page now always sums up all players; its
-   run time with production amounts is not measured.
+   cards with values.
+   The ranking took 6.8 seconds of computing on production with `0.0.31`, 6.3
+   of them in the database; about 3 of the 10 seconds the user counted are not
+   explained. Measure again on `0.0.32`. If much is left, look outside the
+   computing (template, the rest of Auth, the browser). The renewal of the
+   cache by a real build, and a viewer's own row below ten others, are covered
+   by tests; the row was seen on dev with a sample row put in by script, dark
+   theme only. The notes of the Status page were seen on dev in yellow only.
+   "Run needed" can stay for a character whose old killmails zKillboard no
+   longer lists: no run completes those.
 6. Story mode, seen on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
@@ -222,15 +215,15 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0007 applied (2026 active, no public category), `collectstatic` run for
-  `0.0.28` (`0.0.29` to `0.0.31` have no new static files).
+  migrations 0001-0008 applied (2026 active, no public category),
+  `collectstatic` run for `0.0.28` (no new static files since).
   Celery beat does not run on dev (only a worker), so nothing fires on its
   own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
   in there in Chrome) and the Celery worker were both up on
   2026-12-16; the worker was started that day at 11:41 CET and runs code
-  from before the solo mark and the losses per ship type, so restart it
-  before starting any job. New static files need
+  from before the solo mark, the losses per ship type and migration 0008, so
+  restart it before starting any job. New static files need
   `collectstatic` before the page renders them (manifest storage); a new
   template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters. The snapshots
@@ -238,7 +231,9 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
   2026-01, -09 and -10. Main E 'o (user 2) has a biggest kill with ship and
   killmail, but a biggest loss without killmail and no solo kills:
   `ZkillKill` holds 2 rows (killmail 132833840), both still without `solo`
-  after the run of 15:21. Restart the worker, then *Start run* and *Rebuild
-  2026* fill them in. E 'o has shared 2026. 2 `ZkillRun` rows.
+  after the run of 15:21. The Status page therefore asks for a run (2
+  characters) and a rebuild (10 months). Restart the worker, then *Start run*
+  and *Rebuild 2026* fill them in; months without a lost ship count as older
+  until then. E 'o has shared 2026. 2 `ZkillRun` rows.
 - Test runs log into the dev instance's `log/extensions.log` too
   (`build_snapshot` lines for 2027-01 and similar come from tests).
