@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.31] - 2026-12-16
+
+### Added
+
+- "Sold" and "Bought" in the ranking, the same sums as on the review's
+  *Trade* card: trade had no category at all. Both can be made public on the
+  Status page.
+
+### Changed
+
+- The ranking is one collection instead of *Highlights* above *Year totals*:
+  where a card stood said how it was counted, not what it was about. The cards
+  are sorted by theme (PvP, PvE, mining, industry, trade, general) and their
+  headers carry its colour, with a legend on top. The card *Public rankings*
+  on the Status page is grouped the same way; what is ticked stays ticked.
+- Every ranking card counts all players. The year totals listed only those who
+  had shared their review, which next to the records made two rules on one
+  page; now whoever has not shared stands there as "Anonymous" too.
+
 ## [0.0.30] - 2026-12-16
 
 ### Added

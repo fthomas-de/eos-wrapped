@@ -28,9 +28,11 @@ section.
   jobs do not look at it: a year closed now is complete when it opens.
 - Others see the main's name and the sums, never the per-character
   breakdown - it would reveal alts.
-- The ranking's year totals list only players who have shared. Its
-  highlights (records) rank everyone (2026-12-15): who has not shared shows
-  as "Anonymous", without portrait and link, but with value, ship and day.
+- Every category of the ranking ranks everyone (records since 2026-12-15,
+  year totals since 2026-12-16): who has not shared shows as "Anonymous",
+  without portrait and link, but with value, ship and day.
+- The ranking is one grid, sorted and coloured by theme, without headings
+  (2026-12-16); chosen over headings per theme.
 - Public categories (2026-12-16) are the exception to the rule above and to
   the zKillboard one below: ticked on the Status page, they list everyone by
   name, shared or not, with the zKillboard link. Chosen: names over

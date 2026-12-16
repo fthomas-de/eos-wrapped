@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 20:04+0000\n"
+"POT-Creation-Date: 2026-12-16 21:02+0000\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,7 +14,7 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:43 review.py:145
+#: review.py:43 review.py:146
 msgid "ISK earned"
 msgstr "赚取的 ISK"
 
@@ -34,7 +34,7 @@ msgstr "主要支出"
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:48 review.py:147
+#: review.py:48 review.py:148
 msgid "Ratting ISK"
 msgstr "Ratting ISK"
 
@@ -50,7 +50,7 @@ msgstr "最常击杀的 NPC"
 msgid "Missions and daily goals"
 msgstr "任务与每日目标"
 
-#: review.py:55 review.py:156
+#: review.py:55 review.py:159
 msgid "Missions"
 msgstr "任务"
 
@@ -58,7 +58,7 @@ msgstr "任务"
 msgid "Mission ISK"
 msgstr "任务 ISK"
 
-#: review.py:57 review.py:157
+#: review.py:57 review.py:160
 msgid "Daily goals"
 msgstr "每日目标"
 
@@ -66,7 +66,7 @@ msgstr "每日目标"
 msgid "Daily goal ISK"
 msgstr "每日目标 ISK"
 
-#: review.py:63
+#: review.py:63 review.py:192
 msgid "Mining"
 msgstr "采矿"
 
@@ -86,11 +86,11 @@ msgstr "主要矿石"
 msgid "Skills"
 msgstr "技能"
 
-#: review.py:67 review.py:149
+#: review.py:67 review.py:150
 msgid "Skill points gained"
 msgstr "获得的技能点"
 
-#: review.py:70
+#: review.py:70 review.py:193
 msgid "Industry"
 msgstr "工业"
 
@@ -106,15 +106,15 @@ msgstr "流程数"
 msgid "Top products (runs)"
 msgstr "主要产品（流程数）"
 
-#: review.py:76
+#: review.py:76 review.py:194
 msgid "Trade"
 msgstr "交易"
 
-#: review.py:78
+#: review.py:78 review.py:157
 msgid "Sold"
 msgstr "卖出"
 
-#: review.py:79
+#: review.py:79 review.py:158
 msgid "Bought"
 msgstr "买入"
 
@@ -154,7 +154,7 @@ msgstr "合同 ISK"
 msgid "By type"
 msgstr "按类型"
 
-#: review.py:99
+#: review.py:99 review.py:175
 msgid "PvP"
 msgstr "PvP"
 
@@ -162,7 +162,7 @@ msgstr "PvP"
 msgid "Kills"
 msgstr "击杀"
 
-#: review.py:102 review.py:151
+#: review.py:102 review.py:152
 msgid "Solo kills"
 msgstr "单人击杀"
 
@@ -170,7 +170,7 @@ msgstr "单人击杀"
 msgid "Losses"
 msgstr "损失"
 
-#: review.py:104 review.py:152
+#: review.py:104 review.py:153
 msgid "ISK destroyed"
 msgstr "摧毁的 ISK"
 
@@ -194,7 +194,7 @@ msgstr "活跃度"
 msgid "Active days"
 msgstr "活跃天数"
 
-#: review.py:113 review.py:159
+#: review.py:113 review.py:162
 msgid "Active hours"
 msgstr "活跃小时数"
 
@@ -230,58 +230,66 @@ msgstr "单次 tick 最多 NPC"
 msgid "Biggest bounty tick"
 msgstr "最大赏金 tick"
 
-#: review.py:146
+#: review.py:147
 msgid "Insurance payouts"
 msgstr "保险赔付"
 
-#: review.py:148
+#: review.py:149
 msgid "Mining value"
 msgstr "采矿价值"
 
-#: review.py:150
+#: review.py:151
 msgid "PvP kills"
 msgstr "PvP 击杀"
 
-#: review.py:153
+#: review.py:154
 msgid "Industry runs"
 msgstr "工业流程数"
 
-#: review.py:154
+#: review.py:155
 msgid "Spent on manufacturing"
 msgstr "制造支出"
 
-#: review.py:155
+#: review.py:156
 msgid "Spent on reactions"
 msgstr "反应支出"
 
-#: review.py:158
+#: review.py:161
 msgid "Ansiblex jumps"
 msgstr "Ansiblex 跳跃"
 
-#: review.py:163 review.py:321 review.py:469
+#: review.py:167 review.py:355
 msgid "Longest streak"
 msgstr "最长连续活跃"
 
-#: review.py:321 review.py:473
+#: review.py:188
+msgid "PvE"
+msgstr "PvE"
+
+#: review.py:195
+msgid "General"
+msgstr "综合"
+
+#: review.py:355 review.py:503
 msgid "day"
 msgid_plural "days"
 msgstr[0] "天"
 
-#: review.py:325
+#: review.py:359
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "小时"
 
-#: review.py:326
+#: review.py:360
 msgid "Most active month"
 msgstr "最活跃月份"
 
-#: review.py:338 review.py:495
+#: review.py:372 review.py:514
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 
-#: review.py:365
+#: review.py:399
 msgid "Other Ansiblexes"
 msgstr "其他 Ansiblex"
 
@@ -310,19 +318,27 @@ msgstr "我的 Wrapped %(year)s"
 msgid "Play story"
 msgstr "播放故事"
 
-#: templates/eos_wrapped/ranking.html:19
+#: templates/eos_wrapped/ranking.html:12
+msgid ""
+"All players count. Names are shown only for players who shared their review, "
+"in public categories for everyone."
+msgstr ""
+"所有玩家都计入排名。只显示已分享年度回顾的玩家的名字，公开类别中则显示所有人"
+"的名字。"
+
+#: templates/eos_wrapped/ranking.html:23
 msgid "Public"
 msgstr "公开"
 
-#: templates/eos_wrapped/ranking.html:40
+#: templates/eos_wrapped/ranking.html:44
 msgid "Anonymous"
 msgstr "匿名"
 
-#: templates/eos_wrapped/ranking.html:42 templates/eos_wrapped/ranking.html:46
+#: templates/eos_wrapped/ranking.html:46 templates/eos_wrapped/ranking.html:50
 msgid "You"
 msgstr "你"
 
-#: templates/eos_wrapped/ranking.html:64
+#: templates/eos_wrapped/ranking.html:68
 msgid "Nobody yet."
 msgstr "暂时还没有人。"
 
@@ -362,7 +378,6 @@ msgid "There is no data for this year yet. The review is built every night."
 msgstr "今年还没有数据。年度回顾每晚生成。"
 
 #: templates/eos_wrapped/review.html:82 templates/eos_wrapped/review.html:209
-#: views.py:115 views.py:169
 msgid "Highlights"
 msgstr "亮点"
 
@@ -585,54 +600,36 @@ msgstr ""
 msgid "No year is active at the moment."
 msgstr "目前没有已启用的年份。"
 
-#: views.py:116
-msgid ""
-"All players count. Names are shown only for players who shared their review, "
-"in public categories for everyone."
-msgstr ""
-"所有玩家都计入排名。只显示已分享年度回顾的玩家的名字，公开类别中则显示所有人"
-"的名字。"
-
-#: views.py:120 views.py:170
-msgid "Year totals"
-msgstr "年度总计"
-
-#: views.py:121
-msgid ""
-"Only players who shared their review are listed, in public categories "
-"everyone."
-msgstr "只列出已分享年度回顾的玩家，公开类别中则列出所有人。"
-
-#: views.py:191
+#: views.py:177
 msgid "This job is already running."
 msgstr "此任务已在运行。"
 
-#: views.py:196
+#: views.py:182
 msgid "The job could not be started: the task queue does not answer."
 msgstr "无法启动任务：任务队列没有响应。"
 
-#: views.py:198
+#: views.py:184
 msgid "The job is queued. Reload this page to follow it."
 msgstr "任务已加入队列。刷新此页面即可查看进度。"
 
-#: views.py:210
+#: views.py:196
 #, python-format
 msgid "%(year)s is closed."
 msgstr "%(year)s 年已关闭。"
 
-#: views.py:213
+#: views.py:199
 #, python-format
 msgid "%(year)s is open to everyone with access to Wrapped."
 msgstr "%(year)s 年已对所有可访问 Wrapped 的人开放。"
 
-#: views.py:224
+#: views.py:210
 msgid "The public rankings are saved."
 msgstr "公开排行榜已保存。"
 
-#: views.py:234
+#: views.py:220
 msgid "Your review is private again."
 msgstr "你的年度回顾已恢复为私密。"
 
-#: views.py:237
+#: views.py:223
 msgid "Your review is shared with everyone in Auth."
 msgstr "你的年度回顾已与 Auth 中的所有人分享。"

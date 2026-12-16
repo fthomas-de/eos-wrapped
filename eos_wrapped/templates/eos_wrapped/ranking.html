@@ -9,14 +9,18 @@
 {% endblock %}
 
 {% block details %}
-    {% for title, note, cards in sections %}
-        <h5>{{ title }}</h5>
-        <p class="text-body-secondary">{{ note }}</p>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
+    <p class="text-body-secondary">{% translate "All players count. Names are shown only for players who shared their review, in public categories for everyone." %}</p>
+    <p>
+        {% for title, colour, cards in themes %}
+            <span class="badge text-bg-{{ colour }}">{{ title }}</span>
+        {% endfor %}
+    </p>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
+        {% for title, colour, cards in themes %}
             {% for label, icon, rows, public in cards %}
                 <div class="col">
                     <div class="card h-100">
-                        <div class="card-header"><i class="fa-solid fa-{{ icon }} fa-fw me-1" aria-hidden="true"></i>{{ label }}{% if public %} <span class="badge text-bg-info">{% translate "Public" %}</span>{% endif %}</div>
+                        <div class="card-header text-bg-{{ colour }}"><i class="fa-solid fa-{{ icon }} fa-fw me-1" aria-hidden="true"></i><span class="visually-hidden">{{ title }}: </span>{{ label }}{% if public %} <span class="badge text-bg-light">{% translate "Public" %}</span>{% endif %}</div>
                         <div class="card-body">
                             {% if rows %}
                                 <table class="table table-sm mb-0">
@@ -67,6 +71,6 @@
                     </div>
                 </div>
             {% endfor %}
-        </div>
-    {% endfor %}
+        {% endfor %}
+    </div>
 {% endblock %}

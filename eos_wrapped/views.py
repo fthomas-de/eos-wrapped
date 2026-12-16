@@ -109,20 +109,7 @@ def review(request, year, user_id):
 @access
 def ranking(request, year):
     check_active(request, year)
-    records, sums = reviews.ranking(year, request.user.pk)
-    sections = [
-        (
-            _("Highlights"),
-            _("All players count. Names are shown only for players who shared their review, in public categories for everyone."),
-            records,
-        ),
-        (
-            _("Year totals"),
-            _("Only players who shared their review are listed, in public categories everyone."),
-            sums,
-        ),
-    ]
-    context = {"year": year, "banner": picture("banner", year), "sections": sections}
+    context = {"year": year, "banner": picture("banner", year), "themes": reviews.ranking(year, request.user.pk)}
     return render(request, "eos_wrapped/ranking.html", context)
 
 
@@ -166,8 +153,7 @@ def status(request):
         "snapshots": [(year, month, built.get((year, month))) for year, month in year_months(today.year, today)],
         "building": cache.get(SNAPSHOT_LOCK_KEY) is not None,
         "rankings": [
-            (_("Highlights"), reviews.RECORD_LABELS.items()),
-            (_("Year totals"), reviews.SUM_LABELS.items()),
+            (title, [(key, reviews.LABELS[key]) for key in keys]) for title, _colour, keys in reviews.THEMES
         ],
         "public_rankings": set(PublicRanking.objects.values_list("key", flat=True)),
     }
@@ -218,7 +204,7 @@ def toggle_year(request, year):
 @permission_required("eos_wrapped.view_status")
 @require_POST
 def set_public_rankings(request):
-    keys = {*reviews.RECORD_LABELS, *reviews.SUM_LABELS}.intersection(request.POST.getlist("public"))
+    keys = reviews.LABELS.keys() & set(request.POST.getlist("public"))
     PublicRanking.objects.exclude(key__in=keys).delete()
     PublicRanking.objects.bulk_create([PublicRanking(key=key) for key in keys], ignore_conflicts=True)
     messages.success(request, _("The public rankings are saved."))

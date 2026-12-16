@@ -100,7 +100,7 @@ class Share(models.Model):
 class PublicRanking(models.Model):
     """A ranking category that names every player, shared or not; a category without a row does not."""
 
-    # as in review.RECORD_LABELS and review.SUM_LABELS
+    # as in review.LABELS
     key = models.CharField(max_length=32, primary_key=True)
 
     class Meta:

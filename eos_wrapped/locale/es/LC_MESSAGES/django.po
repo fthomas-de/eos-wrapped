@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 20:04+0000\n"
+"POT-Creation-Date: 2026-12-16 21:02+0000\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,7 +14,7 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:43 review.py:145
+#: review.py:43 review.py:146
 msgid "ISK earned"
 msgstr "ISK ganados"
 
@@ -34,7 +34,7 @@ msgstr "Principales gastos"
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:48 review.py:147
+#: review.py:48 review.py:148
 msgid "Ratting ISK"
 msgstr "ISK de ratting"
 
@@ -50,7 +50,7 @@ msgstr "NPCs favoritos"
 msgid "Missions and daily goals"
 msgstr "Misiones y objetivos diarios"
 
-#: review.py:55 review.py:156
+#: review.py:55 review.py:159
 msgid "Missions"
 msgstr "Misiones"
 
@@ -58,7 +58,7 @@ msgstr "Misiones"
 msgid "Mission ISK"
 msgstr "ISK de misiones"
 
-#: review.py:57 review.py:157
+#: review.py:57 review.py:160
 msgid "Daily goals"
 msgstr "Objetivos diarios"
 
@@ -66,7 +66,7 @@ msgstr "Objetivos diarios"
 msgid "Daily goal ISK"
 msgstr "ISK de objetivos diarios"
 
-#: review.py:63
+#: review.py:63 review.py:192
 msgid "Mining"
 msgstr "Minería"
 
@@ -86,11 +86,11 @@ msgstr "Menas principales"
 msgid "Skills"
 msgstr "Skills"
 
-#: review.py:67 review.py:149
+#: review.py:67 review.py:150
 msgid "Skill points gained"
 msgstr "Puntos de skill ganados"
 
-#: review.py:70
+#: review.py:70 review.py:193
 msgid "Industry"
 msgstr "Industria"
 
@@ -106,15 +106,15 @@ msgstr "Runs"
 msgid "Top products (runs)"
 msgstr "Productos principales (runs)"
 
-#: review.py:76
+#: review.py:76 review.py:194
 msgid "Trade"
 msgstr "Comercio"
 
-#: review.py:78
+#: review.py:78 review.py:157
 msgid "Sold"
 msgstr "Vendido"
 
-#: review.py:79
+#: review.py:79 review.py:158
 msgid "Bought"
 msgstr "Comprado"
 
@@ -154,7 +154,7 @@ msgstr "ISK de contratos"
 msgid "By type"
 msgstr "Por tipo"
 
-#: review.py:99
+#: review.py:99 review.py:175
 msgid "PvP"
 msgstr "PvP"
 
@@ -162,7 +162,7 @@ msgstr "PvP"
 msgid "Kills"
 msgstr "Kills"
 
-#: review.py:102 review.py:151
+#: review.py:102 review.py:152
 msgid "Solo kills"
 msgstr "Kills en solitario"
 
@@ -170,7 +170,7 @@ msgstr "Kills en solitario"
 msgid "Losses"
 msgstr "Pérdidas"
 
-#: review.py:104 review.py:152
+#: review.py:104 review.py:153
 msgid "ISK destroyed"
 msgstr "ISK destruidos"
 
@@ -194,7 +194,7 @@ msgstr "Actividad"
 msgid "Active days"
 msgstr "Días activos"
 
-#: review.py:113 review.py:159
+#: review.py:113 review.py:162
 msgid "Active hours"
 msgstr "Horas activas"
 
@@ -230,61 +230,69 @@ msgstr "Más NPCs en un tick"
 msgid "Biggest bounty tick"
 msgstr "Mayor tick de bounties"
 
-#: review.py:146
+#: review.py:147
 msgid "Insurance payouts"
 msgstr "Pagos del seguro"
 
-#: review.py:148
+#: review.py:149
 msgid "Mining value"
 msgstr "Valor de minería"
 
-#: review.py:150
+#: review.py:151
 msgid "PvP kills"
 msgstr "Kills PvP"
 
-#: review.py:153
+#: review.py:154
 msgid "Industry runs"
 msgstr "Runs de industria"
 
-#: review.py:154
+#: review.py:155
 msgid "Spent on manufacturing"
 msgstr "Gastado en fabricación"
 
-#: review.py:155
+#: review.py:156
 msgid "Spent on reactions"
 msgstr "Gastado en reacciones"
 
-#: review.py:158
+#: review.py:161
 msgid "Ansiblex jumps"
 msgstr "Saltos por Ansiblex"
 
-#: review.py:163 review.py:321 review.py:469
+#: review.py:167 review.py:355
 msgid "Longest streak"
 msgstr "Racha más larga"
 
-#: review.py:321 review.py:473
+#: review.py:188
+msgid "PvE"
+msgstr "PvE"
+
+#: review.py:195
+msgid "General"
+msgstr "General"
+
+#: review.py:355 review.py:503
 msgid "day"
 msgid_plural "days"
 msgstr[0] "día"
 msgstr[1] "días"
 
-#: review.py:325
+#: review.py:359
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "hora"
 msgstr[1] "horas"
 
-#: review.py:326
+#: review.py:360
 msgid "Most active month"
 msgstr "Mes más activo"
 
-#: review.py:338 review.py:495
+#: review.py:372 review.py:514
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 msgstr[1] "NPCs"
 
-#: review.py:365
+#: review.py:399
 msgid "Other Ansiblexes"
 msgstr "Otros Ansiblex"
 
@@ -313,19 +321,27 @@ msgstr "Mi Wrapped %(year)s"
 msgid "Play story"
 msgstr "Reproducir historia"
 
-#: templates/eos_wrapped/ranking.html:19
+#: templates/eos_wrapped/ranking.html:12
+msgid ""
+"All players count. Names are shown only for players who shared their review, "
+"in public categories for everyone."
+msgstr ""
+"Cuentan todos los jugadores. Solo se muestran los nombres de quienes han "
+"compartido su resumen; en las categorías públicas, los de todos."
+
+#: templates/eos_wrapped/ranking.html:23
 msgid "Public"
 msgstr "Pública"
 
-#: templates/eos_wrapped/ranking.html:40
+#: templates/eos_wrapped/ranking.html:44
 msgid "Anonymous"
 msgstr "Anónimo"
 
-#: templates/eos_wrapped/ranking.html:42 templates/eos_wrapped/ranking.html:46
+#: templates/eos_wrapped/ranking.html:46 templates/eos_wrapped/ranking.html:50
 msgid "You"
 msgstr "Tú"
 
-#: templates/eos_wrapped/ranking.html:64
+#: templates/eos_wrapped/ranking.html:68
 msgid "Nobody yet."
 msgstr "Nadie todavía."
 
@@ -366,7 +382,6 @@ msgid "There is no data for this year yet. The review is built every night."
 msgstr "Todavía no hay datos de este año. El resumen se genera cada noche."
 
 #: templates/eos_wrapped/review.html:82 templates/eos_wrapped/review.html:209
-#: views.py:115 views.py:169
 msgid "Highlights"
 msgstr "Destacados"
 
@@ -592,56 +607,36 @@ msgstr ""
 msgid "No year is active at the moment."
 msgstr "No hay ningún año activo en este momento."
 
-#: views.py:116
-msgid ""
-"All players count. Names are shown only for players who shared their review, "
-"in public categories for everyone."
-msgstr ""
-"Cuentan todos los jugadores. Solo se muestran los nombres de quienes han "
-"compartido su resumen; en las categorías públicas, los de todos."
-
-#: views.py:120 views.py:170
-msgid "Year totals"
-msgstr "Totales del año"
-
-#: views.py:121
-msgid ""
-"Only players who shared their review are listed, in public categories "
-"everyone."
-msgstr ""
-"Solo aparecen los jugadores que han compartido su resumen; en las categorías "
-"públicas, todos."
-
-#: views.py:191
+#: views.py:177
 msgid "This job is already running."
 msgstr "Esta tarea ya está en curso."
 
-#: views.py:196
+#: views.py:182
 msgid "The job could not be started: the task queue does not answer."
 msgstr "No se pudo iniciar la tarea: la cola de tareas no responde."
 
-#: views.py:198
+#: views.py:184
 msgid "The job is queued. Reload this page to follow it."
 msgstr "La tarea está en cola. Recarga esta página para seguirla."
 
-#: views.py:210
+#: views.py:196
 #, python-format
 msgid "%(year)s is closed."
 msgstr "%(year)s está cerrado."
 
-#: views.py:213
+#: views.py:199
 #, python-format
 msgid "%(year)s is open to everyone with access to Wrapped."
 msgstr "%(year)s está abierto para todos los que tienen acceso a Wrapped."
 
-#: views.py:224
+#: views.py:210
 msgid "The public rankings are saved."
 msgstr "Las clasificaciones públicas se han guardado."
 
-#: views.py:234
+#: views.py:220
 msgid "Your review is private again."
 msgstr "Tu resumen vuelve a ser privado."
 
-#: views.py:237
+#: views.py:223
 msgid "Your review is shared with everyone in Auth."
 msgstr "Tu resumen está compartido con todos en Auth."

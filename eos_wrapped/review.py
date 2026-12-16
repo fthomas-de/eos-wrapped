@@ -141,27 +141,59 @@ RANKED_RECORDS = (
     *BEST_DAYS,
 )
 
-RANKINGS = (
-    Figure(_("ISK earned"), "isk_earned", ISK),
-    Figure(_("Insurance payouts"), "isk_earned", ISK, "insurance"),
-    Figure(_("Ratting ISK"), "ratting_isk", ISK),
-    Figure(_("Mining value"), "mining_isk", ISK),
-    Figure(_("Skill points gained"), "skill_gain", SP),
-    Figure(_("PvP kills"), "pvp_kills", COUNT),
-    Figure(_("Solo kills"), "pvp_solo_kills", COUNT),
-    Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
-    Figure(_("Industry runs"), "industry_runs", COUNT),
-    Figure(_("Spent on manufacturing"), "isk_spent", ISK, "manufacturing"),
-    Figure(_("Spent on reactions"), "isk_spent", ISK, "reaction"),
-    Figure(_("Missions"), "missions", COUNT),
-    Figure(_("Daily goals"), "daily_goals", COUNT),
-    Figure(_("Ansiblex jumps"), "ansiblex_jumps", COUNT),
-    Figure(_("Active hours"), "active_hours", COUNT),
-)
+# {key: figure}: the sums of the year
+RANKINGS = {
+    "isk_earned": Figure(_("ISK earned"), "isk_earned", ISK),
+    "insurance": Figure(_("Insurance payouts"), "isk_earned", ISK, "insurance"),
+    "ratting_isk": Figure(_("Ratting ISK"), "ratting_isk", ISK),
+    "mining_isk": Figure(_("Mining value"), "mining_isk", ISK),
+    "skill_gain": Figure(_("Skill points gained"), "skill_gain", SP),
+    "pvp_kills": Figure(_("PvP kills"), "pvp_kills", COUNT),
+    "pvp_solo_kills": Figure(_("Solo kills"), "pvp_solo_kills", COUNT),
+    "pvp_isk_destroyed": Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
+    "industry_runs": Figure(_("Industry runs"), "industry_runs", COUNT),
+    "manufacturing": Figure(_("Spent on manufacturing"), "isk_spent", ISK, "manufacturing"),
+    "reaction": Figure(_("Spent on reactions"), "isk_spent", ISK, "reaction"),
+    "trade_sold": Figure(_("Sold"), "isk_earned", ISK, "market_transaction"),
+    "trade_bought": Figure(_("Bought"), "isk_spent", ISK, "market_transaction"),
+    "missions": Figure(_("Missions"), "missions", COUNT),
+    "daily_goals": Figure(_("Daily goals"), "daily_goals", COUNT),
+    "ansiblex_jumps": Figure(_("Ansiblex jumps"), "ansiblex_jumps", COUNT),
+    "active_hours": Figure(_("Active hours"), "active_hours", COUNT),
+}
 
 # {key: label} of every ranking category: the keys of PublicRanking
-RECORD_LABELS = {"active_day": _("Longest streak"), **{metric: label for label, metric, _unit in RANKED_RECORDS}}
-SUM_LABELS = {figure.item_name or figure.metric: figure.label for figure in RANKINGS}
+LABELS = {
+    "active_day": _("Longest streak"),
+    **{metric: label for label, metric, _unit in RANKED_RECORDS},
+    **{key: figure.label for key, figure in RANKINGS.items()},
+}
+
+# (title, Bootstrap colour, keys): every ranking category once, in the order of the page
+THEMES = (
+    (
+        _("PvP"),
+        "danger",
+        (
+            "pvp_biggest_kill",
+            "pvp_kills",
+            "pvp_solo_kills",
+            "pvp_isk_destroyed",
+            "pvp_biggest_loss",
+            "pvp_lost_ships",
+            "insurance",
+        ),
+    ),
+    (
+        _("PvE"),
+        "warning",
+        ("ratting_isk", "npc_best_day", "npc_biggest_tick_kills", "npc_biggest_tick_isk", "missions", "daily_goals"),
+    ),
+    (_("Mining"), "info", ("mining_isk",)),
+    (_("Industry"), "primary", ("industry_runs", "manufacturing", "reaction")),
+    (_("Trade"), "success", ("trade_sold", "trade_bought")),
+    (_("General"), "secondary", ("isk_earned", "skill_gain", "active_hours", "active_day", "ansiblex_jumps")),
+)
 
 # Font Awesome symbol in a card's title, by card key (review) or ref_type or metric (ranking)
 ICONS = {
@@ -184,6 +216,8 @@ ICONS = {
     "manufacturing": "hammer",
     "reaction": "flask",
     "trade": "scale-balanced",
+    "trade_sold": "hand-holding-dollar",
+    "trade_bought": "cart-shopping",
     "ansiblex": "route",
     "ansiblex_jumps": "route",
     "contracts": "file-contract",
@@ -407,12 +441,11 @@ def one_row_per_kill(held, shared):
 
 
 def ranking(year, viewer_id):
-    """(records, sums), each a list of (label, icon, rows, public) with the best mains.
+    """[(title, colour, [(label, icon, rows, public)])], the best mains per category of each theme.
 
-    The sums rank those who shared; the records rank everyone, and whoever
-    has not shared carries neither user, character nor name. A public
-    category ranks and names everyone, but whoever has not shared carries no
-    user: their review stays closed. The last three
+    Everyone is ranked; whoever has not shared carries neither user,
+    character nor name. A public category names everyone, but whoever has
+    not shared carries no user: their review stays closed. The last three
     fields of a row are whether it is the viewer's own, (number, names,
     whether the viewer is one of them) of the other players on the same kill,
     and its killmail, 0 unless one of these players is named: zKillboard names
@@ -421,9 +454,9 @@ def ranking(year, viewer_id):
     public = set(PublicRanking.objects.values_list("key", flat=True))
     shared = set(Share.objects.filter(year=year).values_list("user", flat=True))
     stats = Stat.objects.all()
-    by_user, _unpriced, _since = year_sums(
-        stats if public & SUM_LABELS.keys() else stats.filter(user__in=shared), year, "user"
-    )
+    # only what the cards need, as this covers every player; add_mining() and add_skill_gain() derive theirs
+    needed = {"mining", "skill_points", *(figure.metric for figure in RANKINGS.values())}
+    by_user, _unpriced, _since = year_sums(stats.filter(metric__in=needed), year, "user")
     records = year_records(stats, year)
     users = User.objects.all() if public else User.objects.filter(pk__in=shared)
     everyone = {
@@ -464,58 +497,30 @@ def ranking(year, viewer_id):
         ]
 
     streaks = ((longest_streak(days), user_id) for user_id, (days, _hours, _best) in records.items())
-    record_cards = [
-        (
-            _("Longest streak"),
-            ICONS["active_day"],
-            best_of(
-                "active_day",
-                ((streak, user_id, 0, "", ngettext("day", "days", streak), 0) for streak, user_id in streaks),
-            ),
-            "active_day" in public,
+    rows = {
+        "active_day": best_of(
+            "active_day",
+            ((streak, user_id, 0, "", ngettext("day", "days", streak), 0) for streak, user_id in streaks),
         )
-    ]
-    for label, metric, unit in RANKED_RECORDS:
+    }
+    for _label, metric, unit in RANKED_RECORDS:
         held = [(user_id, *best[metric]) for user_id, (_days, _hours, best) in records.items() if metric in best]
         others = None
         if metric == "pvp_biggest_kill":
             held, others = one_row_per_kill(held, shared)
-        record_cards.append(
+        rows[metric] = best_of(
+            metric,
             (
-                label,
-                ICONS[metric],
-                best_of(
-                    metric,
-                    (
-                        (
-                            value,
-                            user_id,
-                            type_id,
-                            detail,
-                            ngettext("NPC", "NPCs", value) if unit is None else unit,
-                            killmail_id,
-                        )
-                        for user_id, killmail_id, type_id, detail, value in held
-                    ),
-                    others,
-                ),
-                metric in public,
-            )
-        )
-    sum_cards = [
-        (
-            figure.label,
-            ICONS[key],
-            best_of(
-                key,
-                (
-                    (figure_value(metrics, figure), user_id, 0, "", figure.unit, 0)
-                    for user_id, metrics in by_user.items()
-                    if key in public or user_id in shared
-                ),
+                (value, user_id, type_id, detail, ngettext("NPC", "NPCs", value) if unit is None else unit, killmail_id)
+                for user_id, killmail_id, type_id, detail, value in held
             ),
-            key in public,
+            others,
         )
-        for key, figure in zip(SUM_LABELS, RANKINGS)
+    for key, figure in RANKINGS.items():
+        rows[key] = best_of(
+            key, ((figure_value(metrics, figure), user_id, 0, "", figure.unit, 0) for user_id, metrics in by_user.items())
+        )
+    return [
+        (title, colour, [(LABELS[key], ICONS[key], rows[key], key in public) for key in keys])
+        for title, colour, keys in THEMES
     ]
-    return record_cards, sum_cards

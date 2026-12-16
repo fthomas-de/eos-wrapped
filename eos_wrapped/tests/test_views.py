@@ -345,25 +345,36 @@ class HighlightsTest(ReviewTestCase):
 
 
 class RankingTest(ReviewTestCase):
-    def test_lists_only_shared_players_best_first(self):
+    def cards(self):
+        """{label: (rows, public)} of the cards with rows or public."""
+        return {
+            str(label): (rows, public)
+            for _title, _colour, cards in reviews.ranking(2026, self.user.pk)
+            for label, _icon, rows, public in cards
+            if rows or public
+        }
+
+    def test_every_category_stands_in_one_theme(self):
+        keys = [key for _title, _colour, keys in reviews.THEMES for key in keys]
+        self.assertEqual(sorted(keys), sorted(reviews.LABELS))
+
+    def test_year_totals_rank_everyone_without_the_names_not_shared(self):
         third, _ = create_main("third", 3)
         add_stat(self.user, "isk_earned", 100)
         add_stat(self.other, "isk_earned", 500, character_id=2)
         add_stat(third, "isk_earned", 300, character_id=3)
         Share.objects.create(user=self.user, year=2026)
         Share.objects.create(user=third, year=2026)
-        _records, sums = reviews.ranking(2026, self.user.pk)
-        label, _icon, rows, _public = sums[0]
-        self.assertEqual(label, "ISK earned")
         self.assertEqual(
-            rows,
+            self.cards()["ISK earned"][0],
             [
+                (None, None, None, 0, "", 500, "ISK", False, None, 0),
                 (third.pk, 3, "Character 3", 0, "", 300, "ISK", False, None, 0),
                 (self.user.pk, 1, "Character 1", 0, "", 100, "ISK", True, None, 0),
             ],
         )
 
-    def test_insurance_and_job_fees_rank_one_ref_type_each(self):
+    def test_insurance_job_fees_and_trade_rank_one_ref_type_each(self):
         Share.objects.create(user=self.user, year=2026)
         for value, metric, ref_type in (
             (1, "isk_earned", "bounty_prizes"),
@@ -373,20 +384,27 @@ class RankingTest(ReviewTestCase):
             (8, "isk_spent", "manufacturing"),
             (16, "isk_spent", "reaction"),
             (32, "isk_spent", "industry_job_tax"),
+            (64, "isk_earned", "market_transaction"),
+            (128, "isk_spent", "market_transaction"),
         ):
             add_stat(self.user, metric, value, item_name=ref_type)
-        add_stat(self.user, "ansiblex_jumps", 64)
-        add_stat(self.user, "pvp_solo_kills", 128)
-        _records, sums = reviews.ranking(2026, self.user.pk)
+        add_stat(self.user, "ansiblex_jumps", 256)
+        add_stat(self.user, "pvp_solo_kills", 512)
+        # the gain is derived from another metric
+        add_stat(self.user, "skill_points", 1000, month=4)
+        add_stat(self.user, "skill_points", 1500)
         self.assertEqual(
-            {str(label): rows[0][5:7] for label, _icon, rows, _public in sums if rows},
+            {label: rows[0][5:7] for label, (rows, _public) in self.cards().items()},
             {
-                "ISK earned": (3, "ISK"),
+                "ISK earned": (67, "ISK"),
                 "Insurance payouts": (2, "ISK"),
                 "Spent on manufacturing": (8, "ISK"),
                 "Spent on reactions": (16, "ISK"),
-                "Ansiblex jumps": (64, ""),
-                "Solo kills": (128, ""),
+                "Sold": (64, "ISK"),
+                "Bought": (128, "ISK"),
+                "Ansiblex jumps": (256, ""),
+                "Solo kills": (512, ""),
+                "Skill points gained": (500, "SP"),
             },
         )
 
@@ -412,32 +430,25 @@ class RankingTest(ReviewTestCase):
         add_stat(self.other, "pvp_lost_ships", 15, character_id=2, item_id=3764, item_name="Leviathan")
         # only the records with a place in the ranking
         add_stat(third, "market_biggest_sale", 999, character_id=3)
-        records, _sums = reviews.ranking(2026, self.user.pk)
         mine, thirds = (self.user.pk, 1, "Character 1"), (third.pk, 3, "Character 3")
         self.assertEqual(
-            [(str(label), rows) for label, _icon, rows, _public in records],
-            [
-                (
-                    "Longest streak",
-                    [
-                        (None, None, None, 0, "", 3, "days", False, None, 0),
-                        (*mine, 0, "", 2, "days", True, None, 0),
-                        (*thirds, 0, "", 1, "day", False, None, 0),
-                    ],
-                ),
-                ("Biggest kill", [(*thirds, 603, "Merlin", 100, "ISK", False, None, 0), (*mine, 587, "Rifter", 60, "ISK", True, None, 0)]),
-                ("Biggest loss", []),
-                (
-                    "Most ships lost of one type",
-                    [
-                        (None, None, None, 3764, "Leviathan", 15, "", False, None, 0),
-                        (*mine, 12005, "Ishtar", 13, "", True, None, 0),
-                    ],
-                ),
-                ("Most NPCs in a day", [(*thirds, 0, date(2026, 5, 7), 1, "NPC", False, None, 0)]),
-                ("Most NPCs in one tick", []),
-                ("Biggest bounty tick", []),
-            ],
+            {label: rows for label, (rows, _public) in self.cards().items()},
+            {
+                "Longest streak": [
+                    (None, None, None, 0, "", 3, "days", False, None, 0),
+                    (*mine, 0, "", 2, "days", True, None, 0),
+                    (*thirds, 0, "", 1, "day", False, None, 0),
+                ],
+                "Biggest kill": [
+                    (*thirds, 603, "Merlin", 100, "ISK", False, None, 0),
+                    (*mine, 587, "Rifter", 60, "ISK", True, None, 0),
+                ],
+                "Most ships lost of one type": [
+                    (None, None, None, 3764, "Leviathan", 15, "", False, None, 0),
+                    (*mine, 12005, "Ishtar", 13, "", True, None, 0),
+                ],
+                "Most NPCs in a day": [(*thirds, 0, date(2026, 5, 7), 1, "NPC", False, None, 0)],
+            },
         )
 
     def on_kill(self, killmail_id, *character_ids, is_loss=False):
@@ -467,10 +478,9 @@ class RankingTest(ReviewTestCase):
         self.on_kill(10, 5, is_loss=True)
         self.on_kill(11, 3)
 
-        records, _sums = reviews.ranking(2026, self.user.pk)
         # the shared player stands for the kill
         self.assertEqual(
-            records[1][2],
+            self.cards()["Biggest kill"][0],
             [
                 (third.pk, 3, "Character 3", 0, "Merlin", 90, "ISK", False, None, 11),
                 (self.user.pk, 1, "Character 1", 0, "Rifter", 60, "ISK", True, (3, "Character 3, 2 × Anonymous", False), 10),
@@ -485,8 +495,7 @@ class RankingTest(ReviewTestCase):
     def test_kills_built_before_the_killmail_was_stored_stay_apart(self):
         add_stat(self.user, "pvp_biggest_kill", 60, item_name="Rifter")
         add_stat(self.other, "pvp_biggest_kill", 60, character_id=2, item_name="Rifter")
-        records, _sums = reviews.ranking(2026, self.user.pk)
-        self.assertEqual([row[-2] for row in records[1][2]], [None, None])
+        self.assertEqual([row[-2] for row in self.cards()["Biggest kill"][0]], [None, None])
 
     def test_links_a_kill_to_zkillboard_once_anyone_on_it_shared_and_a_loss_once_its_victim_did(self):
         third, _ = create_main("third", 3)
@@ -573,15 +582,14 @@ class RankingTest(ReviewTestCase):
         # not public, one category of each kind
         add_stat(self.other, "pvp_biggest_loss", 50, character_id=2, item_name="Merlin", killmail_id=12)
 
-        records, sums = reviews.ranking(2026, self.user.pk)
-
         named, anonymous = (None, 2, "Character 2"), (None, None, None)
         self.assertEqual(
-            {str(label): (rows, public) for label, _icon, rows, public in records + sums if rows or public},
+            self.cards(),
             {
                 "Biggest kill": ([(*named, 0, "Rifter", 60, "ISK", False, (1, "Character 3", False), 10)], True),
                 "Biggest loss": ([(*anonymous, 0, "Merlin", 50, "ISK", False, None, 0)], False),
-                # the same value makes no row under "ISK earned", which is not public
+                # the same value has no name under "ISK earned", which is not public
+                "ISK earned": ([(*anonymous, 0, "", 5, "ISK", False, None, 0)], False),
                 "Insurance payouts": ([(*named, 0, "", 5, "ISK", False, None, 0)], True),
             },
         )
@@ -602,6 +610,11 @@ class RankingTest(ReviewTestCase):
         response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Character 1")
+        # every card's header in the colour of its theme, themes in their order
+        self.assertEqual(
+            re.findall(r'card-header text-bg-(\w+)', response.content.decode()),
+            [colour for _title, colour, keys in reviews.THEMES for _key in keys],
+        )
         # the navbar shows the logged-in user's portrait too, but at size 64
         self.assertContains(response, "characters/1/portrait?size=32")
 
@@ -668,9 +681,9 @@ class IconTest(ReviewTestCase):
         add_stat(self.user, "active_day", 1, item_id=3)
         for url in (self.review_url(self.user) + "?empty=1", reverse("eos_wrapped:ranking", args=[2026])):
             content = self.client.get(url).content.decode()
-            titles = content.count('<div class="card-header">')
+            titles = content.count('<div class="card-header')
             self.assertGreater(titles, 10)
-            self.assertEqual(len(re.findall(r'<div class="card-header"><i class="fa-solid fa-[a-z]', content)), titles)
+            self.assertEqual(len(re.findall(r'<div class="card-header[^"]*"><i class="fa-solid fa-[a-z]', content)), titles)
 
 
 class StoryTest(ReviewTestCase):
@@ -952,7 +965,7 @@ class StatusTest(SnapshotTestCase):
         self.client.post(url, {"public": ["pvp_kills", "active_day", "no_such_key"]})
         self.assertEqual(set(PublicRanking.objects.values_list("key", flat=True)), {"pvp_kills", "active_day"})
         response = self.page()
-        self.assertContains(response, 'name="public"', count=len(reviews.RANKED_RECORDS) + 1 + len(reviews.RANKINGS))
+        self.assertContains(response, 'name="public"', count=len(reviews.LABELS))
         self.assertEqual(
             set(re.findall(r'value="(\w+)" id="public-\w+" checked', response.content.decode())),
             {"pvp_kills", "active_day"},
