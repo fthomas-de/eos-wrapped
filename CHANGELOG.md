@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.22] - 2026-12-16
+
+### Changed
+
+- A new 2026 banner (2000 x 750). The story's intro stretches the picture
+  over the full screen, where the 640 px of the old one looked soft; the
+  taller one is enlarged less. The page still shows it at 4:1. Needs
+  `collectstatic`.
+
 ## [0.0.21] - 2026-12-16
 
 ### Added
