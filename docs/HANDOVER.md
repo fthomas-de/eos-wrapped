@@ -11,20 +11,22 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.35`, 2026-12-17, tag `v0.0.35` (`0.0.20`, `0.0.24`,
-  `0.0.25`, `0.0.33` and `0.0.34` have no tag)
+- Version: `0.0.37`, 2026-12-17, tag `v0.0.37` (`0.0.20`, `0.0.24`,
+  `0.0.25`, `0.0.33`, `0.0.34` and `0.0.36` have no tag)
 - Production ran `0.0.31` on 2026-12-16, the last version known there. A
   zKillboard run takes about 3.5 hours, whatever is new (about one character a
   second), and the kills of 5 characters were missing after one (Open 2).
   `purge_old_wallet_data` is not scheduled there.
-- Not deployed, as far as known: `0.0.32` to `0.0.35`. Prod steps for all of
-  them together: install `v0.0.35`, `python manage.py migrate eos_wrapped`
+- Not deployed, as far as known: `0.0.32` to `0.0.37`. Prod steps for all of
+  them together: install `v0.0.37`, `python manage.py migrate eos_wrapped`
   (0008, 0009), `python manage.py collectstatic --noinput`, restart AA and the
   workers. Then read the Status page: let a zKillboard run finish first if it
   asks for one, then *Rebuild 2026* once - needed in any case, `0.0.34`
   raised `SNAPSHOT_FORMAT` to 2. The workers must reach
   market.fuzzwork.co.uk: every build fetches the ore prices there, and until
-  one succeeded the mining value stays 0 ISK.
+  one succeeded the mining value stays 0 ISK. The rebuild renews the ranking
+  too; until then it can show the old sums of the skill points (`0.0.37`) and
+  no Ansiblex fees (`0.0.36`).
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
@@ -36,19 +38,21 @@ one section), not at session start.
   kills and by ISK); sharing per year and a ranking: one grid of
   24 cards, records and year totals, sorted and coloured by theme (`THEMES`
   in `review.py`: PvP, PvE, mining, industry, trade, general). Every card
-  counts all players, "Anonymous" unless shared; a kill of several players
+  counts all players with a character in the alliance now (checked on every
+  view), "Anonymous" unless shared; a kill of several players
   stands once, with "+N" and a tooltip for the others; the viewer's own rows
   are marked "You", for the viewer only, and whoever is not among the ten best
   of a card sees their own row with its place below them. The values behind the
   ranking are cached (`RANKING_KEY`), renewed after every snapshot build; names
   and shares are read live. The ship of the biggest kill and loss
   links to zKillboard (in the ranking only once someone on it has shared).
-  A ranking category ticked on the Status page (`PublicRanking`, the
+  A ranking category ticked on the Settings page (`PublicRanking`, the
   keys of `LABELS` in `review.py`, for every year) names
   everyone, shared or not, always with the zKillboard link, but without a
   link to a review that is not shared.
-  Cards and slides carry the colour of their theme, a tag "Single" marks the
-  values of one character. A switch on the review page, on at first, hides the
+  Cards and slides carry the colour of their theme, an icon with a tooltip marks the
+  values of one character (`SINGLE_CHARACTER`), among them the skill points
+  gained: those of the best character, not the sum. A switch on the review page, on at first, hides the
   empty categories (Bootstrap's collapse, no script of our own).
   Banner per year, the main's portrait, a symbol in every card title and
   the item's icon next to its row (EVE image server) and a story mode
@@ -75,7 +79,8 @@ one section), not at session start.
   All snapshot builds share one lock. The page also says whether a run is
   needed (characters whose kills all lack `solo`) or a rebuild (closed months
   not built or with an older `SNAPSHOT_FORMAT`) and how many kills arrived in a
-  month since it was built (`late_kills`). The card *Years* there opens and closes
+  month since it was built (`late_kills`). A *Settings* page (same permission)
+  chooses the alliance, makes rankings public and opens and closes
   years (`ActiveYear`): an inactive year is a 404 except for `view_status`,
   a new one starts inactive, and the menu leads to the latest active one.
 
@@ -108,7 +113,7 @@ one section), not at session start.
    are fetched, *Rebuild 2026*, or their kills from January to October stay
    out of the review.
 3. **January 2027**: the menu stays on 2026 until someone presses *Activate*
-   for 2027 on the Status page; 2027 appears there from 1 January. Its
+   for 2027 on the Settings page; 2027 appears there from 1 January. Its
    pictures are in place. *Rebuild <year>* then works on 2027, not on 2026.
 4. Market values, after the rebuild on production: look at "Sold", "Bought",
    the biggest purchase and sale. Since `0.0.34` purchases are read from
@@ -141,7 +146,7 @@ one section), not at session start.
    appears once the zKillboard run and the rebuild have filled it in.
    The merged kills and their tooltip (0.0.19) were looked at with sample
    rows only, by mouse; touch and keyboard not tried, and the names line of
-   a big fleet kill not seen. `ranking.js` has no automated test.
+   a big fleet kill not seen. `tooltips.js` has no automated test.
    The "You" mark was seen on dev in the dark theme, on rows shared and not;
    a kill under someone else's name and a light theme not.
    The five ranking cards of `0.0.27` were seen on dev empty only ("Nobody
@@ -174,6 +179,9 @@ one section), not at session start.
    The switch (0.0.35) was seen on dev in both themes, the final order of the
    buttons in the dark one, with a shared review. Not seen: a real phone, and
    the label "Only you can see this page", covered by a test.
+   What of `0.0.36` (Settings page, icons, Ansiblex fees) was looked at in a
+   browser is not recorded here. The skill points of the best character
+   (`0.0.37`) are covered by tests only.
 6. Story mode, seen on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
@@ -221,12 +229,14 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 
 - Installed editable, listed in `local.py` with both beat entries,
   migrations 0001-0009 applied (2026 active, no public category),
-  `collectstatic` run for the story files of `0.0.33` (no new static files
-  since). Celery beat does not run on dev (only a worker), so nothing fires on
+  `collectstatic` run up to `0.0.36` (`tooltips.js` is there; no new static
+  files since). Celery beat does not run on dev (only a worker), so nothing fires on
   its own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
   in there in Chrome) and the Celery worker were both up on 2026-12-17; the
-  worker was started that day at 11:11 CET and runs current code. New static
+  worker was started that day at 11:11 CET, before the commits of `0.0.36` and
+  `0.0.37`: restart it before a build, or it caches the ranking with the old
+  code. New static
   files need `collectstatic` before the page renders them (manifest storage);
   a new template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters. The snapshots
