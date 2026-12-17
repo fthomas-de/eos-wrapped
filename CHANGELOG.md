@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.40] - 2026-12-17
+
+### Added
+
+- The ranking has a card for the mined volume in m³, next to the mining value:
+  the value follows today's prices, the volume shows who mined the most. The
+  best place in it earns the pilot title "Moissanite Tunneler". No rebuild
+  needed, the snapshots hold the quantities already.
+- *Industry runs* in the ranking name the product built most often, with its
+  icon: the number alone does not say what somebody builds. Counted in runs,
+  main and alts together, manufacturing and reactions; whoever only researches
+  or copies has none. No rebuild needed either.
+
 ## [0.0.39] - 2026-12-17
 
 ### Added

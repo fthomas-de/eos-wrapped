@@ -175,6 +175,7 @@ RANKINGS = {
     "insurance": Figure(_("Insurance payouts"), "isk_earned", ISK, "insurance"),
     "ratting_isk": Figure(_("Ratting ISK"), "ratting_isk", ISK),
     "mining_isk": Figure(_("Mining value"), "mining_isk", ISK),
+    "mining_m3": Figure(_("Mined volume"), "mining_m3", M3),
     "skill_gain": Figure(_("Skill points gained"), "skill_gain", SP),
     "pvp_kills": Figure(_("PvP kills"), "pvp_kills", COUNT),
     "pvp_solo_kills": Figure(_("Solo kills"), "pvp_solo_kills", COUNT),
@@ -223,7 +224,7 @@ THEMES = (
         "warning",
         ("ratting_isk", "npc_best_day", "npc_biggest_tick_kills", "npc_biggest_tick_isk", "missions", "daily_goals"),
     ),
-    (_("Mining"), "info", ("mining_isk",)),
+    (_("Mining"), "info", ("mining_isk", "mining_m3")),
     (_("Industry"), "primary", ("industry_runs", "manufacturing", "reaction")),
     (_("Trade"), "success", ("trade_sold", "trade_bought")),
     (_("General"), "secondary", ("isk_earned", "skill_gain", "active_hours", "active_day", "ansiblex_jumps")),
@@ -246,6 +247,7 @@ TITLES = {
     "missions": _("Epic Hero"),
     "daily_goals": _("Insightful Operator"),
     "mining_isk": _("Rockhound"),
+    "mining_m3": _("Moissanite Tunneler"),
     "industry_runs": _("Industrialist"),
     "manufacturing": _("Titan of Industry"),
     "reaction": _("Metallurgist"),
@@ -272,6 +274,7 @@ ICONS = {
     "daily_goals": "calendar-check",
     "mining": "person-digging",
     "mining_isk": "person-digging",
+    "mining_m3": "cubes",
     "skills": "graduation-cap",
     "skill_gain": "graduation-cap",
     "industry": "industry",
@@ -561,7 +564,7 @@ def ranked_values(year):
     language or who has shared.
     """
     # only what the cards need, as this covers every player; add_mining() and add_skill_gain() derive theirs
-    needed = {"mining", "skill_points", *(figure.metric for figure in RANKINGS.values())}
+    needed = {"mining", "skill_points", "industry_products", *(figure.metric for figure in RANKINGS.values())}
     by_user, _unpriced, _since = year_sums(Stat.objects.filter(metric__in=needed), year, "user")
     records = year_records(Stat.objects.all(), year)
     values = {
@@ -583,6 +586,11 @@ def ranked_values(year):
     values["ansiblex_jumps"] = [
         (jumps, user_id, 0, figure_value(by_user[user_id], fees), 0)
         for jumps, user_id, *_rest in values["ansiblex_jumps"]
+    ]
+    # the product built most often as the detail of the runs; none for who only researches or copies
+    values["industry_runs"] = [
+        (runs, user_id, *(top(by_user[user_id]["industry_products"], 1) or [(0, "")])[0][:2], 0)
+        for runs, user_id, *_rest in values["industry_runs"]
     ]
     return values, players_on({row[-1] for row in values["pvp_biggest_kill"]})
 

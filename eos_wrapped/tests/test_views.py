@@ -411,6 +411,25 @@ class RankingTest(ReviewTestCase):
         keys = [key for _title, _colour, keys in reviews.THEMES for key in keys]
         self.assertEqual(sorted(keys), sorted(reviews.LABELS))
 
+    def test_industry_runs_name_the_product_built_most_often(self):
+        # manufacturing and copying; the alt's runs of the same product count too
+        add_stat(self.user, "industry_runs", 30, item_id=1)
+        add_stat(self.user, "industry_products", 5, item_id=587, item_name="Rifter")
+        add_stat(self.user, "industry_products", 4, month=6, item_id=603, item_name="Merlin")
+        add_stat(self.user, "industry_products", 3, character_id=11, item_id=603, item_name="Merlin")
+        add_stat(self.other, "industry_runs", 20, character_id=2, item_id=5)
+        rows, _public = self.cards()["Industry runs"]
+        self.assertEqual([row[3:6] for row in rows], [(603, "Merlin", 30), (0, "", 20)])
+
+    def test_mined_volume_ranks_by_m3_and_needs_no_price(self):
+        ItemType.objects.create(id=1230, name="Veldspar", volume=0.1)
+        ItemType.objects.create(id=22, name="Arkonor", volume=16)
+        # fewer units, more volume
+        add_stat(self.user, "mining", 1000, item_id=1230, item_name="Veldspar")
+        add_stat(self.other, "mining", 50, character_id=2, item_id=22, item_name="Arkonor")
+        rows, _public = self.cards()["Mined volume"]
+        self.assertEqual([row[5:8] for row in rows], [(800, "m³", False), (100, "m³", True)])
+
     def test_year_totals_rank_everyone_without_the_names_not_shared(self):
         third, _ = create_main("third", 3)
         add_stat(self.user, "isk_earned", 100)

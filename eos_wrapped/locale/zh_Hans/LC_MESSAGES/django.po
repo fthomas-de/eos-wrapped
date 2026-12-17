@@ -2,15 +2,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 12:31+0000\n"
+"POT-Creation-Date: 2026-12-17 15:51+0000\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: auth_hooks.py:12 templates/eos_wrapped/base.html:6
-#: templates/eos_wrapped/base.html:39
+#: auth_hooks.py:12 templates/eos_wrapped/base.html:7
+#: templates/eos_wrapped/base.html:40
 msgid "Wrapped"
 msgstr "Wrapped"
 
@@ -50,7 +50,7 @@ msgstr "最常击杀的 NPC"
 msgid "Missions and daily goals"
 msgstr "任务与每日目标"
 
-#: review.py:67 review.py:187
+#: review.py:67 review.py:188
 msgid "Missions"
 msgstr "任务"
 
@@ -58,7 +58,7 @@ msgstr "任务"
 msgid "Mission ISK"
 msgstr "任务 ISK"
 
-#: review.py:69 review.py:188
+#: review.py:69 review.py:189
 msgid "Daily goals"
 msgstr "每日目标"
 
@@ -66,7 +66,7 @@ msgstr "每日目标"
 msgid "Daily goal ISK"
 msgstr "每日目标 ISK"
 
-#: review.py:76 review.py:226
+#: review.py:76 review.py:227
 msgid "Mining"
 msgstr "采矿"
 
@@ -86,11 +86,11 @@ msgstr "主要矿石"
 msgid "Skills"
 msgstr "技能"
 
-#: review.py:81 review.py:178
+#: review.py:81 review.py:179
 msgid "Skill points gained"
 msgstr "获得的技能点"
 
-#: review.py:84 review.py:227
+#: review.py:84 review.py:228
 msgid "Industry"
 msgstr "工业"
 
@@ -102,11 +102,11 @@ msgstr "作业"
 msgid "Runs"
 msgstr "流程数"
 
-#: review.py:88 review.py:183
+#: review.py:88 review.py:184
 msgid "Spent on manufacturing"
 msgstr "制造支出"
 
-#: review.py:89 review.py:184
+#: review.py:89 review.py:185
 msgid "Spent on reactions"
 msgstr "反应支出"
 
@@ -114,15 +114,15 @@ msgstr "反应支出"
 msgid "Top products (runs)"
 msgstr "主要产品（流程数）"
 
-#: review.py:96 review.py:228
+#: review.py:96 review.py:229
 msgid "Trade"
 msgstr "交易"
 
-#: review.py:98 review.py:185
+#: review.py:98 review.py:186
 msgid "Sold"
 msgstr "卖出"
 
-#: review.py:99 review.py:186
+#: review.py:99 review.py:187
 msgid "Bought"
 msgstr "买入"
 
@@ -162,7 +162,7 @@ msgstr "合同 ISK"
 msgid "By type"
 msgstr "按类型"
 
-#: review.py:121 review.py:209
+#: review.py:121 review.py:210
 msgid "PvP"
 msgstr "PvP"
 
@@ -170,7 +170,7 @@ msgstr "PvP"
 msgid "Kills"
 msgstr "击杀"
 
-#: review.py:124 review.py:180
+#: review.py:124 review.py:181
 msgid "Solo kills"
 msgstr "单人击杀"
 
@@ -178,7 +178,7 @@ msgstr "单人击杀"
 msgid "Losses"
 msgstr "损失"
 
-#: review.py:126 review.py:181
+#: review.py:126 review.py:182
 msgid "ISK destroyed"
 msgstr "摧毁的 ISK"
 
@@ -206,7 +206,7 @@ msgstr "活跃度"
 msgid "Active days"
 msgstr "活跃天数"
 
-#: review.py:138 review.py:190
+#: review.py:138 review.py:191
 msgid "Active hours"
 msgstr "活跃小时数"
 
@@ -246,166 +246,174 @@ msgstr "最大赏金 tick"
 msgid "Mining value"
 msgstr "采矿价值"
 
-#: review.py:179
+#: review.py:178
+msgid "Mined volume"
+msgstr "采矿体积"
+
+#: review.py:180
 msgid "PvP kills"
 msgstr "PvP 击杀"
 
-#: review.py:182
+#: review.py:183
 msgid "Industry runs"
 msgstr "工业流程数"
 
-#: review.py:189
+#: review.py:190
 msgid "Ansiblex jumps"
 msgstr "Ansiblex 跳跃"
 
-#: review.py:201 review.py:420
+#: review.py:202 review.py:423
 msgid "Longest streak"
 msgstr "最长连续活跃"
 
-#: review.py:222
+#: review.py:223
 msgid "PvE"
 msgstr "PvE"
 
-#: review.py:229
+#: review.py:230
 msgid "General"
 msgstr "综合"
 
-#: review.py:235
+#: review.py:236
 msgid "Opportunist"
 msgstr "伺机者"
 
-#: review.py:236
+#: review.py:237
 msgid "Wardog"
 msgstr "战犬"
 
-#: review.py:237
+#: review.py:238
 msgid "Duelist"
 msgstr "决斗大师"
 
-#: review.py:238
+#: review.py:239
 msgid "Steel Shatterer"
 msgstr "钢铁粉碎者"
 
-#: review.py:239
+#: review.py:240
 msgid "Meat Popsicle"
 msgstr "冰棺遗骸"
 
-#: review.py:240
+#: review.py:241
 msgid "Unbreakable Warrior"
 msgstr "不屈战士"
 
-#: review.py:241
+#: review.py:242
 msgid "Recycling Enthusiast"
 msgstr "环保人士"
 
-#: review.py:242
+#: review.py:243
 msgid "Enforcer"
 msgstr "执法者"
 
-#: review.py:243
+#: review.py:244
 msgid "Rat Eradicator"
 msgstr "灭鼠使"
 
-#: review.py:244
+#: review.py:245
 msgid "Rat Catcher"
 msgstr "捕鼠人"
 
-#: review.py:245
+#: review.py:246
 msgid "System Sweeper"
 msgstr "星际清道夫"
 
-#: review.py:246
+#: review.py:247
 msgid "Epic Hero"
 msgstr "史诗英杰"
 
-#: review.py:247
+#: review.py:248
 msgid "Insightful Operator"
 msgstr "洞微运筹使"
 
-#: review.py:248
+#: review.py:249
 msgid "Rockhound"
 msgstr "星岩猎人"
 
-#: review.py:249
+#: review.py:250
+msgid "Moissanite Tunneler"
+msgstr "碳硅石掘进者"
+
+#: review.py:251
 msgid "Industrialist"
 msgstr "工业家"
 
-#: review.py:250
+#: review.py:252
 msgid "Titan of Industry"
 msgstr "工业泰坦"
 
-#: review.py:251
+#: review.py:253
 msgid "Metallurgist"
 msgstr "星金匠"
 
-#: review.py:252
+#: review.py:254
 msgid "Market Tycoon"
 msgstr "星市大亨"
 
-#: review.py:253
+#: review.py:255
 msgid "Big Spender"
 msgstr "挥金如土"
 
-#: review.py:254
+#: review.py:256
 msgid "Executive Pilot"
 msgstr "执行官飞行员"
 
-#: review.py:255
+#: review.py:257
 msgid "Graduate"
 msgstr "毕业生"
 
-#: review.py:256
+#: review.py:258
 msgid "Explorer"
 msgstr "探险家"
 
-#: review.py:257
+#: review.py:259
 msgid "Trailmaster"
 msgstr "开拓先锋"
 
-#: review.py:258
+#: review.py:260
 msgid "Corridor Architect"
 msgstr "廊道架构师"
 
-#: review.py:420 review.py:655
+#: review.py:423 review.py:663
 msgid "day"
 msgid_plural "days"
 msgstr[0] "天"
 
-#: review.py:424
+#: review.py:427
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "小时"
 
-#: review.py:425
+#: review.py:428
 msgid "Most active month"
 msgstr "最活跃月份"
 
-#: review.py:437 review.py:656
+#: review.py:440 review.py:664
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 
-#: review.py:509
+#: review.py:512
 msgid "Other Ansiblexes"
 msgstr "其他 Ansiblex"
 
-#: templates/eos_wrapped/base.html:16
+#: templates/eos_wrapped/base.html:17
 msgid "My year"
 msgstr "我的一年"
 
-#: templates/eos_wrapped/base.html:20
+#: templates/eos_wrapped/base.html:21
 msgid "Ranking"
 msgstr "排行榜"
 
-#: templates/eos_wrapped/base.html:25
+#: templates/eos_wrapped/base.html:26
 msgid "Status"
 msgstr "状态"
 
-#: templates/eos_wrapped/base.html:29
+#: templates/eos_wrapped/base.html:30
 msgid "Settings"
 msgstr "设置"
 
-#: templates/eos_wrapped/base.html:37
+#: templates/eos_wrapped/base.html:38
 #: templates/eos_wrapped/dashboard.story.html:7
 #: templates/eos_wrapped/dashboard.story.html:13
 #, python-format
