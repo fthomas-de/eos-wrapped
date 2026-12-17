@@ -11,18 +11,18 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.39`, 2026-12-17, tag `v0.0.39` (`0.0.20`, `0.0.24`,
+- Version: `0.0.40`, 2026-12-17, tag `v0.0.40` (`0.0.20`, `0.0.24`,
   `0.0.25`, `0.0.33`, `0.0.34` and `0.0.36` have no tag)
 - Production ran `0.0.31` on 2026-12-16, the last version known there. A
   zKillboard run takes about 3.5 hours, whatever is new (about one character a
   second), and the kills of 5 characters were missing after one (Open 2).
   `purge_old_wallet_data` is not scheduled there.
-- Not deployed, as far as known: `0.0.32` to `0.0.39`. Prod steps for all of
+- Not deployed, as far as known: `0.0.32` to `0.0.40`. Prod steps for all of
   them together:
   1. Check that aa-contacts is installed there and loads the alliance's
      contacts (asked on 2026-12-17, not answered). Without them only kills of
      the own alliance are left out, and the Status page says so.
-  2. Install `v0.0.39`, `python manage.py migrate eos_wrapped` (0008 to 0010),
+  2. Install `v0.0.40`, `python manage.py migrate eos_wrapped` (0008 to 0010),
      `python manage.py collectstatic --noinput`, restart AA and the workers.
   3. Let a whole zKillboard run finish: `0.0.38` stores the victim, so every
      kill is fetched once more. Until then kills of blues still count.
@@ -38,7 +38,7 @@ one section), not at session start.
   corvettes), biggest
   single market purchase/sale, most NPCs in a day, biggest bounty tick by
   kills and by ISK); sharing per year and a ranking: one grid of
-  24 cards, records and year totals, sorted and coloured by theme (`THEMES`
+  25 cards, records and year totals, sorted and coloured by theme (`THEMES`
   in `review.py`: PvP, PvE, mining, industry, trade, general). Every card
   counts all players with a character in the alliance now (checked on every
   view), "Anonymous" unless shared; a kill of several players
@@ -47,6 +47,7 @@ one section), not at session start.
   of a card sees their own row with its place below them. The values behind the
   ranking are cached (`RANKING_KEY`, with the version in it, so an update starts
   afresh), renewed after every snapshot build; names and shares are read live.
+  *Industry runs* name the product with the most runs, with its icon.
   Kills of blues count nowhere (`alliance_contacts()` in `snapshot.py`: standing
   above 0 in the alliance's list in aa-contacts, and the own alliance). The ship of the biggest kill and loss
   links to zKillboard (in the ranking only once someone on it has shared).
@@ -193,6 +194,10 @@ one section), not at session start.
    tooltips opened, the links followed, the light theme, a phone.
    The version at the bottom (0.0.39) was seen on dev on the Settings page in
    the dark theme; the other three pages are covered by a test.
+   *Mined volume* (0.0.40) was seen on dev empty only, the product below
+   *Industry runs* (0.0.40) not at all: aa_dev has no such data for 2026. Both
+   are covered by tests; look at them after the rollout. The product reads more
+   rows for the ranking, the cost on production is not measured.
    The filter for blues is covered by tests only: the one kill on dev is one of
    the own alliance, but its victim is not stored yet (see *Dev instance*).
    Standings change: whoever is blue at the build is left out for the whole
@@ -248,8 +253,9 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
   does not run on dev (only a worker), so nothing fires on its own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
   in there in Chrome) and a Celery worker were up on 2026-12-17; the worker was
-  started at 13:28 CET, before `0.0.38` and `0.0.39`: restart it before a build,
-  or it renews the cached ranking under the key of `0.0.37`. New static
+  started at 16:45 CET in the background (log `/tmp/celery-worker.log`), with the
+  code of `0.0.40` but still as version `0.0.39`: restart it before a build, or
+  it renews the cached ranking under the old key. New static
   files need `collectstatic` before the page renders them (manifest storage);
   a new template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters, 159 contacts in
