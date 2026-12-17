@@ -11,18 +11,18 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.43`, 2026-12-17, tag `v0.0.43` (`0.0.20`, `0.0.24`,
+- Version: `0.0.44`, 2026-12-17, tag `v0.0.44` (`0.0.20`, `0.0.24`,
   `0.0.25`, `0.0.33`, `0.0.34`, `0.0.36`, `0.0.41` and `0.0.42` have no tag)
 - Production ran `0.0.31` on 2026-12-16, the last version known there. A
   zKillboard run takes about 3.5 hours, whatever is new (about one character a
   second), and the kills of 5 characters were missing after one (Open 2).
   `purge_old_wallet_data` is not scheduled there.
-- Not deployed, as far as known: `0.0.32` to `0.0.43`. Prod steps for all of
+- Not deployed, as far as known: `0.0.32` to `0.0.44`. Prod steps for all of
   them together:
   1. Check that aa-contacts is installed there and loads the alliance's
      contacts (asked on 2026-12-17, not answered). Without them only kills of
      the own alliance are left out, and the Status page says so.
-  2. Install `v0.0.43`, `python manage.py migrate eos_wrapped` (0008 to 0010),
+  2. Install `v0.0.44`, `python manage.py migrate eos_wrapped` (0008 to 0010),
      `python manage.py collectstatic --noinput`, restart AA and the workers.
   3. Let a whole zKillboard run finish: `0.0.38` stores the victim, so every
      kill is fetched once more. Until then kills of blues still count.
@@ -59,6 +59,8 @@ one section), not at session start.
   keys of `LABELS` in `review.py`, for every year) names
   everyone, shared or not, always with the zKillboard link, but without a
   link to a review that is not shared.
+  Cards, slides and the rows of *Highlights* stand in the order of `THEMES`, as the
+  ranking does (the cards by hand in `CARDS`, a test compares the two).
   Cards and slides carry the colour of their theme, an icon with a tooltip marks the
   values of one character (`SINGLE_CHARACTER`), among them the skill points
   gained: those of the best character, not the sum. A switch on the review page, on at first, hides the
@@ -222,6 +224,8 @@ one section), not at session start.
      *Highlights* and *PvP* slides): what was looked at in a browser is not
      recorded here. Look at the story with production amounts before the link
      is posted.
+   - The order of the ranking (0.0.44) was read off the page on dev, cards and
+     slides; the story was not clicked through in it.
    - Not looked at under `prefers-reduced-motion`.
    - The intro has its own pictures since 0.0.23, landscape and, on an
      upright screen, portrait. Looked at with both years at 1600 x 900 and
@@ -257,9 +261,9 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
   does not run on dev (only a worker), so nothing fires on its own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
   in there in Chrome) and two Celery workers, started 16:45 and 18:12 CET, were
-  up on 2026-12-17. Both run code older than `0.0.43`: restart them before a
-  build, or it stores an old format and renews the cached ranking under an old
-  key. New static files need `collectstatic` before the page renders them
+  up on 2026-12-17. The server showed the code of `0.0.44`; the workers run code
+  older than `0.0.43`: restart them before a build, or it stores an old format
+  and renews the cached ranking under an old key. New static files need `collectstatic` before the page renders them
   (manifest storage); a new template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters, 159 contacts in
   aa-contacts. The snapshots 2025-12 to 2026-12 were built on 2026-12-17 at
