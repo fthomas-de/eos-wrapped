@@ -102,7 +102,7 @@ class AccessTest(ReviewTestCase):
         response = self.client.get(self.review_url(self.user))
         self.assertContains(response, "Hide empty categories")
         self.assertContains(response, 'data-bs-target=".eos-wrapped-empty"', count=1)
-        self.assertContains(response, '<div class="col collapse eos-wrapped-empty">', count=13)
+        self.assertContains(response, '<div class="col collapse eos-wrapped-empty">', count=len(reviews.CARDS) - 1)
         cards = re.findall(r'<div class="(col[^"]*)">\s*<div class="card h-100">(.*?)</div>', response.content.decode(), re.S)
         hidden = {"ISK earned" in title: "collapse" in classes for classes, title in cards}
         self.assertEqual(hidden, {True: False, False: True})
@@ -257,6 +257,19 @@ class FigureTest(ReviewTestCase):
         page = reviews.page(self.user, 2026, own=True)
         self.assertEqual(figures(page, "mining"), [25000, 230])
         self.assertEqual(page["unpriced"], ["Scordite"])
+
+    def test_net_worth_is_that_of_the_latest_month_not_the_sum_of_them(self):
+        add_stat(self.user, "net_worth", 100, month=11, item_name="Ship")
+        add_stat(self.user, "net_worth", 30, month=12, item_name="Ship")
+        add_stat(self.user, "net_worth", 5, month=12, item_name="wallet")
+        add_stat(self.user, "net_worth_items", 999, month=11, item_id=587, item_name="Rifter")
+        add_stat(self.user, "net_worth_items", 30, month=12, item_id=587, item_name="Rifter")
+        page = reviews.page(self.user, 2026, own=True)
+        self.assertEqual(figures(page, "net_worth"), [35])
+        card = next(entry for entry in page["cards"] if entry["card"].key == "net_worth")
+        self.assertEqual(card["tops"][0][2], [(0, "Ship", 30), (0, "Wallet", 5)])
+        self.assertEqual(card["tops"][1][2], [(587, "Rifter", 30)])
+        self.assertEqual(reviews.own_places(self.user.pk, 2026)["net_worth"], (1, 1, 35))
 
     def test_skill_gain_from_the_last_total_before_the_year(self):
         add_stat(self.user, "skill_points", 900, year=2025, month=11)

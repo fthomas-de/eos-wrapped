@@ -122,6 +122,12 @@
                                     </dd>
                                 {% endif %}
 
+                                {% if entry.card.key == "net_worth" %}
+                                    <dd class="col-12 text-body-secondary small">
+                                        {% translate "What was owned at the last build of the year, at that day's average prices. PLEX, blueprint copies and corporation property are not counted, items without a price count as 0 ISK." %}
+                                    </dd>
+                                {% endif %}
+
                                 {% if entry.card.key == "mining" and unpriced %}
                                     <dd class="col-12 text-body-secondary small">
                                         {% translate "No price known, counted as 0 ISK:" %} {{ unpriced|join:", " }}
@@ -294,7 +300,7 @@
                                                                 <div class="eos-wrapped-story-figure">
                                                                     {% if metric == "pvp_ships" %}
                                                                         <img src="{{ best.0|type_render_url:256 }}" class="eos-wrapped-story-ship rounded mx-auto" width="256" height="256" alt="">
-                                                                    {% elif metric == "pvp_weapons" %}
+                                                                    {% elif metric == "pvp_weapons" or metric == "net_worth_items" %}
                                                                         <img src="{{ best.0|type_icon_url:64 }}" class="rounded mx-auto mb-2" width="64" height="64" alt="">
                                                                     {% endif %}
                                                                     <span class="eos-wrapped-story-label">{{ title }}</span>

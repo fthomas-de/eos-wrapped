@@ -2,7 +2,7 @@
 
 A yearly review per player for [Alliance Auth](https://gitlab.com/allianceauth/allianceauth):
 "this was your year" - ISK earned, ratting, mining, skills, industry, trade,
-contracts and PvP, summed over all characters of a main.
+contracts, PvP and net worth, summed over all characters of a main.
 
 The app reads the data that
 [corptools](https://github.com/pvyParts/allianceauth-corp-tools) collects and

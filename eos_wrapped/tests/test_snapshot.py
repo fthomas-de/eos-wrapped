@@ -9,15 +9,20 @@ from aa_contacts.models import AllianceContact
 from allianceauth.authentication.models import CharacterOwnership
 from allianceauth.eveonline.models import EveAllianceInfo, EveCharacter
 from corptools.models import (
+    CharacterAsset,
     CharacterAudit,
     CharacterBountyEvent,
     CharacterBountyStat,
     CharacterIndustryJob,
+    CharacterMarketOrder,
     CharacterMiningLedger,
     CharacterWalletJournalEntry,
     Contract,
+    ContractItem,
     EveLocation,
     EveName,
+    Implant,
+    JumpClone,
     SkillTotalHistory,
 )
 from eve_sde.models import ItemCategory, ItemGroup, ItemType, SolarSystem
@@ -25,7 +30,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
 from eos_wrapped.models import OrePrice, SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
-from eos_wrapped.snapshot import build_month, update_ore_prices
+from eos_wrapped.snapshot import PLEX_TYPE_ID, build_month, item_prices, update_ore_prices
 
 ALLIANCE_ID = 99000001
 OTHER_ALLIANCE_ID = 99000002
@@ -79,6 +84,10 @@ class SnapshotTestCase(TestCase):
         )
         config.save()
         self.user, self.main = create_main("pilot", 1)
+        # building the running month asks ESI for prices: no test may reach the network
+        patcher = mock.patch("eos_wrapped.snapshot.item_prices", return_value=None)
+        self.item_prices = patcher.start()
+        self.addCleanup(patcher.stop)
 
 
 class IskEarnedTest(SnapshotTestCase):
@@ -828,3 +837,157 @@ class SnapshotMonthTest(SnapshotTestCase):
         month = SnapshotMonth.objects.get()
         self.assertFalse(month.outdated)
         self.assertEqual(month.late_kills, 2)
+
+
+class NetWorthTest(SnapshotTestCase):
+    def setUp(self):
+        super().setUp()
+        self.alt = create_character(self.user, 2, OTHER_ALLIANCE_ID)
+        ships = ItemGroup.objects.create(id=25, name="Frigate", category=ItemCategory.objects.create(id=6, name="Ship"))
+        implants = ItemGroup.objects.create(
+            id=300, name="Cyberimplant", category=ItemCategory.objects.create(id=20, name="Implant")
+        )
+        self.rifter = ItemType.objects.create(id=587, name="Rifter", group=ships)
+        self.implant = ItemType.objects.create(id=9899, name="Ocular Filter", group=implants)
+        self.plex = ItemType.objects.create(id=PLEX_TYPE_ID, name="PLEX")
+        self.name = EveName.objects.create(eve_id=1, name="Someone", category="character")
+        self.item_prices.return_value = {587: 100, 9899: 1000, PLEX_TYPE_ID: 5_000_000}
+        now = datetime.now(timezone.utc)
+        self.year, self.month = now.year, now.month
+
+    def asset(self, audit, type_id, quantity=1, **fields):
+        CharacterAsset.objects.create(
+            character=audit,
+            item_id=next(entry_ids),
+            type_id=type_id,
+            quantity=quantity,
+            singleton=False,
+            location_flag="Hangar",
+            location_id=60003760,
+            location_type="station",
+            **fields,
+        )
+
+    def order(self, audit, volume=0, escrow=None, is_buy_order=None, state="active", is_corporation=False):
+        CharacterMarketOrder.objects.create(
+            character=audit,
+            order_id=next(entry_ids),
+            duration=90,
+            escrow=escrow,
+            is_buy_order=is_buy_order,
+            issued=MAY,
+            location_id=60003760,
+            price=1,
+            order_range="station",
+            region_id=10000002,
+            type_id=self.rifter.id,
+            volume_remain=volume,
+            volume_total=volume,
+            is_corporation=is_corporation,
+            state=state,
+        )
+
+    def contract(self, audit, contract_id, issuer, status="outstanding"):
+        contract = Contract.objects.create(
+            id=f"{audit.pk}-{contract_id}",
+            contract_id=contract_id,
+            character=audit,
+            acceptor_id=0,
+            acceptor_name=self.name,
+            assignee_id=1,
+            assignee_name=self.name,
+            issuer_id=issuer.character.character_id,
+            issuer_name=self.name,
+            issuer_corporation_id=1,
+            issuer_corporation_name=self.name,
+            for_corporation=False,
+            date_expired=MAY,
+            date_issued=MAY,
+            status=status,
+            contract_type="item_exchange",
+            availability="personal",
+            title="",
+        )
+        for quantity, raw_quantity in ((4, None), (9, -2)):
+            ContractItem.objects.create(
+                contract=contract,
+                is_included=True,
+                is_singleton=False,
+                quantity=quantity,
+                raw_quantity=raw_quantity,
+                record_id=next(entry_ids),
+                type_name=self.rifter,
+            )
+
+    def build(self):
+        build_month(self.year, self.month)
+        return stats("net_worth", year=self.year, month=self.month)
+
+    def test_values_what_each_character_owns_now_by_category(self):
+        self.main.balance = 1000
+        self.main.save()
+        self.asset(self.main, self.rifter.id, 2)
+        # neither a blueprint copy nor PLEX
+        self.asset(self.main, self.rifter.id, 5, blueprint_copy=True)
+        self.asset(self.main, PLEX_TYPE_ID, 3)
+        self.order(self.main, volume=3)
+        self.order(self.main, escrow=50, is_buy_order=True)
+        # not the corporation's order, nor one that ended
+        self.order(self.main, volume=10, is_corporation=True)
+        self.order(self.main, volume=10, state="expired")
+        clone = JumpClone.objects.create(character=self.alt, jump_clone_id=0)
+        Implant.objects.create(clone=clone, type_name=self.implant)
+        # between two alts the contract is on both: only its issuer counts it, without the copy in it
+        self.contract(self.alt, 1, issuer=self.alt)
+        self.contract(self.main, 1, issuer=self.alt)
+        self.contract(self.alt, 2, issuer=self.alt, status="finished")
+        Stat.objects.create(user=self.user, year=self.year, month=self.month, character_id=1, metric="net_worth", value=1)
+
+        self.assertEqual(
+            self.build(),
+            [
+                ("pilot", 1, "Ship", 500),
+                ("pilot", 1, "escrow", 50),
+                ("pilot", 1, "wallet", 1000),
+                ("pilot", 2, "Implant", 1000),
+                ("pilot", 2, "Ship", 400),
+            ],
+        )
+        self.assertEqual(
+            stats("net_worth_items", year=self.year, month=self.month),
+            [("pilot", 1, "Ocular Filter", 1000), ("pilot", 1, "Rifter", 900)],
+        )
+
+    def test_a_closed_month_keeps_its_net_worth_without_asking_esi(self):
+        add_entry(self.main, 7)
+        Stat.objects.create(user=self.user, year=2026, month=5, character_id=1, metric="net_worth", value=42)
+
+        build_month(2026, 5)
+
+        self.item_prices.assert_not_called()
+        self.assertEqual(stats("net_worth", month=5), [("pilot", 1, "", 42)])
+        self.assertEqual(stats(month=5), [("pilot", 1, "bounty_prizes", 7)])
+
+    def test_the_running_month_keeps_its_last_value_when_esi_has_no_prices(self):
+        self.item_prices.return_value = None
+        self.asset(self.main, self.rifter.id)
+        Stat.objects.create(user=self.user, year=self.year, month=self.month, character_id=1, metric="net_worth", value=42)
+
+        self.assertEqual(self.build(), [("pilot", 1, "", 42)])
+
+
+@mock.patch("eos_wrapped.snapshot.requests.get")
+class ItemPricesTest(TestCase):
+    def test_the_average_price_or_else_the_adjusted_one(self, get):
+        get.return_value.json.return_value = [
+            {"type_id": 1, "average_price": 2.5, "adjusted_price": 3},
+            {"type_id": 2, "adjusted_price": 7},
+            {"type_id": 3},
+        ]
+        self.assertEqual(item_prices(), {1: 2.5, 2: 7, 3: 0})
+
+    def test_none_when_esi_fails(self, get):
+        for answer in (requests.ConnectionError("down"), mock.Mock(**{"json.return_value": {"error": "no"}})):
+            get.side_effect = [answer]
+            with self.assertLogs("extensions.eos_wrapped.snapshot", "WARNING"):
+                self.assertIsNone(item_prices())

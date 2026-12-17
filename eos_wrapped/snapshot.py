@@ -4,13 +4,17 @@ from datetime import datetime, timezone
 
 import requests
 from corptools.models import (
+    CharacterAsset,
     CharacterAudit,
     CharacterBountyStat,
     CharacterIndustryJob,
+    CharacterMarketOrder,
     CharacterMiningLedger,
     CharacterWalletJournalEntry,
     Contract,
+    ContractItem,
     EveLocation,
+    Implant,
     SkillTotalHistory,
 )
 from eve_sde.models import ItemType
@@ -26,7 +30,7 @@ from allianceauth.eveonline.models import EveCharacter
 from allianceauth.services.hooks import get_extension_logger
 
 from eos_wrapped.models import SNAPSHOT_FORMAT, OrePrice, SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
-from eos_wrapped.review import cache_ranking
+from eos_wrapped.review import NET_WORTH, TOP, cache_ranking
 from eos_wrapped.templatetags.eos_wrapped import dotted
 
 logger = get_extension_logger(__name__)
@@ -39,6 +43,13 @@ SNAPSHOT_LOCK_TIMEOUT = 60 * 60
 # the source of corptools' own prices; 60003760 = Jita 4-4
 PRICES_URL = "https://market.fuzzwork.co.uk/aggregates/"
 JITA = 60003760
+
+# average and adjusted price of every type the market knows, no token needed
+ESI_PRICES_URL = "https://esi.evetech.net/latest/markets/prices/"
+# left out of the net worth by the user's choice (2026-12-17)
+PLEX_TYPE_ID = 44992
+# raw_quantity of a blueprint copy, which has no market price
+BLUEPRINT_COPY = -2
 
 SHIP_CATEGORY_ID = 6
 # capsule, shuttle, corvette: ships to the SDE, but lost in passing, they would lead every list of losses
@@ -503,6 +514,75 @@ def market_stats(users, start, end):
         yield stat(character, metric, value, shown, type_ids.get(item, 0))
 
 
+def item_prices():
+    """{type_id: ISK}: ESI's average price, its adjusted price where it has none; None when ESI fails."""
+    try:
+        response = requests.get(ESI_PRICES_URL, timeout=(5, 30))
+        response.raise_for_status()
+        return {row["type_id"]: row.get("average_price") or row.get("adjusted_price") or 0 for row in response.json()}
+    except (requests.RequestException, AttributeError, KeyError, TypeError, ValueError) as error:
+        logger.warning("eos_wrapped: net worth not updated, no prices: %s", error)
+        return None
+
+
+def net_worth_stats(users, prices):
+    """What each character owns now, per item category, and each main's most valuable items.
+
+    Items count at the price of the day: assets, what open sell orders and the
+    character's own outstanding contracts hold, and the implants of every
+    clone. ISK counts as it is: the wallet and the escrow of buy orders.
+    PLEX, blueprint copies and corporation property stay out.
+    """
+    character = (CHARACTER_ID, CHARACTER_NAME)
+    main = (MAIN + "character_id", MAIN + "character_name")
+    orders = CharacterMarketOrder.objects.filter(**{OWNED_BY: users}, state="active", is_corporation=False)
+    # a contract between two alts is on both: only its issuer counts it
+    contracts = Contract.objects.filter(
+        **{OWNED_BY: users}, status="outstanding", for_corporation=False, issuer_id=F(CHARACTER_ID)
+    )
+    held = []
+    for queryset, prefix, type_field, quantity in (
+        (CharacterAsset.objects.filter(**{OWNED_BY: users}).exclude(blueprint_copy=True), "", "type_id", Sum("quantity")),
+        # ESI leaves is_buy_order out on a sell order
+        (orders.exclude(is_buy_order=True), "", "type_id", Sum("volume_remain")),
+        (
+            ContractItem.objects.filter(contract__in=contracts, is_included=True).exclude(raw_quantity=BLUEPRINT_COPY),
+            "contract__",
+            "type_name_id",
+            Sum("quantity"),
+        ),
+        (Implant.objects.filter(**{"clone__" + OWNED_BY: users}), "clone__", "type_name_id", Count("pk")),
+    ):
+        fields = [prefix + field for field in (USER_ID, *character, *main)]
+        held += queryset.exclude(**{type_field: PLEX_TYPE_ID}).values_list(*fields, type_field).annotate(n=quantity).order_by()
+    types = ItemType.objects.filter(pk__in={row[5] for row in held})
+    categories = dict(types.values_list("pk", "group__category__name"))
+    names = dict(types.values_list("pk", "name"))
+    per_character, per_main = defaultdict(int), defaultdict(int)
+    for user_id, character_id, character_name, main_id, main_name, type_id, quantity in held:
+        if value := quantity * prices.get(type_id, 0):
+            per_character[(user_id, character_id, character_name), categories.get(type_id) or ""] += value
+            per_main[(user_id, main_id, main_name), type_id] += value
+    isk = (
+        (CharacterAudit.objects.filter(character__character_ownership__user__in=users), "character__", "balance", "wallet"),
+        (orders.filter(is_buy_order=True), CHARACTER, "escrow", "escrow"),
+    )
+    for queryset, prefix, field, part in isk:
+        rows = queryset.values_list(prefix + "character_ownership__user_id", prefix + "character_id", prefix + "character_name")
+        for *owner, value in rows.annotate(total=Sum(field)).order_by():
+            if value:
+                per_character[tuple(owner), part] += value
+    for (owner, part), value in per_character.items():
+        yield stat(owner, "net_worth", value, part)
+    best = defaultdict(list)
+    for (main_character, type_id), value in per_main.items():
+        best[main_character].append((value, type_id))
+    for main_character, values in best.items():
+        # the review shows TOP of them; a main's own sum, so nothing beyond it can climb in
+        for value, type_id in sorted(values, reverse=True)[:TOP]:
+            yield stat(main_character, "net_worth_items", value, names.get(type_id, ""), type_id)
+
+
 def stat(character, metric, value, item_name="", item_id=0, killmail_id=0):
     user_id, character_id, character_name = character
     return Stat(
@@ -541,10 +621,19 @@ def build_month(year, month):
         )
         for row in source(users, start, end)
     ]
+    now = datetime.now(timezone.utc)
+    # what is owned now belongs to the running month: a closed month keeps the value
+    # of its last build, and so does the running one when ESI has no prices
+    prices = item_prices() if (year, month) == (now.year, now.month) else None
+    if prices is not None:
+        stats += net_worth_stats(users, prices)
     for row in stats:
         row.year, row.month = year, month
+    replaced = Stat.objects.filter(year=year, month=month)
+    if prices is None:
+        replaced = replaced.exclude(metric__in=NET_WORTH)
     with transaction.atomic():
-        Stat.objects.filter(year=year, month=month).delete()
+        replaced.delete()
         Stat.objects.bulk_create(stats, batch_size=1000)
         SnapshotMonth.objects.update_or_create(
             year=year, month=month, defaults={"rows": len(stats), "format": SNAPSHOT_FORMAT}

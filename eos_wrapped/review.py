@@ -10,7 +10,7 @@ from eve_sde.models import ItemType
 from allianceauth.eveonline.models import EveCharacter
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.db.models import Sum
+from django.db.models import Max, Q, Sum
 from django.utils.dates import MONTHS, MONTHS_3, WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
@@ -35,6 +35,12 @@ class Figure(NamedTuple):
     # these items of the metric (ref_types) instead of all of them
     item_names: tuple = ()
 
+
+# what a main owns, stored only when its month is the running one: the review
+# takes the latest month that has it, never the sum of the months
+NET_WORTH = ("net_worth", "net_worth_items")
+# the parts of the net worth that are no item category of the SDE
+NET_WORTH_PARTS = {"wallet": _("Wallet"), "escrow": _("Buy orders"), "": _("Other")}
 
 # the journal books research and invention under names of their own
 SCIENCE_REF_TYPES = (
@@ -160,6 +166,12 @@ CARDS = (
     ),
     Card("isk_earned", _("ISK earned"), (Figure(_("ISK earned"), "isk_earned", ISK),), (("isk_earned", _("Top sources")),), monthly="isk_earned"),
     Card("isk_spent", _("ISK spent"), (Figure(_("ISK spent"), "isk_spent", ISK),), (("isk_spent", _("Top expenses")),)),
+    Card(
+        "net_worth",
+        _("Net worth"),
+        (Figure(_("Net worth"), "net_worth", ISK),),
+        (("net_worth", _("By category")), ("net_worth_items", _("Most valuable items"))),
+    ),
     Card("skills", _("Skills"), (Figure(_("Skill points gained"), "skill_gain", SP),)),
     Card(
         "activity",
@@ -208,6 +220,7 @@ RANKED_RECORDS = (
 # {key: figure}: the sums of the year
 RANKINGS = {
     "isk_earned": Figure(_("ISK earned"), "isk_earned", ISK),
+    "net_worth": Figure(_("Net worth"), "net_worth", ISK),
     "insurance": Figure(_("Insurance payouts"), "isk_earned", ISK, ("insurance",)),
     "ratting_isk": Figure(_("Ratting ISK"), "ratting_isk", ISK),
     "mining_isk": Figure(_("Mining value"), "mining_isk", ISK),
@@ -270,7 +283,7 @@ THEMES = (
         ("manufacturing_runs", "reaction_runs", "science_runs", "manufacturing", "reaction", "science"),
     ),
     (_("Trade"), "success", ("trade_sold", "trade_bought", "market_biggest_sale", "market_biggest_buy")),
-    (_("General"), "secondary", ("isk_earned", "skill_gain", "active_hours", "active_day", "ansiblex_jumps")),
+    (_("General"), "secondary", ("isk_earned", "net_worth", "skill_gain", "active_hours", "active_day", "ansiblex_jumps")),
 )
 
 # {key: pilot title} for the category a player ranks best in: titles of the game itself
@@ -302,6 +315,7 @@ TITLES = {
     "market_biggest_sale": _("Elite Trader"),
     "market_biggest_buy": _("Premium Trader"),
     "isk_earned": _("Executive Pilot"),
+    "net_worth": _("Magnate"),
     "skill_gain": _("Graduate"),
     "active_hours": _("Explorer"),
     "active_day": _("Trailmaster"),
@@ -313,6 +327,7 @@ ICONS = {
     "isk_earned": "coins",
     "insurance": "shield-halved",
     "isk_spent": "wallet",
+    "net_worth": "sack-dollar",
     "ratting": "crosshairs",
     "ratting_isk": "crosshairs",
     "npc_best_day": "crosshairs",
@@ -361,9 +376,11 @@ def year_sums(stats, year, by):
     total before the year.
     """
     sums = defaultdict(lambda: defaultdict(Counter))
+    latest = stats.filter(year=year, metric__in=NET_WORTH).aggregate(month=Max("month"))["month"]
     rows = (
         stats.filter(year=year)
         .exclude(metric__in=RECORDS)
+        .exclude(Q(metric__in=NET_WORTH) & ~Q(month=latest))
         .values(by, "metric", "item_id", "item_name")
         .annotate(total=Sum("value"))
         .order_by()
@@ -558,6 +575,9 @@ def page(user, year, own):
             "figures": [(figure.label, figure_value(total, figure), figure.unit, figure.metric) for figure in card.figures],
             "tops": [(metric, title, top(total[metric], TOP)) for metric, title in card.tops],
         }
+        if card.key == "net_worth":
+            parts = entry["tops"][0][2]
+            parts[:] = [(item_id, NET_WORTH_PARTS.get(name, name), value) for item_id, name, value in parts]
         if card.key == "ansiblex" and (routes := entry["tops"][0][2]):
             # most gates have no known name: without the rest the list would look complete
             other = sum(total["ansiblex_jumps"].values()) - sum(jumps for _id, _name, jumps in routes)

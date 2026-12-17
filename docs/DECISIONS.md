@@ -152,6 +152,19 @@ section.
   ore prices, and its `update_prices_for_types` fails in 3.5.0, so every
   build fetches those of the ores mined (Jita buy from Fuzzwork) into our
   own table. The ranking has a card for each, value and m³ (2026-12-17).
+- Net worth (2026-12-17): the wallet, the escrow of buy orders, and at ESI's
+  average price (`/markets/prices/`, the adjusted price where there is no
+  average) assets, open sell orders, items of the character's own outstanding
+  contracts and the implants of every clone. Left out: PLEX (user's choice),
+  blueprint copies (no market price), corporation property. Items without a
+  price count as 0 ISK (abyssal modules). corptools keeps what is owned now
+  only, so only the running month stores it, and a closed month keeps the
+  value of its last build; the review takes the latest month that has it, not
+  the sum. A value per month, to show how it grew, starts with 2027 at the
+  earliest. The ranking has a card like the other year totals: anonymous
+  unless shared, the user accepted that a shared review shows the wealth.
+  Stored per character and category, and per main its five most valuable
+  items: one row per type and character would be about a million a month.
 - Tables of other apps are never written to, in code or by hand; what is
   missing there gets a table of our own (user, 2026-12-17).
 - Industry (month by `end_date`, cancelled and reverted jobs left out):

@@ -128,7 +128,16 @@ one section), not at session start.
 3. **January 2027**: the menu stays on 2026 until someone presses *Activate*
    for 2027 on the Settings page; 2027 appears there from 1 January. Its
    pictures are in place. *Rebuild <year>* then works on 2027, not on 2026.
-4. Market values, after the rebuild on production: look at "Sold", "Bought",
+4. Net worth (unreleased, 2026-12-17): must be built on production while
+   December is running, so before 2026-12-31: after that, December is closed
+   and keeps whatever it had. The workers must reach `esi.evetech.net`. On
+   dev 2026-12 was built with it on 2026-12-17 (from the shell, about 149
+   billion ISK for E 'o, the Hel valued by its adjusted price), the card and
+   the ranking card seen in Chrome in the dark theme. Not seen: the story
+   slide, the light theme, a phone. Check on production: the total of a known player, how much counts
+   as 0 ISK (abyssal modules have no average price), the pilot title
+   "Magnate" (not checked against the game's own titles).
+5. Market values, after the rebuild on production: look at "Sold", "Bought",
    the biggest purchase and sale. Since `0.0.34` purchases are read from
    `market_escrow`, only those with an item (numbers in `docs/DECISIONS.md`,
    *Trade*), so "Bought" is rather too low. The
@@ -136,7 +145,7 @@ one section), not at session start.
    item and quantity look right. aa_dev has no such entries. Look at the mining value too:
    aa_dev has no ore price stored, so the fetch is covered by tests only as
    far as known.
-5. After the rollout: watch the Status page and `log/extensions.log`
+6. After the rollout: watch the Status page and `log/extensions.log`
    (`eos_wrapped` lines); look at the page with production amounts. The
    Status page was seen in Chrome on dev (2026-12-16), without *Fetch
    missing*: it shows only after a run with characters missing, so the button
@@ -208,7 +217,7 @@ one section), not at session start.
    alliance, is gone from the review since its victim is stored, its loss stays.
    Standings change: whoever is blue at the build is left out for the whole
    year, so a rebuild can change closed months.
-6. Story mode, seen on dev only:
+7. Story mode, seen on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
      handler was checked against a stub of the carousel in a browser
@@ -235,7 +244,7 @@ one section), not at session start.
      picture. The user knows both and has not asked for a change.
    - The fade-in of the slides (jerk fixed in 0.0.23) was measured in a
      browser, forwards and back; no automated test covers it.
-7. Pictures exist for 2026 and 2027 only; the user removed 2025 and 2028 on
+8. Pictures exist for 2026 and 2027 only; the user removed 2025 and 2028 on
    purpose. A year without them shows the page header and the plain gradient.
    A new year needs three files in `static/eos_wrapped/`:
    `banner-<year>.webp` (2000 x 500), `intro-<year>.webp` (3840 x 2160, never
@@ -244,10 +253,10 @@ one section), not at session start.
    85-88), then `collectstatic` and a CHANGELOG entry. Files copied in from
    Windows bring `*:Zone.Identifier` files along: delete them before the
    commit (one named `...ica:Zone.Identifier` lies there untracked, not ours). The browser shows the old picture until a hard reload (Ctrl+F5).
-8. Known limit: three characters zKillboard always fails on, in a row,
+9. Known limit: three characters zKillboard always fails on, in a row,
    stop the run at the same place every night (six pauses, then stop).
    *Fetch missing* gets past them, at most 30 characters per click.
-9. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
+10. Tooling: `aa-test` without `EOS_TEST_DB` used `test_myauth` and
    `--fresh` dropped it; run with `EOS_TEST_DB=test_eos_wrapped` until
    `aa-test` derives the name from the repo (aa-app-skills).
 

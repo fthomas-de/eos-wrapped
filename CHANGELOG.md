@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.45] - 2026-12-17
+
+### Added
+
+- *Net worth*: what a player owns, all characters together, on a card of the
+  review with its categories and most valuable items, on a story slide and in
+  the ranking (pilot title "Magnate"). It counts the wallet, the escrow of
+  buy orders, and at ESI's average price (the adjusted price where there is
+  none) the assets, what open sell orders and outstanding contracts of the
+  character hold, and the implants of every clone. PLEX, blueprint copies and
+  corporation property stay out. corptools keeps only what is owned now, so
+  the value is built with the running month only, and a closed month keeps
+  the value of its last build: the review shows the latest month that has
+  one, the end of the year once it is over. Without an answer from ESI the
+  last value stays. `SNAPSHOT_FORMAT` is 7: the Status page asks for a
+  rebuild.
+
 ## [0.0.44] - 2026-12-17
 
 ### Changed
