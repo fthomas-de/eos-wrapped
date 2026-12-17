@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.44] - 2026-12-17
+
+### Changed
+
+- The review and its story follow the order of the ranking: PvP, PvE, mining,
+  industry, trade, general. The cards had an order of their own, so the same
+  theme stood in a different place on each page. *Highlights* stays first, its
+  rows in the same order.
+
 ## [0.0.43] - 2026-12-17
 
 ### Added

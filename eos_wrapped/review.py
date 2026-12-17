@@ -60,9 +60,24 @@ class Card(NamedTuple):
     monthly: str = ""
 
 
+# in the order of THEMES, on the page and in the story
 CARDS = (
-    Card("isk_earned", _("ISK earned"), (Figure(_("ISK earned"), "isk_earned", ISK),), (("isk_earned", _("Top sources")),), monthly="isk_earned"),
-    Card("isk_spent", _("ISK spent"), (Figure(_("ISK spent"), "isk_spent", ISK),), (("isk_spent", _("Top expenses")),)),
+    Card(
+        "pvp",
+        _("PvP"),
+        (
+            Figure(_("Kills"), "pvp_kills", COUNT),
+            Figure(_("Solo kills"), "pvp_solo_kills", COUNT),
+            Figure(_("Losses"), "pvp_losses", COUNT),
+            Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
+            Figure(_("ISK lost"), "pvp_isk_lost", ISK),
+            Figure(_("Insurance payouts"), "isk_earned", ISK, ("insurance",)),
+        ),
+        (("pvp_ships", _("Favourite ships")), ("pvp_weapons", _("Favourite weapons"))),
+        per_character=False,
+        colour="danger",
+        monthly="pvp_kills",
+    ),
     Card(
         "ratting",
         _("Ratting"),
@@ -88,7 +103,6 @@ CARDS = (
         (("mining_isk", _("Top ores")),),
         colour="info",
     ),
-    Card("skills", _("Skills"), (Figure(_("Skill points gained"), "skill_gain", SP),)),
     Card(
         "manufacturing",
         _("Manufacturing"),
@@ -137,12 +151,6 @@ CARDS = (
         colour="success",
     ),
     Card(
-        "ansiblex",
-        _("Ansiblex"),
-        (Figure(_("Jumps"), "ansiblex_jumps", COUNT), Figure(_("Fees"), "isk_spent", ISK, ("structure_gate_jump",))),
-        (("ansiblex_routes", _("Favourite routes")),),
-    ),
-    Card(
         "contracts",
         _("Contracts"),
         (Figure(_("Contracts"), "contracts", COUNT), Figure(_("Contract ISK"), "contract_isk", ISK)),
@@ -150,28 +158,21 @@ CARDS = (
         per_character=False,
         colour="success",
     ),
-    Card(
-        "pvp",
-        _("PvP"),
-        (
-            Figure(_("Kills"), "pvp_kills", COUNT),
-            Figure(_("Solo kills"), "pvp_solo_kills", COUNT),
-            Figure(_("Losses"), "pvp_losses", COUNT),
-            Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
-            Figure(_("ISK lost"), "pvp_isk_lost", ISK),
-            Figure(_("Insurance payouts"), "isk_earned", ISK, ("insurance",)),
-        ),
-        (("pvp_ships", _("Favourite ships")), ("pvp_weapons", _("Favourite weapons"))),
-        per_character=False,
-        colour="danger",
-        monthly="pvp_kills",
-    ),
+    Card("isk_earned", _("ISK earned"), (Figure(_("ISK earned"), "isk_earned", ISK),), (("isk_earned", _("Top sources")),), monthly="isk_earned"),
+    Card("isk_spent", _("ISK spent"), (Figure(_("ISK spent"), "isk_spent", ISK),), (("isk_spent", _("Top expenses")),)),
+    Card("skills", _("Skills"), (Figure(_("Skill points gained"), "skill_gain", SP),)),
     Card(
         "activity",
         _("Activity"),
         (Figure(_("Active days"), "active_days", COUNT), Figure(_("Active hours"), "active_hours", COUNT)),
         per_character=False,
         monthly="active_hours",
+    ),
+    Card(
+        "ansiblex",
+        _("Ansiblex"),
+        (Figure(_("Jumps"), "ansiblex_jumps", COUNT), Figure(_("Fees"), "isk_spent", ISK, ("structure_gate_jump",))),
+        (("ansiblex_routes", _("Favourite routes")),),
     ),
 )
 
@@ -490,7 +491,8 @@ def highlights(days, hours, best):
             killmail_id, type_id, day, value = best[metric]
             unit = ngettext("NPC", "NPCs", value) if unit is None else unit
             records.append((label, type_id, day, value, unit, killmail_id, metric))
-    return records
+    order = [key for _title, _colour, keys in THEMES for key in keys]
+    return sorted(records, key=lambda record: order.index(record[-1]))
 
 
 def month_bars(stats, year):

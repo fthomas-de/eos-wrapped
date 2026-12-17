@@ -305,7 +305,9 @@ class FigureTest(ReviewTestCase):
 
     def test_no_breakdown_for_others(self):
         add_stat(self.user, "isk_earned", 100)
-        self.assertNotIn("characters", reviews.page(self.user, 2026, own=False)["cards"][0])
+        for own in (True, False):
+            cards = reviews.page(self.user, 2026, own=own)["cards"]
+            self.assertEqual(any("characters" in entry for entry in cards), own)
 
 
 class HighlightsTest(ReviewTestCase):
@@ -331,10 +333,10 @@ class HighlightsTest(ReviewTestCase):
         self.assertEqual(
             self.highlights(),
             [
-                ("Longest streak", 0, "", 4, "days"),
-                ("Most active month", 0, "May", 7, "hours"),
                 ("Biggest kill", 24690, "Vulture", 900, "ISK"),
                 ("Biggest sale", 0, "", 800, "ISK"),
+                ("Most active month", 0, "May", 7, "hours"),
+                ("Longest streak", 0, "", 4, "days"),
             ],
         )
 
@@ -344,8 +346,15 @@ class HighlightsTest(ReviewTestCase):
         add_stat(self.user, "active_hours", 1, month=2)
 
         self.assertEqual(
-            self.highlights(), [("Longest streak", 0, "", 1, "day"), ("Most active month", 0, "February", 1, "hour")]
+            self.highlights(), [("Most active month", 0, "February", 1, "hour"), ("Longest streak", 0, "", 1, "day")]
         )
+
+    def test_every_record_stands_in_the_order_of_the_ranking(self):
+        for metric in (*reviews.RECORDS, "active_hours"):
+            add_stat(self.user, metric, 1, item_id=1)
+        shown = [row[-1] for row in reviews.page(self.user, 2026, True)["highlights"]]
+        ranking = [key for _title, _colour, keys in reviews.THEMES for key in keys]
+        self.assertEqual(shown, [key for key in ranking if key in (*reviews.RECORDS, "active_hours")])
 
     def test_npc_records_with_their_day(self):
         add_stat(self.user, "npc_best_day", 9, month=4, item_id=10)
@@ -1002,7 +1011,7 @@ class StoryExtrasTest(ReviewTestCase):
         for month, value in ((2, 50), (5, 150), (5, 50)):
             add_stat(self.user, "isk_earned", value, month=month, item_name=f"source {value}")
         add_stat(self.user, "isk_earned", 999, year=2025)
-        months = self.page()["cards"][0]["months"]
+        months = next(entry["months"] for entry in self.page()["cards"] if entry["card"].key == "isk_earned")
         self.assertEqual(len(months), 12)
         self.assertEqual([row[1:] for row in months if row[1]], [(50, 25), (200, 100)])
         content = self.client.get(self.review_url(self.user)).content.decode()
@@ -1040,8 +1049,15 @@ class StoryExtrasTest(ReviewTestCase):
         content = self.client.get(self.review_url(self.user)).content.decode()
         # a hidden, empty card has more classes than "col"
         shown = r'<div class="col">\s*<div class="card h-100">\s*<div class="card-header text-bg-(\w+)'
-        self.assertEqual(re.findall(shown, content), ["info", "danger"])
-        self.assertEqual(re.findall(r"eos-wrapped-story-slide eos-wrapped-story-(\w+)", content)[-2:], ["info", "danger"])
+        self.assertEqual(re.findall(shown, content), ["danger", "info"])
+        self.assertEqual(re.findall(r"eos-wrapped-story-slide eos-wrapped-story-(\w+)", content)[-2:], ["danger", "info"])
+
+    def test_cards_stand_in_the_order_of_the_ranking(self):
+        # dict: each colour once, where it comes first
+        themes = [colour for _title, colour, _keys in reviews.THEMES]
+        colours = [card.colour for card in reviews.CARDS]
+        self.assertEqual(list(dict.fromkeys(colours)), themes)
+        self.assertEqual(colours, sorted(colours, key=themes.index))
 
     def test_an_icon_marks_the_value_of_a_single_character_and_in_the_ranking_the_others_too(self):
         add_stat(self.user, "npc_best_day", 5, item_id=7)

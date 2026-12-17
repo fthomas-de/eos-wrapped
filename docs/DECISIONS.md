@@ -236,6 +236,8 @@ section.
   (2026-12-16).
 - Cards and slides carry the colour of their theme, as in the ranking
   (2026-12-17), "General" in grey; intro and end slide belong to no theme.
+  They stand in the order of the ranking too, as do the rows of *Highlights*,
+  which stays first (2026-12-17).
 - An icon with a tooltip, no text, beside the values of one character, on
   cards, ranking and slides (2026-12-17). In the ranking every other card has
   one for all characters together; on cards and slides those carry none.
