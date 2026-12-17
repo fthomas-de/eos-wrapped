@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
 from eos_wrapped.models import OrePrice, PublicRanking, Share, Stat, ZkillKill
+from eos_wrapped.templatetags.eos_wrapped import dotted
 
 ISK, M3, SP, COUNT = "ISK", "m³", "SP", ""
 TOP = 5
@@ -572,6 +573,12 @@ def ranked_values(year):
         values[key] = [
             (value, user_id, 0, "", 0) for user_id, metrics in by_user.items() if (value := figure_value(metrics, figure))
         ]
+    # the fees as the detail of the jumps
+    fees = Figure("", "isk_spent", ISK, "structure_gate_jump")
+    values["ansiblex_jumps"] = [
+        (jumps, user_id, 0, figure_value(by_user[user_id], fees), 0)
+        for jumps, user_id, *_rest in values["ansiblex_jumps"]
+    ]
     return values, players_on({row[-1] for row in values["pvp_biggest_kill"]})
 
 
@@ -599,7 +606,17 @@ def one_row_per_kill(held, shared, on_killmail):
 
 
 def cached_values(year):
-    return cache.get_or_set(RANKING_KEY.format(year), lambda: ranked_values(year), RANKING_TIMEOUT)
+    """ranked_values() of the players in the alliance now: whoever left since the build is out at once."""
+    # snapshot.py imports this module
+    from eos_wrapped.snapshot import alliance_users
+
+    values, on_killmail = cache.get_or_set(RANKING_KEY.format(year), lambda: ranked_values(year), RANKING_TIMEOUT)
+    # not included_users(): who lost their main since the build stays, by username
+    included = set(alliance_users().values_list("pk", flat=True))
+    return (
+        {key: [row for row in rows if row[1] in included] for key, rows in values.items()},
+        {killmail_id: players & included for killmail_id, players in on_killmail.items()},
+    )
 
 
 def placed(key, values, on_killmail, shared):
@@ -637,7 +654,7 @@ def unit_of(key, value):
 def ranking(year, viewer_id):
     """[(title, colour, [(label, icon, rows, public, single character)])], the best mains per category of each theme.
 
-    Everyone is ranked; whoever has not shared carries neither user,
+    Everyone in the alliance is ranked; whoever has not shared carries neither user,
     character nor name. A public category names everyone, but whoever has
     not shared carries no user: their review stays closed. A row starts with
     its place; a viewer further down than RANKED gets their own row after the
@@ -670,6 +687,7 @@ def ranking(year, viewer_id):
 
     def best_of(key):
         """The rows of one card."""
+        with_fees = key == "ansiblex_jumps"
         places, others = placed(key, values, on_killmail, shared)
         mains = everyone if key in public else sharing
         own = own_row(places, others, viewer_id)
@@ -681,9 +699,9 @@ def ranking(year, viewer_id):
                 place,
                 *mains.get(user_id, (None, None, None)),
                 type_id,
-                detail,
+                "" if with_fees else detail,
                 value,
-                unit_of(key, value),
+                f"({dotted(detail)} {ISK})" if with_fees and detail else unit_of(key, value),
                 user_id == viewer_id,
                 named(others.get(user_id), mains),
                 killmail_id if mains.keys() & {user_id, *others.get(user_id, ())} else 0,

@@ -1,0 +1,94 @@
+{% extends "eos_wrapped/base.html" %}
+{% load i18n %}
+
+{% block details %}
+    <div class="row row-cols-1 row-cols-xl-2 g-3">
+        <div class="col">
+            <form method="post" action="{% url 'eos_wrapped:set_alliance' %}" class="card h-100">
+                {% csrf_token %}
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <label for="eos-wrapped-alliance">{% translate "Alliance" %}</label>
+                    <button type="submit" class="btn btn-sm btn-primary">{% translate "Save" %}</button>
+                </div>
+                <div class="card-body">
+                    <select class="form-select mb-3" name="alliance" id="eos-wrapped-alliance" required>
+                        {% if not alliance_id %}<option value="">---------</option>{% endif %}
+                        {% for pk, name in alliances %}
+                            <option value="{{ pk }}"{% if pk == alliance_id %} selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                    <p class="small">{% translate "Only players with at least one character in this alliance get a review and stand in the ranking; then all their characters count." %}</p>
+                    <div class="alert alert-warning py-2 mb-0">{% translate "After a change, players of the new alliance are complete only after a zKillboard run and a rebuild on the Status page. The rebuild removes everyone who is not in the new alliance." %}</div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header">{% translate "Years" %}</div>
+                <div class="card-body">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>{% translate "Year" %}</th>
+                                <th class="text-end">{% translate "Months built" %}</th>
+                                <th>{% translate "Access" %}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for year, months, active in years %}
+                                <tr>
+                                    <td><a href="{% url 'eos_wrapped:index_year' year %}">{{ year }}</a></td>
+                                    <td class="text-end">{{ months }}</td>
+                                    <td>
+                                        {% if active %}
+                                            <span class="badge text-bg-success">{% translate "Active" %}</span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">{% translate "Inactive" %}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <form method="post" action="{% url 'eos_wrapped:toggle_year' year %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm {% if active %}btn-secondary{% else %}btn-primary{% endif %}">
+                                                {% if active %}{% translate "Deactivate" %}{% else %}{% translate "Activate" %}{% endif %}
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <p class="text-body-secondary small mb-0">{% translate "An inactive year opens only for those who can see this page." %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" action="{% url 'eos_wrapped:set_public_rankings' %}" class="card mt-3">
+        {% csrf_token %}
+        <div class="card-header d-flex align-items-center justify-content-between">
+            {% translate "Public rankings" %}
+            <button type="submit" class="btn btn-sm btn-primary">{% translate "Save" %}</button>
+        </div>
+        <div class="card-body">
+            {% for title, categories in rankings %}
+                <fieldset class="mb-3">
+                    <legend class="h6">{{ title }}</legend>
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4">
+                        {% for key, label in categories %}
+                            <div class="col">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" name="public" value="{{ key }}" id="public-{{ key }}"{% if key in public_rankings %} checked{% endif %}>
+                                    <label class="form-check-label" for="public-{{ key }}">{{ label }}</label>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endfor %}
+            <p class="text-body-secondary small mb-0">{% translate "A public category lists every player by name, in every year, whether they shared their review or not. The reviews themselves stay private." %}</p>
+        </div>
+    </form>
+{% endblock %}

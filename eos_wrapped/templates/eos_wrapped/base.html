@@ -24,6 +24,10 @@
         {% url "eos_wrapped:status" as status_url %}
         {% translate "Status" as status_title %}
         {% include "eos_wrapped/partials/nav-item.html" with nav_url=status_url nav_title=status_title nav_view="eos_wrapped:status" %}
+
+        {% url "eos_wrapped:settings" as settings_url %}
+        {% translate "Settings" as settings_title %}
+        {% include "eos_wrapped/partials/nav-item.html" with nav_url=settings_url nav_title=settings_title nav_view="eos_wrapped:settings" %}
     {% endif %}
 {% endblock %}
 

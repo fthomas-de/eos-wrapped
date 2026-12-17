@@ -1,14 +1,12 @@
 from datetime import datetime, timezone
 
 from django.contrib.auth.models import User
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 
 from eos_wrapped.models import Share, Stat, ZkillKill
 
 
-# the configuration's change page reads the singleton, which django-solo caches in the dev Redis
-@override_settings(SOLO_CACHE=None)
 class AdminTest(TestCase):
     def setUp(self):
         self.admin = User.objects.create(username="admin", is_staff=True, is_superuser=True)
@@ -44,7 +42,6 @@ class AdminTest(TestCase):
             self.client.get(reverse("admin:eos_wrapped_zkillkill_changelist"), {"killed_at__year": 2026}).status_code,
             200,
         )
-        self.assertEqual(self.get("wrappedconfiguration_change").status_code, 200)
 
     def test_task_rows_are_read_only(self):
         for name, obj in (("stat", self.stat), ("zkillkill", self.kill)):

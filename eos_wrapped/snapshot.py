@@ -89,15 +89,17 @@ CHARACTER_ID = CHARACTER + "character_id"
 CHARACTER_NAME = CHARACTER + "character_name"
 
 
-def included_users():
-    """Mains with at least one character in the configured alliance now."""
+def alliance_users():
+    """Users with at least one character in the configured alliance now, several times with several."""
     alliance = WrappedConfiguration.get_solo().alliance
     if alliance is None:
         return User.objects.none()
-    return User.objects.filter(
-        profile__main_character__isnull=False,
-        character_ownerships__character__alliance_id=alliance.alliance_id,
-    ).values("pk")
+    return User.objects.filter(character_ownerships__character__alliance_id=alliance.alliance_id)
+
+
+def included_users():
+    """Those of them with a main: they get a review."""
+    return alliance_users().filter(profile__main_character__isnull=False).values("pk")
 
 
 def journal_stats(users, start, end):

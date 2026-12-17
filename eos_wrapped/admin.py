@@ -1,10 +1,6 @@
 from django.contrib import admin
 
-from solo.admin import SingletonModelAdmin
-
-from eos_wrapped.models import Share, Stat, WrappedConfiguration, ZkillKill
-
-admin.site.register(WrappedConfiguration, SingletonModelAdmin)
+from eos_wrapped.models import Share, Stat, ZkillKill
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):

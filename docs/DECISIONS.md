@@ -11,19 +11,25 @@ section.
 - One page per main; the values of all its characters (Alliance Auth
   `CharacterOwnership` / corptools `CharacterAudit`) are summed - a player
   wants to see their year, not one character's.
-- Exactly one alliance is configured (admin). A main is included when at
+- Exactly one alliance is configured (Settings page), for the reviews and the
+  ranking alike. A main is included when at
   least one of its characters is in that alliance **now**
   (`EveCharacter.alliance_id`); then all its characters count, also those
   outside the alliance. Membership "at some point in the year" was rejected:
   `CorporationHistory` knows corporations only, not alliances.
+- The ranking checks this on every view (2026-12-17), the reviews only when a
+  month is built: who leaves is out of the ranking at once, but keeps their
+  review until a rebuild.
+- *Settings* holds what applies (alliance, years, public rankings), *Status*
+  what runs (2026-12-17); both open with `view_status`.
 
 ## Visibility
 
 - A page is visible to its owner only until the owner shares it; then to
   every logged-in Auth user. No public link.
-- Only years activated on the Status page can be opened (2026-12-16); any
+- Only years activated on the Settings page can be opened (2026-12-16); any
   other is a 404, also by a changed URL. A new year starts inactive, chosen
-  over opening the running year on its own. Whoever sees the Status page
+  over opening the running year on its own. Whoever sees the Settings page
   switches the years and may open inactive ones, to check them first. The
   jobs do not look at it: a year closed now is complete when it opens.
 - Others see the main's name and the sums, never the per-character
@@ -34,7 +40,7 @@ section.
 - The ranking is one grid, sorted and coloured by theme, without headings
   (2026-12-16); chosen over headings per theme.
 - Public categories (2026-12-16) are the exception to the rule above and to
-  the zKillboard one below: ticked on the Status page, they list everyone by
+  the zKillboard one below: ticked on the Settings page, they list everyone by
   name, shared or not, with the zKillboard link. Chosen: names over
   "Anonymous", one switch for all years over one per year. The review itself
   stays closed, so the name carries no link.
@@ -215,9 +221,9 @@ section.
   (2026-12-16).
 - Cards and slides carry the colour of their theme, as in the ranking
   (2026-12-17), "General" in grey; intro and end slide belong to no theme.
-- Tag "Single" beside the values of one character, on cards, ranking and
-  slides (2026-12-17). The sums over all characters carry none: a tag "All
-  characters" was built, looked at and dropped.
+- An icon with a tooltip, no text, beside the values of one character, on
+  cards, ranking and slides (2026-12-17). In the ranking every other card has
+  one for all characters together; on cards and slides those carry none.
 - Quiz before the PvP slide (2026-12-17): three comparable ships, the solution
   after one click either way, so nobody gets stuck.
 - Pilot title on the end slide (2026-12-17): the category with the best place

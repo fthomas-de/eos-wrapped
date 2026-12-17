@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from allianceauth.eveonline.models import EveCharacter
+from allianceauth.eveonline.models import EveAllianceInfo, EveCharacter
 
 from eos_wrapped import review as reviews
 from eos_wrapped.models import (
@@ -24,6 +24,7 @@ from eos_wrapped.models import (
     Share,
     SnapshotMonth,
     Stat,
+    WrappedConfiguration,
     ZkillCharacter,
     ZkillKill,
     ZkillRun,
@@ -79,8 +80,8 @@ def index(request, year=None):
     year = year or latest_active()
     if year is None:
         messages.info(request, _("No year is active at the moment."))
-        status_page = request.user.has_perm("eos_wrapped.view_status")
-        return redirect("eos_wrapped:status" if status_page else "authentication:dashboard")
+        may_activate = request.user.has_perm("eos_wrapped.view_status")
+        return redirect("eos_wrapped:settings" if may_activate else "authentication:dashboard")
     url = reverse("eos_wrapped:review", args=[year, request.user.pk])
     # story.js reads it on the review page: a redirect drops the query string
     return redirect(f"{url}?story=1" if request.GET.get("story") == "1" else url)
@@ -139,7 +140,6 @@ def status(request):
         )
     )
     built = {(m.year, m.month): m for m in SnapshotMonth.objects.filter(year__gte=today.year - 1)}
-    active = set(ActiveYear.objects.values_list("year", flat=True))
     position = characters.filter(character_id__lte=run.position).count() if running else 0
     snapshots = [(year, month, built.get((year, month))) for year, month in year_months(today.year, today)]
     # without the running and the previous month: the nightly build renews them anyway
@@ -152,7 +152,6 @@ def status(request):
         # the navbar's links; the jobs always work on the running year
         "year": latest_active() or today.year,
         "running_year": today.year,
-        "years": [(year, months, year in active) for year, months in sorted(known_years().items(), reverse=True)],
         "run": run,
         "running": running,
         # fetch_missing holds the lock too, after the run has finished
@@ -169,10 +168,6 @@ def status(request):
         "outdated_months": sum(snapshot is None or snapshot.outdated for snapshot in closed),
         "late_kills": sum(snapshot.late_kills for snapshot in closed if snapshot),
         "building": cache.get(SNAPSHOT_LOCK_KEY) is not None,
-        "rankings": [
-            (title, [(key, reviews.LABELS[key]) for key in keys]) for title, _colour, keys in reviews.THEMES
-        ],
-        "public_rankings": set(PublicRanking.objects.values_list("key", flat=True)),
     }
     return render(request, "eos_wrapped/status.html", context)
 
@@ -204,6 +199,38 @@ def start_job(request, job):
 
 @login_required
 @permission_required("eos_wrapped.view_status")
+def settings(request):
+    active = set(ActiveYear.objects.values_list("year", flat=True))
+    context = {
+        # the navbar's links
+        "year": latest_active() or timezone.now().year,
+        "alliance_id": WrappedConfiguration.get_solo().alliance_id,
+        "alliances": EveAllianceInfo.objects.order_by("alliance_name").values_list("pk", "alliance_name"),
+        "years": [(year, months, year in active) for year, months in sorted(known_years().items(), reverse=True)],
+        "rankings": [
+            (title, [(key, reviews.LABELS[key]) for key in keys]) for title, _colour, keys in reviews.THEMES
+        ],
+        "public_rankings": set(PublicRanking.objects.values_list("key", flat=True)),
+    }
+    return render(request, "eos_wrapped/settings.html", context)
+
+
+@login_required
+@permission_required("eos_wrapped.view_status")
+@require_POST
+def set_alliance(request):
+    pk = request.POST.get("alliance", "")
+    if not pk.isdecimal():
+        raise Http404
+    config = WrappedConfiguration.get_solo()
+    config.alliance = get_object_or_404(EveAllianceInfo, pk=pk)
+    config.save()
+    messages.success(request, _("The alliance is saved."))
+    return redirect("eos_wrapped:settings")
+
+
+@login_required
+@permission_required("eos_wrapped.view_status")
 @require_POST
 def toggle_year(request, year):
     if year not in known_years():
@@ -214,7 +241,7 @@ def toggle_year(request, year):
     else:
         ActiveYear.objects.create(year=year)
         messages.success(request, _("%(year)s is open to everyone with access to Wrapped.") % {"year": year})
-    return redirect("eos_wrapped:status")
+    return redirect("eos_wrapped:settings")
 
 
 @login_required
@@ -225,7 +252,7 @@ def set_public_rankings(request):
     PublicRanking.objects.exclude(key__in=keys).delete()
     PublicRanking.objects.bulk_create([PublicRanking(key=key) for key in keys], ignore_conflicts=True)
     messages.success(request, _("The public rankings are saved."))
-    return redirect("eos_wrapped:status")
+    return redirect("eos_wrapped:settings")
 
 
 @access

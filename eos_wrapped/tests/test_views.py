@@ -13,6 +13,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
 
+from allianceauth.eveonline.models import EveAllianceInfo, EveCharacter
 from allianceauth.hooks import get_hooks
 
 from eos_wrapped import review as reviews
@@ -24,6 +25,7 @@ from eos_wrapped.models import (
     Share,
     SnapshotMonth,
     Stat,
+    WrappedConfiguration,
     ZkillCharacter,
     ZkillKill,
     ZkillRun,
@@ -31,7 +33,7 @@ from eos_wrapped.models import (
 from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
 from eos_wrapped.tasks import LOCK_KEY
 from eos_wrapped.templatetags.eos_wrapped import dotted
-from eos_wrapped.tests.test_snapshot import SnapshotTestCase, create_character, create_main
+from eos_wrapped.tests.test_snapshot import OTHER_ALLIANCE_ID, SnapshotTestCase, create_character, create_main
 
 
 def add_stat(user, metric, value, character_id=1, year=2026, month=5, item_id=0, item_name="", killmail_id=0):
@@ -61,10 +63,10 @@ def figures(page, key):
 
 # the values of the ranking live in the cache, which is the dev instance's Redis
 @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
-class ReviewTestCase(TestCase):
+class ReviewTestCase(SnapshotTestCase):
     def setUp(self):
         cache.clear()
-        self.user, _ = create_main("pilot", 1)
+        super().setUp()
         self.other, _ = create_main("other", 2)
         permission = Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped")
         for user in (self.user, self.other):
@@ -521,7 +523,7 @@ class RankingTest(ReviewTestCase):
         )
         response = self.client.get(reverse("eos_wrapped:ranking", args=[2026]))
         self.assertContains(response, 'title="Character 3, 2 × Anonymous">+3</span>')
-        self.assertContains(response, "eos_wrapped/ranking")
+        self.assertContains(response, "eos_wrapped/tooltips")
         for trace in ("Character 2", "Character 4", "Character 5"):
             self.assertNotContains(response, trace)
 
@@ -705,6 +707,33 @@ class RankingTest(ReviewTestCase):
 
         reviews.cache_ranking(2026)
         self.assertEqual(self.cards()["PvP kills"][0][0][5], 10)
+
+    def test_only_players_in_the_alliance_now_are_ranked(self):
+        # one alt inside is enough
+        EveCharacter.objects.filter(character_id=1).update(alliance_id=OTHER_ALLIANCE_ID)
+        create_character(self.user, 11)
+        add_stat(self.user, "pvp_kills", 7)
+        add_stat(self.other, "pvp_kills", 9, character_id=2)
+        for user, character_id in ((self.user, 1), (self.other, 2)):
+            add_stat(user, "pvp_biggest_kill", 60, character_id=character_id, killmail_id=10)
+        self.on_kill(10, 1, 2)
+        self.assertEqual(self.rows("PvP kills"), [(1, 9, False), (2, 7, True)])
+
+        # without a new build: the values are cached
+        EveCharacter.objects.filter(character_id=2).update(alliance_id=OTHER_ALLIANCE_ID)
+        self.assertEqual(self.rows("PvP kills"), [(1, 7, True)])
+        # nor does the kill count them among the others
+        self.assertIsNone(self.cards()["Biggest kill"][0][0][-2])
+        self.assertEqual(reviews.own_places(self.user.pk, 2026)["pvp_kills"], (1, 1, 7))
+
+    def test_ansiblex_jumps_show_the_fees_paid_in_brackets(self):
+        add_stat(self.user, "ansiblex_jumps", 1200)
+        add_stat(self.user, "isk_spent", 3_000_000, item_name="structure_gate_jump")
+        add_stat(self.user, "isk_spent", 5, item_name="brokers_fee")
+        add_stat(self.other, "ansiblex_jumps", 3, character_id=2)
+        content = self.client.get(reverse("eos_wrapped:ranking", args=[2026])).content.decode()
+        self.assertIn("1.200 (3.000.000 ISK)</td>", content)
+        self.assertEqual([row[4:7] for row in self.cards()["Ansiblex jumps"][0]], [("", 1200, "(3.000.000 ISK)"), ("", 3, "")])
 
     def test_page_renders(self):
         Share.objects.create(user=self.user, year=2026)
@@ -935,16 +964,19 @@ class StoryExtrasTest(ReviewTestCase):
         self.assertEqual(re.findall(shown, content), ["info", "danger"])
         self.assertEqual(re.findall(r"eos-wrapped-story-slide eos-wrapped-story-(\w+)", content)[-2:], ["info", "danger"])
 
-    def test_a_tag_marks_the_value_of_a_single_character(self):
+    def test_an_icon_marks_the_value_of_a_single_character_and_in_the_ranking_the_others_too(self):
         add_stat(self.user, "npc_best_day", 5, item_id=7)
         add_stat(self.user, "pvp_biggest_loss", 60, item_name="Rifter")
         add_stat(self.user, "isk_earned", 100)
         content = self.client.get(self.review_url(self.user)).content.decode()
-        self.assertEqual(re.findall(r'<dt class="col-5 mb-2">([^<]+) <span class="badge', content), ["Biggest loss"])
+        self.assertEqual(re.findall(r'<dt class="col-5 mb-2">([^<]+?)\s*<span role="img"', content), ["Biggest loss"])
         # card and slide
-        self.assertEqual(content.count(">Single</span>"), 2)
+        self.assertEqual(content.count('title="Single character"'), 2)
+        self.assertNotIn("All characters together", content)
+        self.assertIn("tooltips", content)
         content = self.client.get(reverse("eos_wrapped:ranking", args=[2026])).content.decode()
-        self.assertEqual(content.count(">Single</span>"), 4)
+        self.assertEqual(content.count('title="Single character"'), 4)
+        self.assertEqual(content.count('title="All characters together"'), len(reviews.LABELS) - 4)
 
     def test_figures_of_the_ranking_stand_on_their_cards(self):
         for value, metric, ref_type in (
@@ -1177,63 +1209,6 @@ class StatusTest(SnapshotTestCase):
         self.assertNotContains(response, "Run needed")
         self.assertContains(response, "No stored kills from an older version.")
 
-    def test_lists_the_years_and_switches_them(self):
-        SnapshotMonth.objects.create(year=2025, month=12, rows=1)
-        url = reverse("eos_wrapped:toggle_year", args=[2027])
-        with mock.patch("eos_wrapped.views.timezone.now", return_value=datetime(2027, 1, 2, tzinfo=dt_timezone.utc)):
-            response = self.page()
-            self.assertEqual(response.context["years"], [(2027, 0, False), (2026, 0, True), (2025, 1, False)])
-            self.assertContains(response, f'action="{url}"')
-            # the navbar stays on the open year, the job on the running one
-            self.assertContains(response, reverse("eos_wrapped:ranking", args=[2026]))
-            self.assertContains(response, "Rebuild 2027")
-
-            self.client.post(url)
-            self.assertEqual(self.page().context["years"][0], (2027, 0, True))
-            self.client.post(url)
-            self.assertEqual(self.page().context["years"][0], (2027, 0, False))
-
-            # neither built nor running: no year to open
-            self.assertEqual(self.client.post(reverse("eos_wrapped:toggle_year", args=[2030])).status_code, 404)
-
-    def test_switching_a_year_needs_post_and_the_permission(self):
-        url = reverse("eos_wrapped:toggle_year", args=[2026])
-        self.assertEqual(self.client.get(url).status_code, 405)
-
-        reader, _ = create_main("reader", 7)
-        reader.user_permissions.add(Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped"))
-        self.client.force_login(reader)
-        self.assertEqual(self.client.post(url).status_code, 302)
-        self.assertTrue(ActiveYear.objects.filter(year=2026).exists())
-
-    def test_the_ticked_rankings_are_public_and_the_others_not(self):
-        url = reverse("eos_wrapped:set_public_rankings")
-        PublicRanking.objects.create(key="missions")
-        PublicRanking.objects.create(key="pvp_kills")
-
-        self.client.post(url, {"public": ["pvp_kills", "active_day", "no_such_key"]})
-        self.assertEqual(set(PublicRanking.objects.values_list("key", flat=True)), {"pvp_kills", "active_day"})
-        response = self.page()
-        self.assertContains(response, 'name="public"', count=len(reviews.LABELS))
-        self.assertEqual(
-            set(re.findall(r'value="(\w+)" id="public-\w+" checked', response.content.decode())),
-            {"pvp_kills", "active_day"},
-        )
-
-        # no box ticked sends no field at all
-        self.client.post(url)
-        self.assertFalse(PublicRanking.objects.exists())
-
-    def test_public_rankings_need_post_and_the_permission(self):
-        url = reverse("eos_wrapped:set_public_rankings")
-        self.assertEqual(self.client.get(url).status_code, 405)
-
-        reader, _ = create_main("reader", 7)
-        reader.user_permissions.add(Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped"))
-        self.client.force_login(reader)
-        self.assertEqual(self.client.post(url, {"public": "pvp_kills"}).status_code, 302)
-        self.assertFalse(PublicRanking.objects.exists())
-
     def test_fetch_missing_is_offered_only_after_a_run_that_left_characters_out(self):
         url = reverse("eos_wrapped:start_job", args=["missing"])
         self.assertNotContains(self.page(), url)
@@ -1294,6 +1269,113 @@ class StatusTest(SnapshotTestCase):
         self.client.force_login(reader)
         self.assertEqual(self.client.post(url).status_code, 302)
         delay.assert_not_called()
+
+
+# as for StatusTest: django-solo and the ranking use the cache
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+class SettingsTest(SnapshotTestCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+        for codename in ("basic_access", "view_status"):
+            self.user.user_permissions.add(
+                Permission.objects.get(codename=codename, content_type__app_label="eos_wrapped")
+            )
+        self.client.force_login(self.user)
+
+    def page(self):
+        response = self.client.get(reverse("eos_wrapped:settings"))
+        self.assertEqual(response.status_code, 200)
+        return response
+
+    def test_page_and_its_link_need_the_permission(self):
+        url = reverse("eos_wrapped:settings")
+        review = reverse("eos_wrapped:review", args=[2026, self.user.pk])
+        self.assertContains(self.client.get(review), f'href="{url}"')
+
+        reader = create_viewer("reader", 7)
+        self.client.force_login(reader)
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.assertNotContains(self.client.get(reverse("eos_wrapped:review", args=[2026, reader.pk])), url)
+
+    def test_the_chosen_alliance_is_saved_and_preselected(self):
+        other = EveAllianceInfo.objects.create(
+            alliance_id=OTHER_ALLIANCE_ID, alliance_name="Other", alliance_ticker="OTHER"
+        )
+        url = reverse("eos_wrapped:set_alliance")
+        self.assertRedirects(self.client.post(url, {"alliance": other.pk}), reverse("eos_wrapped:settings"))
+        self.assertEqual(WrappedConfiguration.get_solo().alliance, other)
+        self.assertContains(self.page(), f'<option value="{other.pk}" selected>Other</option>', html=True)
+
+        for wrong in ("", "x", "0"):
+            self.assertEqual(self.client.post(url, {"alliance": wrong}).status_code, 404)
+        self.assertEqual(WrappedConfiguration.get_solo().alliance, other)
+
+    def test_choosing_the_alliance_needs_post_and_the_permission(self):
+        url = reverse("eos_wrapped:set_alliance")
+        self.assertEqual(self.client.get(url).status_code, 405)
+        other = EveAllianceInfo.objects.create(
+            alliance_id=OTHER_ALLIANCE_ID, alliance_name="Other", alliance_ticker="OTHER"
+        )
+        self.client.force_login(create_viewer("reader", 7))
+        self.assertEqual(self.client.post(url, {"alliance": other.pk}).status_code, 302)
+        self.assertNotEqual(WrappedConfiguration.get_solo().alliance, other)
+
+    def test_lists_the_years_and_switches_them(self):
+        SnapshotMonth.objects.create(year=2025, month=12, rows=1)
+        url = reverse("eos_wrapped:toggle_year", args=[2027])
+        with mock.patch("eos_wrapped.views.timezone.now", return_value=datetime(2027, 1, 2, tzinfo=dt_timezone.utc)):
+            response = self.page()
+            self.assertEqual(response.context["years"], [(2027, 0, False), (2026, 0, True), (2025, 1, False)])
+            self.assertContains(response, f'action="{url}"')
+            # the navbar stays on the open year
+            self.assertContains(response, reverse("eos_wrapped:ranking", args=[2026]))
+
+            self.client.post(url)
+            self.assertEqual(self.page().context["years"][0], (2027, 0, True))
+            self.client.post(url)
+            self.assertEqual(self.page().context["years"][0], (2027, 0, False))
+
+            # neither built nor running: no year to open
+            self.assertEqual(self.client.post(reverse("eos_wrapped:toggle_year", args=[2030])).status_code, 404)
+
+    def test_switching_a_year_needs_post_and_the_permission(self):
+        url = reverse("eos_wrapped:toggle_year", args=[2026])
+        self.assertEqual(self.client.get(url).status_code, 405)
+
+        reader, _ = create_main("reader", 7)
+        reader.user_permissions.add(Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped"))
+        self.client.force_login(reader)
+        self.assertEqual(self.client.post(url).status_code, 302)
+        self.assertTrue(ActiveYear.objects.filter(year=2026).exists())
+
+    def test_the_ticked_rankings_are_public_and_the_others_not(self):
+        url = reverse("eos_wrapped:set_public_rankings")
+        PublicRanking.objects.create(key="missions")
+        PublicRanking.objects.create(key="pvp_kills")
+
+        self.client.post(url, {"public": ["pvp_kills", "active_day", "no_such_key"]})
+        self.assertEqual(set(PublicRanking.objects.values_list("key", flat=True)), {"pvp_kills", "active_day"})
+        response = self.page()
+        self.assertContains(response, 'name="public"', count=len(reviews.LABELS))
+        self.assertEqual(
+            set(re.findall(r'value="(\w+)" id="public-\w+" checked', response.content.decode())),
+            {"pvp_kills", "active_day"},
+        )
+
+        # no box ticked sends no field at all
+        self.client.post(url)
+        self.assertFalse(PublicRanking.objects.exists())
+
+    def test_public_rankings_need_post_and_the_permission(self):
+        url = reverse("eos_wrapped:set_public_rankings")
+        self.assertEqual(self.client.get(url).status_code, 405)
+
+        reader, _ = create_main("reader", 7)
+        reader.user_permissions.add(Permission.objects.get(codename="basic_access", content_type__app_label="eos_wrapped"))
+        self.client.force_login(reader)
+        self.assertEqual(self.client.post(url, {"public": "pvp_kills"}).status_code, 302)
+        self.assertFalse(PublicRanking.objects.exists())
 
 
 class DottedTests(TestCase):

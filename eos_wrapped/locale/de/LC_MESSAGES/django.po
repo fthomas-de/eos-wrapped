@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:23+0000\n"
+"POT-Creation-Date: 2026-12-17 10:44+0000\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: auth_hooks.py:12 templates/eos_wrapped/base.html:6
-#: templates/eos_wrapped/base.html:35
+#: templates/eos_wrapped/base.html:39
 msgid "Wrapped"
 msgstr "Wrapped"
 
@@ -366,7 +366,7 @@ msgstr "Meister der Pfade"
 msgid "Corridor Architect"
 msgstr "Korridorarchitekt"
 
-#: review.py:417 review.py:634
+#: review.py:417 review.py:650
 msgid "day"
 msgid_plural "days"
 msgstr[0] "Tag"
@@ -382,7 +382,7 @@ msgstr[1] "Stunden"
 msgid "Most active month"
 msgstr "Aktivster Monat"
 
-#: review.py:434 review.py:635
+#: review.py:434 review.py:651
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
@@ -404,7 +404,11 @@ msgstr "Rangliste"
 msgid "Status"
 msgstr "Status"
 
-#: templates/eos_wrapped/base.html:33
+#: templates/eos_wrapped/base.html:29
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: templates/eos_wrapped/base.html:37
 #: templates/eos_wrapped/dashboard.story.html:7
 #: templates/eos_wrapped/dashboard.story.html:13
 #, python-format
@@ -413,25 +417,25 @@ msgstr "Mein Wrapped %(year)s"
 
 #: templates/eos_wrapped/dashboard.story.html:8
 #: templates/eos_wrapped/dashboard.story.html:14
-#: templates/eos_wrapped/review.html:46
+#: templates/eos_wrapped/review.html:55
 msgid "Play story"
 msgstr "Story abspielen"
 
-#: templates/eos_wrapped/partials/scope.html:1
+#: templates/eos_wrapped/partials/scope.html:3
 msgid "Single character"
 msgstr "Einzelner Character"
 
-#: templates/eos_wrapped/partials/scope.html:1
-msgid "Single"
-msgstr "Single"
+#: templates/eos_wrapped/partials/scope.html:3
+msgid "All characters together"
+msgstr "Alle Characters zusammen"
 
 #: templates/eos_wrapped/ranking.html:12
 msgid ""
-"All players count. Names are shown only for players who shared their review, "
-"in public categories for everyone."
+"All players of the alliance count. Names are shown only for players who "
+"shared their review, in public categories for everyone."
 msgstr ""
-"Alle Spieler zählen mit. Namen stehen nur bei Spielern, die ihren Rückblick "
-"geteilt haben, in öffentlichen Kategorien bei allen."
+"Alle Spieler der Alliance zählen mit. Namen stehen nur bei Spielern, die "
+"ihren Rückblick geteilt haben, in öffentlichen Kategorien bei allen."
 
 #: templates/eos_wrapped/ranking.html:23
 msgid "Public"
@@ -449,116 +453,185 @@ msgstr "Du"
 msgid "Nobody yet."
 msgstr "Noch niemand."
 
-#: templates/eos_wrapped/review.html:28 templates/eos_wrapped/review.html:202
+#: templates/eos_wrapped/review.html:29 templates/eos_wrapped/review.html:201
 #, python-format
 msgid "%(main_name)s's year %(year)s"
 msgstr "Das Jahr %(year)s von %(main_name)s"
 
-#: templates/eos_wrapped/review.html:52
+#: templates/eos_wrapped/review.html:49
 msgid "Hide empty categories"
 msgstr "Leere Kategorien ausblenden"
 
-#: templates/eos_wrapped/review.html:55
-#, python-format
-msgid "Show %(counter)s empty category"
-msgid_plural "Show %(counter)s empty categories"
-msgstr[0] "%(counter)s leere Kategorie anzeigen"
-msgstr[1] "%(counter)s leere Kategorien anzeigen"
+#: templates/eos_wrapped/review.html:63
+msgid "Stop sharing"
+msgstr "Nicht mehr teilen"
 
 #: templates/eos_wrapped/review.html:64
 msgid "Shared"
 msgstr "Geteilt"
 
-#: templates/eos_wrapped/review.html:65
-msgid "Stop sharing"
-msgstr "Nicht mehr teilen"
+#: templates/eos_wrapped/review.html:66
+msgid "Share with everyone in Auth"
+msgstr "Mit allen in Auth teilen"
 
 #: templates/eos_wrapped/review.html:67
 msgid "Only you can see this page"
 msgstr "Nur du siehst diese Seite"
 
-#: templates/eos_wrapped/review.html:68
-msgid "Share with everyone in Auth"
-msgstr "Mit allen in Auth teilen"
-
-#: templates/eos_wrapped/review.html:76
+#: templates/eos_wrapped/review.html:75
 msgid "There is no data for this year yet. The review is built every night."
 msgstr ""
 "Für dieses Jahr gibt es noch keine Daten. Der Rückblick wird jede Nacht "
 "erstellt."
 
-#: templates/eos_wrapped/review.html:82 templates/eos_wrapped/review.html:209
+#: templates/eos_wrapped/review.html:81 templates/eos_wrapped/review.html:208
 msgid "Highlights"
 msgstr "Highlights"
 
-#: templates/eos_wrapped/review.html:114
+#: templates/eos_wrapped/review.html:113
 #, python-format
 msgid "Since the end of %(since)s: there is no total from before %(year)s."
 msgstr "Seit Ende %(since)s: Es gibt keinen Stand von vor %(year)s."
 
-#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:311
+#: templates/eos_wrapped/review.html:118 templates/eos_wrapped/review.html:310
 msgid "Favourite time"
 msgstr "Lieblingszeit"
 
-#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:311
+#: templates/eos_wrapped/review.html:121 templates/eos_wrapped/review.html:310
 msgid "EVE time (UTC)"
 msgstr "EVE-Zeit (UTC)"
 
-#: templates/eos_wrapped/review.html:128
+#: templates/eos_wrapped/review.html:127
 msgid "No price known, counted as 0 ISK:"
 msgstr "Kein Preis bekannt, mit 0 ISK gezählt:"
 
-#: templates/eos_wrapped/review.html:153
+#: templates/eos_wrapped/review.html:152
 msgid "Per character"
 msgstr "Pro Character"
 
-#: templates/eos_wrapped/review.html:159
+#: templates/eos_wrapped/review.html:158
 msgid "Character"
 msgstr "Character"
 
-#: templates/eos_wrapped/review.html:188
+#: templates/eos_wrapped/review.html:187
 msgid "Skip"
 msgstr "Überspringen"
 
-#: templates/eos_wrapped/review.html:231
+#: templates/eos_wrapped/review.html:230
 msgid "Quiz"
 msgstr "Quiz"
 
-#: templates/eos_wrapped/review.html:232
+#: templates/eos_wrapped/review.html:231
 msgid "Which ship was flown most often?"
 msgstr "Welches Schiff wurde am häufigsten geflogen?"
 
-#: templates/eos_wrapped/review.html:243
+#: templates/eos_wrapped/review.html:242
 msgid "Correct!"
 msgstr "Richtig!"
 
-#: templates/eos_wrapped/review.html:244
+#: templates/eos_wrapped/review.html:243
 msgid "Not quite!"
 msgstr "Nicht ganz!"
 
-#: templates/eos_wrapped/review.html:245
+#: templates/eos_wrapped/review.html:244
 #, python-format
 msgid "%(ship)s, on %(kills)s kill"
 msgid_plural "%(ship)s, on %(kills)s kills"
 msgstr[0] "%(ship)s, bei %(kills)s Kill"
 msgstr[1] "%(ship)s, bei %(kills)s Kills"
 
-#: templates/eos_wrapped/review.html:261 templates/eos_wrapped/review.html:335
+#: templates/eos_wrapped/review.html:260 templates/eos_wrapped/review.html:334
 #, python-format
 msgid "Place %(place)s of %(total)s"
 msgstr "Platz %(place)s von %(total)s"
 
-#: templates/eos_wrapped/review.html:340
+#: templates/eos_wrapped/review.html:339
 msgid "Show the overview"
 msgstr "Zur Übersicht"
 
-#: templates/eos_wrapped/review.html:346
+#: templates/eos_wrapped/review.html:345
 msgid "Previous"
 msgstr "Zurück"
 
-#: templates/eos_wrapped/review.html:350
+#: templates/eos_wrapped/review.html:349
 msgid "Next"
 msgstr "Weiter"
+
+#: templates/eos_wrapped/settings.html:10
+msgid "Alliance"
+msgstr "Alliance"
+
+#: templates/eos_wrapped/settings.html:11
+#: templates/eos_wrapped/settings.html:73
+msgid "Save"
+msgstr "Speichern"
+
+#: templates/eos_wrapped/settings.html:20
+msgid ""
+"Only players with at least one character in this alliance get a review and "
+"stand in the ranking; then all their characters count."
+msgstr ""
+"Nur Spieler mit mindestens einem Character in dieser Alliance bekommen einen "
+"Rückblick und stehen in der Rangliste; dann zählen alle ihre Characters."
+
+#: templates/eos_wrapped/settings.html:21
+msgid ""
+"After a change, players of the new alliance are complete only after a "
+"zKillboard run and a rebuild on the Status page. The rebuild removes "
+"everyone who is not in the new alliance."
+msgstr ""
+"Nach einem Wechsel sind Spieler der neuen Alliance erst nach einem "
+"zKillboard-Lauf und einer Neuerstellung auf der Seite Status vollständig. "
+"Die Neuerstellung entfernt alle, die nicht in der neuen Alliance sind."
+
+#: templates/eos_wrapped/settings.html:28
+msgid "Years"
+msgstr "Jahre"
+
+#: templates/eos_wrapped/settings.html:33
+msgid "Year"
+msgstr "Jahr"
+
+#: templates/eos_wrapped/settings.html:34
+msgid "Months built"
+msgstr "Erstellte Monate"
+
+#: templates/eos_wrapped/settings.html:35
+msgid "Access"
+msgstr "Zugriff"
+
+#: templates/eos_wrapped/settings.html:46
+msgid "Active"
+msgstr "Aktiv"
+
+#: templates/eos_wrapped/settings.html:48
+msgid "Inactive"
+msgstr "Inaktiv"
+
+#: templates/eos_wrapped/settings.html:55
+msgid "Deactivate"
+msgstr "Deaktivieren"
+
+#: templates/eos_wrapped/settings.html:55
+msgid "Activate"
+msgstr "Aktivieren"
+
+#: templates/eos_wrapped/settings.html:63
+msgid "An inactive year opens only for those who can see this page."
+msgstr "Ein inaktives Jahr kann nur öffnen, wer diese Seite sehen darf."
+
+#: templates/eos_wrapped/settings.html:72
+msgid "Public rankings"
+msgstr "Öffentliche Ranglisten"
+
+#: templates/eos_wrapped/settings.html:91
+msgid ""
+"A public category lists every player by name, in every year, whether they "
+"shared their review or not. The reviews themselves stay private."
+msgstr ""
+"Eine öffentliche Kategorie nennt jeden Spieler mit Namen, in jedem Jahr und "
+"egal, ob er seinen Rückblick geteilt hat. Die Rückblicke selbst bleiben "
+"privat."
 
 #: templates/eos_wrapped/status.html:17
 msgid "zKillboard"
@@ -618,7 +691,7 @@ msgstr "Gestartet"
 msgid "Characters up to date"
 msgstr "Characters aktuell"
 
-#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:206
+#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:164
 msgid "Characters missing"
 msgstr "Characters fehlend"
 
@@ -654,8 +727,8 @@ msgstr "Aktuell: seit dem Start des letzten Laufs abgerufen."
 msgid "Snapshots"
 msgstr "Snapshots"
 
-#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:266
-#: templates/eos_wrapped/status.html:274
+#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:197
+#: templates/eos_wrapped/status.html:205
 #, python-format
 msgid "Rebuild %(year)s"
 msgstr "%(year)s neu erstellen"
@@ -721,80 +794,27 @@ msgstr ""
 "gezählt. Der laufende und der vorige Monat werden jede Nacht neu erstellt."
 
 #: templates/eos_wrapped/status.html:140
-msgid "Years"
-msgstr "Jahre"
-
-#: templates/eos_wrapped/status.html:145
-msgid "Year"
-msgstr "Jahr"
-
-#: templates/eos_wrapped/status.html:146
-msgid "Months built"
-msgstr "Erstellte Monate"
-
-#: templates/eos_wrapped/status.html:147
-msgid "Access"
-msgstr "Zugriff"
-
-#: templates/eos_wrapped/status.html:158
-msgid "Active"
-msgstr "Aktiv"
-
-#: templates/eos_wrapped/status.html:160
-msgid "Inactive"
-msgstr "Inaktiv"
-
-#: templates/eos_wrapped/status.html:167
-msgid "Deactivate"
-msgstr "Deaktivieren"
-
-#: templates/eos_wrapped/status.html:167
-msgid "Activate"
-msgstr "Aktivieren"
-
-#: templates/eos_wrapped/status.html:175
-msgid "An inactive year opens only for those who can see this page."
-msgstr "Ein inaktives Jahr kann nur öffnen, wer diese Seite sehen darf."
-
-#: templates/eos_wrapped/status.html:182
 msgid "Last errors"
 msgstr "Letzte Fehler"
 
-#: templates/eos_wrapped/status.html:197 templates/eos_wrapped/status.html:227
+#: templates/eos_wrapped/status.html:155 templates/eos_wrapped/status.html:185
 msgid "None."
 msgstr "Keine."
 
-#: templates/eos_wrapped/status.html:210
+#: templates/eos_wrapped/status.html:168
 msgid "Fetch missing"
 msgstr "Fehlende abrufen"
 
-#: templates/eos_wrapped/status.html:223
+#: templates/eos_wrapped/status.html:181
 #, python-format
 msgid "The first %(count)s only."
 msgstr "Nur die ersten %(count)s."
 
-#: templates/eos_wrapped/status.html:238
-msgid "Public rankings"
-msgstr "Öffentliche Ranglisten"
-
-#: templates/eos_wrapped/status.html:239
-msgid "Save"
-msgstr "Speichern"
-
-#: templates/eos_wrapped/status.html:257
-msgid ""
-"A public category lists every player by name, in every year, whether they "
-"shared their review or not. The reviews themselves stay private."
-msgstr ""
-"Eine öffentliche Kategorie nennt jeden Spieler mit Namen, in jedem Jahr und "
-"egal, ob er seinen Rückblick geteilt hat. Die Rückblicke selbst bleiben "
-"privat."
-
-#: templates/eos_wrapped/status.html:267 templates/eos_wrapped/status.html:273
+#: templates/eos_wrapped/status.html:198 templates/eos_wrapped/status.html:204
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: templates/eos_wrapped/status.html:270
+#: templates/eos_wrapped/status.html:201
 msgid ""
 "Every month listed is built again and overwritten, closed ones too. Players "
 "who have left the alliance since, and wallet entries corptools has purged "
@@ -805,42 +825,55 @@ msgstr ""
 "Wallet-Einträge, die corptools seitdem gelöscht hat, fehlen darin dann "
 "dauerhaft."
 
-#: views.py:81
+#: views.py:82
 msgid "No year is active at the moment."
 msgstr "Zurzeit ist kein Jahr aktiv."
 
-#: views.py:197
+#: views.py:189
 msgid "This job is already running."
 msgstr "Dieser Job läuft bereits."
 
-#: views.py:202
+#: views.py:194
 msgid "The job could not be started: the task queue does not answer."
 msgstr ""
 "Der Job konnte nicht gestartet werden: Die Task-Warteschlange antwortet "
 "nicht."
 
-#: views.py:204
+#: views.py:196
 msgid "The job is queued. Reload this page to follow it."
 msgstr "Der Job ist eingereiht. Lade diese Seite neu, um ihn zu verfolgen."
 
-#: views.py:216
+#: views.py:228
+msgid "The alliance is saved."
+msgstr "Die Alliance ist gespeichert."
+
+#: views.py:240
 #, python-format
 msgid "%(year)s is closed."
 msgstr "%(year)s ist geschlossen."
 
-#: views.py:219
+#: views.py:243
 #, python-format
 msgid "%(year)s is open to everyone with access to Wrapped."
 msgstr "%(year)s ist für alle mit Zugriff auf Wrapped offen."
 
-#: views.py:230
+#: views.py:254
 msgid "The public rankings are saved."
 msgstr "Die öffentlichen Ranglisten sind gespeichert."
 
-#: views.py:240
+#: views.py:264
 msgid "Your review is private again."
 msgstr "Dein Rückblick ist wieder privat."
 
-#: views.py:243
+#: views.py:267
 msgid "Your review is shared with everyone in Auth."
 msgstr "Dein Rückblick ist mit allen in Auth geteilt."
+
+#~ msgid "Single"
+#~ msgstr "Single"
+
+#, python-format
+#~ msgid "Show %(counter)s empty category"
+#~ msgid_plural "Show %(counter)s empty categories"
+#~ msgstr[0] "%(counter)s leere Kategorie anzeigen"
+#~ msgstr[1] "%(counter)s leere Kategorien anzeigen"

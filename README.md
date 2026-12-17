@@ -43,16 +43,18 @@ with its virtual environment active.
 
 4. Restart Alliance Auth, the Celery workers and Celery beat, so that beat
    reads the new schedule.
-5. In the admin, section `eos_wrapped` > *Wrapped configuration*, choose the
-   alliance whose members get a review.
+5. Open `https://<your auth>/eos_wrapped/settings/` as a superuser and choose
+   the alliance whose members get a review and stand in the ranking.
 6. Give the permission `eos_wrapped | general | Can view their own yearly
    review` to the states or groups that should see the menu entry.
 7. Give `eos_wrapped | general | Can view the zKillboard and snapshot
-   status` to the admins: it adds *Status* to the app's navbar, with the
+   status` to the admins: it adds *Status* and *Settings* to the app's
+   navbar. *Status* has the
    zKillboard run, the characters up to date and missing, the last errors
    and when each month was built. The same permission allows starting both
-   jobs there by hand, opening and closing years, and looking at a year
-   before it is open.
+   jobs there by hand, looking at a year before it is open, and, under
+   *Settings*, choosing the alliance, opening and closing years and making
+   rankings public.
 
 Nothing shows until the first run below has finished.
 
@@ -142,7 +144,7 @@ on suspicion:
 
 ## Opening a year
 
-Only years active on the *Status* page (card *Years*) can be opened; 2026 is
+Only years active on the *Settings* page (card *Years*) can be opened; 2026 is
 active from the start. A new year starts inactive, and *Wrapped* in the menu
 keeps leading to the latest active one: press *Activate* when the new year
 should open. *Deactivate* closes a year again without deleting anything.
@@ -150,7 +152,7 @@ should open. *Deactivate* closes a year again without deleting anything.
 ## Public rankings
 
 The ranking names only players who shared their review. A category ticked on
-the *Status* page (card *Public rankings*) names everyone, in every year; the
+the *Settings* page (card *Public rankings*) names everyone, in every year; the
 reviews themselves stay private. Nothing is ticked at the start.
 
 ## Sharing the link

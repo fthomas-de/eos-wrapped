@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:23+0000\n"
+"POT-Creation-Date: 2026-12-17 10:44+0000\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,7 +11,7 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: auth_hooks.py:12 templates/eos_wrapped/base.html:6
-#: templates/eos_wrapped/base.html:35
+#: templates/eos_wrapped/base.html:39
 msgid "Wrapped"
 msgstr "Wrapped"
 
@@ -367,7 +367,7 @@ msgstr "Следопыт"
 msgid "Corridor Architect"
 msgstr "Архитектор коридоров"
 
-#: review.py:417 review.py:634
+#: review.py:417 review.py:650
 msgid "day"
 msgid_plural "days"
 msgstr[0] "день"
@@ -385,7 +385,7 @@ msgstr[2] "часов"
 msgid "Most active month"
 msgstr "Самый активный месяц"
 
-#: review.py:434 review.py:635
+#: review.py:434 review.py:651
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
@@ -408,7 +408,11 @@ msgstr "Рейтинг"
 msgid "Status"
 msgstr "Статус"
 
-#: templates/eos_wrapped/base.html:33
+#: templates/eos_wrapped/base.html:29
+msgid "Settings"
+msgstr "Настройки"
+
+#: templates/eos_wrapped/base.html:37
 #: templates/eos_wrapped/dashboard.story.html:7
 #: templates/eos_wrapped/dashboard.story.html:13
 #, python-format
@@ -417,25 +421,25 @@ msgstr "Мой Wrapped %(year)s"
 
 #: templates/eos_wrapped/dashboard.story.html:8
 #: templates/eos_wrapped/dashboard.story.html:14
-#: templates/eos_wrapped/review.html:46
+#: templates/eos_wrapped/review.html:55
 msgid "Play story"
 msgstr "Смотреть историю"
 
-#: templates/eos_wrapped/partials/scope.html:1
+#: templates/eos_wrapped/partials/scope.html:3
 msgid "Single character"
 msgstr "Один Character"
 
-#: templates/eos_wrapped/partials/scope.html:1
-msgid "Single"
-msgstr "Один"
+#: templates/eos_wrapped/partials/scope.html:3
+msgid "All characters together"
+msgstr "Все Characters вместе"
 
 #: templates/eos_wrapped/ranking.html:12
 msgid ""
-"All players count. Names are shown only for players who shared their review, "
-"in public categories for everyone."
+"All players of the alliance count. Names are shown only for players who "
+"shared their review, in public categories for everyone."
 msgstr ""
-"Учитываются все игроки. Имена показаны только у тех, кто поделился своим "
-"итогом года, а в открытых категориях — у всех."
+"Учитываются все игроки Alliance. Имена показаны только у тех, кто поделился "
+"своим итогом года, а в открытых категориях — у всех."
 
 #: templates/eos_wrapped/ranking.html:23
 msgid "Public"
@@ -453,93 +457,85 @@ msgstr "Вы"
 msgid "Nobody yet."
 msgstr "Пока никого."
 
-#: templates/eos_wrapped/review.html:28 templates/eos_wrapped/review.html:202
+#: templates/eos_wrapped/review.html:29 templates/eos_wrapped/review.html:201
 #, python-format
 msgid "%(main_name)s's year %(year)s"
 msgstr "%(year)s год: %(main_name)s"
 
-#: templates/eos_wrapped/review.html:52
+#: templates/eos_wrapped/review.html:49
 msgid "Hide empty categories"
 msgstr "Скрыть пустые категории"
 
-#: templates/eos_wrapped/review.html:55
-#, python-format
-msgid "Show %(counter)s empty category"
-msgid_plural "Show %(counter)s empty categories"
-msgstr[0] "Показать %(counter)s пустую категорию"
-msgstr[1] "Показать %(counter)s пустые категории"
-msgstr[2] "Показать %(counter)s пустых категорий"
+#: templates/eos_wrapped/review.html:63
+msgid "Stop sharing"
+msgstr "Скрыть"
 
 #: templates/eos_wrapped/review.html:64
 msgid "Shared"
 msgstr "Опубликовано"
 
-#: templates/eos_wrapped/review.html:65
-msgid "Stop sharing"
-msgstr "Скрыть"
+#: templates/eos_wrapped/review.html:66
+msgid "Share with everyone in Auth"
+msgstr "Показать всем в Auth"
 
 #: templates/eos_wrapped/review.html:67
 msgid "Only you can see this page"
 msgstr "Эту страницу видите только вы"
 
-#: templates/eos_wrapped/review.html:68
-msgid "Share with everyone in Auth"
-msgstr "Показать всем в Auth"
-
-#: templates/eos_wrapped/review.html:76
+#: templates/eos_wrapped/review.html:75
 msgid "There is no data for this year yet. The review is built every night."
 msgstr "За этот год данных пока нет. Итог года пересчитывается каждую ночь."
 
-#: templates/eos_wrapped/review.html:82 templates/eos_wrapped/review.html:209
+#: templates/eos_wrapped/review.html:81 templates/eos_wrapped/review.html:208
 msgid "Highlights"
 msgstr "Главное"
 
-#: templates/eos_wrapped/review.html:114
+#: templates/eos_wrapped/review.html:113
 #, python-format
 msgid "Since the end of %(since)s: there is no total from before %(year)s."
 msgstr "С конца %(since)s: итога до %(year)s года нет."
 
-#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:311
+#: templates/eos_wrapped/review.html:118 templates/eos_wrapped/review.html:310
 msgid "Favourite time"
 msgstr "Любимое время"
 
-#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:311
+#: templates/eos_wrapped/review.html:121 templates/eos_wrapped/review.html:310
 msgid "EVE time (UTC)"
 msgstr "Время EVE (UTC)"
 
-#: templates/eos_wrapped/review.html:128
+#: templates/eos_wrapped/review.html:127
 msgid "No price known, counted as 0 ISK:"
 msgstr "Цена неизвестна, учтено как 0 ISK:"
 
-#: templates/eos_wrapped/review.html:153
+#: templates/eos_wrapped/review.html:152
 msgid "Per character"
 msgstr "По Character"
 
-#: templates/eos_wrapped/review.html:159
+#: templates/eos_wrapped/review.html:158
 msgid "Character"
 msgstr "Character"
 
-#: templates/eos_wrapped/review.html:188
+#: templates/eos_wrapped/review.html:187
 msgid "Skip"
 msgstr "Пропустить"
 
-#: templates/eos_wrapped/review.html:231
+#: templates/eos_wrapped/review.html:230
 msgid "Quiz"
 msgstr "Викторина"
 
-#: templates/eos_wrapped/review.html:232
+#: templates/eos_wrapped/review.html:231
 msgid "Which ship was flown most often?"
 msgstr "На каком корабле летали чаще всего?"
 
-#: templates/eos_wrapped/review.html:243
+#: templates/eos_wrapped/review.html:242
 msgid "Correct!"
 msgstr "Верно!"
 
-#: templates/eos_wrapped/review.html:244
+#: templates/eos_wrapped/review.html:243
 msgid "Not quite!"
 msgstr "Не совсем!"
 
-#: templates/eos_wrapped/review.html:245
+#: templates/eos_wrapped/review.html:244
 #, python-format
 msgid "%(ship)s, on %(kills)s kill"
 msgid_plural "%(ship)s, on %(kills)s kills"
@@ -547,22 +543,97 @@ msgstr[0] "%(ship)s, %(kills)s килл"
 msgstr[1] "%(ship)s, %(kills)s килла"
 msgstr[2] "%(ship)s, %(kills)s киллов"
 
-#: templates/eos_wrapped/review.html:261 templates/eos_wrapped/review.html:335
+#: templates/eos_wrapped/review.html:260 templates/eos_wrapped/review.html:334
 #, python-format
 msgid "Place %(place)s of %(total)s"
 msgstr "Место %(place)s из %(total)s"
 
-#: templates/eos_wrapped/review.html:340
+#: templates/eos_wrapped/review.html:339
 msgid "Show the overview"
 msgstr "Показать обзор"
 
-#: templates/eos_wrapped/review.html:346
+#: templates/eos_wrapped/review.html:345
 msgid "Previous"
 msgstr "Назад"
 
-#: templates/eos_wrapped/review.html:350
+#: templates/eos_wrapped/review.html:349
 msgid "Next"
 msgstr "Далее"
+
+#: templates/eos_wrapped/settings.html:10
+msgid "Alliance"
+msgstr "Alliance"
+
+#: templates/eos_wrapped/settings.html:11
+#: templates/eos_wrapped/settings.html:73
+msgid "Save"
+msgstr "Сохранить"
+
+#: templates/eos_wrapped/settings.html:20
+msgid ""
+"Only players with at least one character in this alliance get a review and "
+"stand in the ranking; then all their characters count."
+msgstr ""
+"Итог года и место в рейтинге получают только игроки, у которых есть хотя бы "
+"один Character в этой Alliance; тогда учитываются все их Characters."
+
+#: templates/eos_wrapped/settings.html:21
+msgid ""
+"After a change, players of the new alliance are complete only after a "
+"zKillboard run and a rebuild on the Status page. The rebuild removes "
+"everyone who is not in the new alliance."
+msgstr ""
+"После смены данные игроков новой Alliance будут полными только после запуска "
+"zKillboard и пересоздания на странице «Статус». Пересоздание удаляет всех, "
+"кто не состоит в новой Alliance."
+
+#: templates/eos_wrapped/settings.html:28
+msgid "Years"
+msgstr "Годы"
+
+#: templates/eos_wrapped/settings.html:33
+msgid "Year"
+msgstr "Год"
+
+#: templates/eos_wrapped/settings.html:34
+msgid "Months built"
+msgstr "Построено месяцев"
+
+#: templates/eos_wrapped/settings.html:35
+msgid "Access"
+msgstr "Доступ"
+
+#: templates/eos_wrapped/settings.html:46
+msgid "Active"
+msgstr "Активен"
+
+#: templates/eos_wrapped/settings.html:48
+msgid "Inactive"
+msgstr "Неактивен"
+
+#: templates/eos_wrapped/settings.html:55
+msgid "Deactivate"
+msgstr "Деактивировать"
+
+#: templates/eos_wrapped/settings.html:55
+msgid "Activate"
+msgstr "Активировать"
+
+#: templates/eos_wrapped/settings.html:63
+msgid "An inactive year opens only for those who can see this page."
+msgstr "Неактивный год могут открыть только те, кому доступна эта страница."
+
+#: templates/eos_wrapped/settings.html:72
+msgid "Public rankings"
+msgstr "Открытые рейтинги"
+
+#: templates/eos_wrapped/settings.html:91
+msgid ""
+"A public category lists every player by name, in every year, whether they "
+"shared their review or not. The reviews themselves stay private."
+msgstr ""
+"В открытой категории указаны имена всех игроков, за все годы, независимо от "
+"того, поделились ли они своим итогом года. Сами итоги остаются закрытыми."
 
 #: templates/eos_wrapped/status.html:17
 msgid "zKillboard"
@@ -622,7 +693,7 @@ msgstr "Начат"
 msgid "Characters up to date"
 msgstr "Актуальные Characters"
 
-#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:206
+#: templates/eos_wrapped/status.html:70 templates/eos_wrapped/status.html:164
 msgid "Characters missing"
 msgstr "Отсутствующие Characters"
 
@@ -660,8 +731,8 @@ msgstr "Актуальные: получены после начала посл�
 msgid "Snapshots"
 msgstr "Снимки"
 
-#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:266
-#: templates/eos_wrapped/status.html:274
+#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:197
+#: templates/eos_wrapped/status.html:205
 #, python-format
 msgid "Rebuild %(year)s"
 msgstr "Пересоздать %(year)s"
@@ -729,79 +800,27 @@ msgstr ""
 "Character. Текущий и предыдущий месяцы пересоздаются каждую ночь."
 
 #: templates/eos_wrapped/status.html:140
-msgid "Years"
-msgstr "Годы"
-
-#: templates/eos_wrapped/status.html:145
-msgid "Year"
-msgstr "Год"
-
-#: templates/eos_wrapped/status.html:146
-msgid "Months built"
-msgstr "Построено месяцев"
-
-#: templates/eos_wrapped/status.html:147
-msgid "Access"
-msgstr "Доступ"
-
-#: templates/eos_wrapped/status.html:158
-msgid "Active"
-msgstr "Активен"
-
-#: templates/eos_wrapped/status.html:160
-msgid "Inactive"
-msgstr "Неактивен"
-
-#: templates/eos_wrapped/status.html:167
-msgid "Deactivate"
-msgstr "Деактивировать"
-
-#: templates/eos_wrapped/status.html:167
-msgid "Activate"
-msgstr "Активировать"
-
-#: templates/eos_wrapped/status.html:175
-msgid "An inactive year opens only for those who can see this page."
-msgstr "Неактивный год могут открыть только те, кому доступна эта страница."
-
-#: templates/eos_wrapped/status.html:182
 msgid "Last errors"
 msgstr "Последние ошибки"
 
-#: templates/eos_wrapped/status.html:197 templates/eos_wrapped/status.html:227
+#: templates/eos_wrapped/status.html:155 templates/eos_wrapped/status.html:185
 msgid "None."
 msgstr "Нет."
 
-#: templates/eos_wrapped/status.html:210
+#: templates/eos_wrapped/status.html:168
 msgid "Fetch missing"
 msgstr "Загрузить отсутствующие"
 
-#: templates/eos_wrapped/status.html:223
+#: templates/eos_wrapped/status.html:181
 #, python-format
 msgid "The first %(count)s only."
 msgstr "Показаны только первые %(count)s."
 
-#: templates/eos_wrapped/status.html:238
-msgid "Public rankings"
-msgstr "Открытые рейтинги"
-
-#: templates/eos_wrapped/status.html:239
-msgid "Save"
-msgstr "Сохранить"
-
-#: templates/eos_wrapped/status.html:257
-msgid ""
-"A public category lists every player by name, in every year, whether they "
-"shared their review or not. The reviews themselves stay private."
-msgstr ""
-"В открытой категории указаны имена всех игроков, за все годы, независимо от "
-"того, поделились ли они своим итогом года. Сами итоги остаются закрытыми."
-
-#: templates/eos_wrapped/status.html:267 templates/eos_wrapped/status.html:273
+#: templates/eos_wrapped/status.html:198 templates/eos_wrapped/status.html:204
 msgid "Cancel"
 msgstr "Отмена"
 
-#: templates/eos_wrapped/status.html:270
+#: templates/eos_wrapped/status.html:201
 msgid ""
 "Every month listed is built again and overwritten, closed ones too. Players "
 "who have left the alliance since, and wallet entries corptools has purged "
@@ -811,40 +830,54 @@ msgstr ""
 "Игроки, покинувшие с тех пор Alliance, и записи кошелька, удалённые с тех "
 "пор corptools, пропадут из них навсегда."
 
-#: views.py:81
+#: views.py:82
 msgid "No year is active at the moment."
 msgstr "Сейчас нет активных годов."
 
-#: views.py:197
+#: views.py:189
 msgid "This job is already running."
 msgstr "Это задание уже выполняется."
 
-#: views.py:202
+#: views.py:194
 msgid "The job could not be started: the task queue does not answer."
 msgstr "Не удалось запустить задание: очередь заданий не отвечает."
 
-#: views.py:204
+#: views.py:196
 msgid "The job is queued. Reload this page to follow it."
 msgstr "Задание поставлено в очередь. Обновите страницу, чтобы следить за ним."
 
-#: views.py:216
+#: views.py:228
+msgid "The alliance is saved."
+msgstr "Alliance сохранена."
+
+#: views.py:240
 #, python-format
 msgid "%(year)s is closed."
 msgstr "%(year)s год закрыт."
 
-#: views.py:219
+#: views.py:243
 #, python-format
 msgid "%(year)s is open to everyone with access to Wrapped."
 msgstr "%(year)s год открыт для всех, у кого есть доступ к Wrapped."
 
-#: views.py:230
+#: views.py:254
 msgid "The public rankings are saved."
 msgstr "Открытые рейтинги сохранены."
 
-#: views.py:240
+#: views.py:264
 msgid "Your review is private again."
 msgstr "Ваш итог года снова виден только вам."
 
-#: views.py:243
+#: views.py:267
 msgid "Your review is shared with everyone in Auth."
 msgstr "Ваш итог года виден всем в Auth."
+
+#~ msgid "Single"
+#~ msgstr "Один"
+
+#, python-format
+#~ msgid "Show %(counter)s empty category"
+#~ msgid_plural "Show %(counter)s empty categories"
+#~ msgstr[0] "Показать %(counter)s пустую категорию"
+#~ msgstr[1] "Показать %(counter)s пустые категории"
+#~ msgstr[2] "Показать %(counter)s пустых категорий"

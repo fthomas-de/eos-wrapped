@@ -1,1 +1,3 @@
-{% load i18n %}{% if single %}<span class="badge text-bg-light" title="{% translate "Single character" %}">{% translate "Single" %}</span>{% endif %}
+{% load i18n %}
+{# tabindex: the text opens by keyboard and by tap too #}
+{% if single %}<span role="img" tabindex="0" data-bs-toggle="tooltip" title="{% translate "Single character" %}"><i class="fa-solid fa-user" aria-hidden="true"></i></span>{% elif combined %}<span role="img" tabindex="0" data-bs-toggle="tooltip" title="{% translate "All characters together" %}"><i class="fa-solid fa-users" aria-hidden="true"></i></span>{% endif %}

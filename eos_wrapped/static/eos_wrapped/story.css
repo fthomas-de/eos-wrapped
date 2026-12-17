@@ -111,12 +111,6 @@
     text-transform: uppercase;
 }
 
-.eos-wrapped-story .badge {
-    letter-spacing: normal;
-    text-transform: none;
-    vertical-align: middle;
-}
-
 .eos-wrapped-story-title {
     margin: 0;
     font-size: clamp(2rem, 7vw, 5rem);

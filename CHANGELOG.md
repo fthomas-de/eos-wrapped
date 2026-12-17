@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.36] - 2026-12-17
+
+### Added
+
+- A page *Settings* in the navbar, for the permission `view_status`. *Years*
+  and *Public rankings* moved there from the Status page, which keeps what runs:
+  jobs, months, errors. The alliance is chosen there too, so its entry in the
+  admin is gone: one setting, one place.
+- "Ansiblex jumps" in the ranking shows the fees paid in brackets. They appear
+  once the ranking is renewed, by the next snapshot build.
+
+### Changed
+
+- The ranking lists only players with at least one character in the alliance
+  now. Whoever had left since stayed in it until the closed months were built
+  again. It is checked on every view; the places move up, also in the story, and
+  a kill no longer counts them in its "+N".
+- An icon with a tooltip instead of the tag "Single": one figure for the value
+  of one character, in the ranking also several figures for all characters
+  together. The tooltip opens by keyboard and tap too.
+
 ## [0.0.35] - 2026-12-17
 
 ### Changed

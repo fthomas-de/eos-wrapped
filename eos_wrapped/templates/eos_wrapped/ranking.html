@@ -5,11 +5,11 @@
 {% load sri %}
 
 {% block extra_javascript %}
-    {% sri_static 'eos_wrapped/ranking.js' %}
+    {% sri_static 'eos_wrapped/tooltips.js' %}
 {% endblock %}
 
 {% block details %}
-    <p class="text-body-secondary">{% translate "All players count. Names are shown only for players who shared their review, in public categories for everyone." %}</p>
+    <p class="text-body-secondary">{% translate "All players of the alliance count. Names are shown only for players who shared their review, in public categories for everyone." %}</p>
     <p>
         {% for title, colour, cards in themes %}
             <span class="badge text-bg-{{ colour }}">{{ title }}</span>
@@ -20,7 +20,7 @@
             {% for label, icon, rows, public, single in cards %}
                 <div class="col">
                     <div class="card h-100">
-                        <div class="card-header text-bg-{{ colour }}"><i class="fa-solid fa-{{ icon }} fa-fw me-1" aria-hidden="true"></i><span class="visually-hidden">{{ title }}: </span>{{ label }} {% include "eos_wrapped/partials/scope.html" %}{% if public %} <span class="badge text-bg-light">{% translate "Public" %}</span>{% endif %}</div>
+                        <div class="card-header text-bg-{{ colour }}"><i class="fa-solid fa-{{ icon }} fa-fw me-1" aria-hidden="true"></i><span class="visually-hidden">{{ title }}: </span>{{ label }} {% include "eos_wrapped/partials/scope.html" with combined=True %}{% if public %} <span class="badge text-bg-light">{% translate "Public" %}</span>{% endif %}</div>
                         <div class="card-body">
                             {% if rows %}
                                 <table class="table table-sm mb-0">
