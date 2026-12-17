@@ -5,7 +5,6 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from typing import NamedTuple
 
-from corptools.models import TypePrice
 from eve_sde.models import ItemType
 
 from allianceauth.eveonline.models import EveCharacter
@@ -16,7 +15,7 @@ from django.utils.dates import MONTHS, MONTHS_3, WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
-from eos_wrapped.models import PublicRanking, Share, Stat, ZkillKill
+from eos_wrapped.models import OrePrice, PublicRanking, Share, Stat, ZkillKill
 
 ISK, M3, SP, COUNT = "ISK", "m³", "SP", ""
 TOP = 5
@@ -95,7 +94,7 @@ CARDS = (
         _("Trade"),
         (
             Figure(_("Sold"), "isk_earned", ISK, "market_transaction"),
-            Figure(_("Bought"), "isk_spent", ISK, "market_transaction"),
+            Figure(_("Bought"), "market_bought", ISK),
             Figure(_("Sales tax"), "isk_spent", ISK, "transaction_tax"),
             Figure(_("Broker fees"), "isk_spent", ISK, "brokers_fee"),
         ),
@@ -182,7 +181,7 @@ RANKINGS = {
     "manufacturing": Figure(_("Spent on manufacturing"), "isk_spent", ISK, "manufacturing"),
     "reaction": Figure(_("Spent on reactions"), "isk_spent", ISK, "reaction"),
     "trade_sold": Figure(_("Sold"), "isk_earned", ISK, "market_transaction"),
-    "trade_bought": Figure(_("Bought"), "isk_spent", ISK, "market_transaction"),
+    "trade_bought": Figure(_("Bought"), "market_bought", ISK),
     "missions": Figure(_("Missions"), "missions", COUNT),
     "daily_goals": Figure(_("Daily goals"), "daily_goals", COUNT),
     "ansiblex_jumps": Figure(_("Ansiblex jumps"), "ansiblex_jumps", COUNT),
@@ -320,7 +319,7 @@ def year_sums(stats, year, by):
 def add_mining(sums):
     """Values the mined quantities at today's price and in m³."""
     ids = {item_id for metrics in sums.values() for item_id, _ in metrics["mining"]}
-    prices = dict(TypePrice.objects.filter(item_id__in=ids).values_list("item_id", "price"))
+    prices = dict(OrePrice.objects.filter(type_id__in=ids).values_list("type_id", "price"))
     volumes = dict(ItemType.objects.filter(pk__in=ids).values_list("pk", "volume"))
     unpriced = set()
     for metrics in sums.values():

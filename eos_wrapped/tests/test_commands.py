@@ -10,6 +10,7 @@ from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY
 
 
 # no database here
+@mock.patch("eos_wrapped.snapshot.update_ore_prices", new=mock.Mock())
 @mock.patch("eos_wrapped.snapshot.cache_ranking", new=mock.Mock())
 @mock.patch("eos_wrapped.snapshot.build_month", return_value=7)
 # the lock lives in the cache, which is the dev instance's Redis

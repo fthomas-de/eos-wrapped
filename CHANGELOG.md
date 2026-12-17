@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.34] - 2026-12-17
+
+### Fixed
+
+- The mining value was 0 ISK for everyone, so its ranking card stayed empty:
+  it read corptools' price table, whose update covers minerals, never ores.
+  Every snapshot build now fetches the Jita buy price of each ore mined from
+  market.fuzzwork.co.uk into a table of our own (`OrePrice`, migration 0009),
+  before the ranking is renewed. When that fails, or nobody in Jita buys the
+  ore, the last price stays; an ore that never had one is listed as such.
+- "Bought" and the biggest purchase were empty: they read `market_transaction`,
+  which holds sales only. Purchases are booked as `market_escrow`. Counted are
+  those with the item corptools found for them; the others may be the ISK an
+  open buy order holds. So the sum is rather too low than too high.
+- ISK earned counted escrow that came back as income (3.0 trillion ISK in 2026
+  on production). It no longer does.
+
+All but the mining value need *Rebuild <year>* once; the Status page asks for it.
+
 ## [0.0.33] - 2026-12-17
 
 ### Added

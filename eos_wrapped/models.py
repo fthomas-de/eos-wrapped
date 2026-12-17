@@ -67,7 +67,7 @@ class Stat(models.Model):
 
 # add one whenever build_month() stores something else than before: the Status page
 # then asks for a rebuild. Not for changes to the pages alone
-SNAPSHOT_FORMAT = 1
+SNAPSHOT_FORMAT = 2
 
 
 class SnapshotMonth(models.Model):
@@ -89,6 +89,16 @@ class SnapshotMonth(models.Model):
     @property
     def outdated(self):
         return self.format < SNAPSHOT_FORMAT
+
+
+class OrePrice(models.Model):
+    """The last known Jita buy price of an ore; corptools has no ore prices, and its tables are only ever read."""
+
+    type_id = models.PositiveIntegerField(primary_key=True)
+    price = models.DecimalField(max_digits=20, decimal_places=2)
+
+    class Meta:
+        default_permissions = ()
 
 
 class ActiveYear(models.Model):

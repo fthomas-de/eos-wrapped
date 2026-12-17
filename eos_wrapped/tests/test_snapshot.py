@@ -1,6 +1,9 @@
 import itertools
 from datetime import date, datetime, timezone
+from decimal import Decimal
 from unittest import mock
+
+import requests
 
 from allianceauth.authentication.models import CharacterOwnership
 from allianceauth.eveonline.models import EveAllianceInfo, EveCharacter
@@ -20,8 +23,8 @@ from eve_sde.models import ItemCategory, ItemGroup, ItemType, SolarSystem
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
-from eos_wrapped.models import SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
-from eos_wrapped.snapshot import build_month
+from eos_wrapped.models import OrePrice, SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
+from eos_wrapped.snapshot import build_month, update_ore_prices
 
 ALLIANCE_ID = 99000001
 OTHER_ALLIANCE_ID = 99000002
@@ -630,8 +633,10 @@ class MarketTest(SnapshotTestCase):
         alt = create_character(self.user, 2, OTHER_ALLIANCE_ID)
         self.trade(self.main, 500, "5x Tritanium @ 100.00 ISK")
         self.trade(self.main, 2000, "1x Rifter @ 2,000.00 ISK")
-        self.trade(self.main, -300, "3x Pyerite @ 100.00 ISK")
-        self.trade(self.main, -700)
+        self.trade(self.main, -300, "3x Pyerite @ 100.00 ISK", ref_type="market_escrow")
+        self.trade(self.main, -400, "4x Mexallon @ 100.00 ISK", ref_type="market_escrow")
+        # may be the ISK of an open buy order
+        self.trade(self.main, -700, "", ref_type="market_escrow")
         self.trade(alt, 800, "")
         # not a single trade, or not in the month
         self.trade(self.main, 9999, "", ref_type="player_donation")
@@ -641,7 +646,54 @@ class MarketTest(SnapshotTestCase):
         build_month(2026, 5)
 
         self.assertEqual(stats("market_biggest_sale"), [("pilot", 1, "Rifter", 2000), ("pilot", 2, "", 800)])
-        self.assertEqual(stats("market_biggest_buy"), [("pilot", 1, "", 700)])
+        self.assertEqual(stats("market_biggest_buy"), [("pilot", 1, "Mexallon", 400)])
+        self.assertEqual(stats("market_bought"), [("pilot", 1, "", 700)])
+
+    def test_escrow_coming_back_is_neither_income_nor_a_purchase(self):
+        self.trade(self.main, 600, "", ref_type="market_escrow")
+        self.trade(self.main, -900, "", ref_type="market_escrow")
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats(), [])
+        self.assertEqual(stats("market_bought"), [])
+        self.assertEqual(stats("isk_spent"), [("pilot", 1, "market_escrow", 900)])
+
+
+@mock.patch("eos_wrapped.snapshot.requests.get")
+class OrePriceTest(TestCase):
+    def setUp(self):
+        user = User.objects.create_user("miner")
+        for item_id in (1230, 16266):
+            for month in (4, 5):
+                Stat.objects.create(
+                    user=user, year=2026, month=month, character_id=1, metric="mining", item_id=item_id, value=1
+                )
+        OrePrice.objects.create(type_id=16266, price=7)
+
+    def prices(self):
+        return dict(OrePrice.objects.values_list("type_id", "price"))
+
+    def test_stores_the_jita_price_of_every_ore_mined_and_keeps_the_last_one_without_buyers(self, get):
+        get.return_value.json.return_value = {
+            "1230": {"buy": {"weightedAverage": "9.68"}},
+            "16266": {"buy": {"weightedAverage": "0"}},
+        }
+        update_ore_prices()
+        self.assertEqual(get.call_args.kwargs["params"]["types"], "1230,16266")
+        self.assertEqual(self.prices(), {1230: Decimal("9.68"), 16266: 7})
+
+    def test_a_failure_keeps_the_prices_and_does_not_stop_the_build(self, get):
+        for answer in (requests.ConnectionError("down"), mock.Mock(**{"json.return_value": {"error": "no"}})):
+            get.side_effect = [answer]
+            with self.assertLogs("extensions.eos_wrapped.snapshot", "WARNING"):
+                update_ore_prices()
+            self.assertEqual(self.prices(), {16266: 7})
+
+    def test_asks_for_nothing_before_anyone_mined(self, get):
+        Stat.objects.all().delete()
+        update_ore_prices()
+        get.assert_not_called()
 
 
 class SnapshotMonthTest(SnapshotTestCase):

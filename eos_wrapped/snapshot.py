@@ -2,6 +2,7 @@ import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
+import requests
 from corptools.models import (
     CharacterAudit,
     CharacterBountyStat,
@@ -23,7 +24,7 @@ from django.db.models.functions import TruncDate, TruncHour
 from allianceauth.eveonline.models import EveCharacter
 from allianceauth.services.hooks import get_extension_logger
 
-from eos_wrapped.models import SNAPSHOT_FORMAT, SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
+from eos_wrapped.models import SNAPSHOT_FORMAT, OrePrice, SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
 from eos_wrapped.review import cache_ranking
 
 logger = get_extension_logger(__name__)
@@ -33,12 +34,20 @@ logger = get_extension_logger(__name__)
 SNAPSHOT_LOCK_KEY = "eos_wrapped-build_snapshot"
 SNAPSHOT_LOCK_TIMEOUT = 60 * 60
 
+# the source of corptools' own prices; 60003760 = Jita 4-4
+PRICES_URL = "https://market.fuzzwork.co.uk/aggregates/"
+JITA = 60003760
+
 SHIP_CATEGORY_ID = 6
 # capsule, shuttle, corvette: ships to the SDE, but lost in passing, they would lead every list of losses
 THROWAWAY_GROUP_IDS = (29, 31, 237)
 
 # transfers, also between alts, would count the same ISK twice
 TRANSFER_REF_TYPES = ("player_donation", "corporation_account_withdrawal", "gm_cash_transfer")
+
+# the journal books purchases as market_escrow, never as market_transaction. Entries without
+# the item corptools matched from ESI's transactions may be the ISK an open buy order holds
+PURCHASE = Q(ref_type="market_escrow", amount__lt=0, reason__contains=" @ ")
 
 # net payout per category; several ref_types may feed one metric
 ISK_CATEGORIES = {
@@ -105,6 +114,7 @@ def journal_stats(users, start, end):
             earned=Sum("amount", filter=Q(amount__gt=0)),
             spent=Sum("amount", filter=Q(amount__lt=0)),
             net=Sum("amount"),
+            bought=Sum("amount", filter=PURCHASE),
             count=Count("pk"),
         )
     )
@@ -112,10 +122,13 @@ def journal_stats(users, start, end):
     for row in rows:
         character = (row[USER_ID], row[CHARACTER_ID], row[CHARACTER_NAME])
         ref_type = row["ref_type"]
-        if row["earned"]:
+        # escrow coming back from a buy order is no income
+        if row["earned"] and ref_type != "market_escrow":
             yield stat(character, "isk_earned", row["earned"], ref_type)
         if row["spent"]:
             yield stat(character, "isk_spent", -row["spent"], ref_type)
+        if row["bought"]:
+            yield stat(character, "market_bought", -row["bought"])
         if ref_type in COUNTED:
             yield stat(character, COUNTED[ref_type], row["count"])
         if ref_type in ISK_CATEGORIES:
@@ -418,15 +431,15 @@ def market_stats(users, start, end):
     """The largest single sale and purchase per character.
 
     The journal has no item: corptools writes it into the reason of the
-    market transactions it matched with ESI's transaction list, the others
-    stay without one.
+    entries it matched with ESI's transaction list. A sale without one
+    counts too, a purchase does not (PURCHASE).
     """
-    trades = CharacterWalletJournalEntry.objects.filter(
-        character=OuterRef("pk"), ref_type="market_transaction", date__gte=start, date__lt=end
+    entries = CharacterWalletJournalEntry.objects.filter(
+        character=OuterRef("pk"), date__gte=start, date__lt=end
     )
     # pk settles a tie, so amount and reason come from the same entry
-    sale = trades.filter(amount__gt=0).order_by("-amount", "pk")
-    purchase = trades.filter(amount__lt=0).order_by("amount", "pk")
+    sale = entries.filter(ref_type="market_transaction", amount__gt=0).order_by("-amount", "pk")
+    purchase = entries.filter(PURCHASE).order_by("amount", "pk")
     rows = (
         CharacterAudit.objects.filter(character__character_ownership__user__in=users)
         .annotate(
@@ -515,6 +528,26 @@ def year_months(year, today):
     return [month for month in months if month <= (today.year, today.month)]
 
 
+def update_ore_prices():
+    """Store the Jita buy price of every ore mined."""
+    type_ids = set(Stat.objects.filter(metric="mining").values_list("item_id", flat=True))
+    if not type_ids:
+        return
+    try:
+        response = requests.get(
+            PRICES_URL, params={"station": JITA, "types": ",".join(map(str, sorted(type_ids)))}, timeout=(5, 30)
+        )
+        response.raise_for_status()
+        prices = {int(type_id): float(item["buy"]["weightedAverage"]) for type_id, item in response.json().items()}
+    except (requests.RequestException, AttributeError, KeyError, TypeError, ValueError) as error:
+        logger.warning("eos_wrapped: ore prices not updated: %s", error)
+        return
+    for type_id in type_ids:
+        # 0: no buy order right now, so the last price stays
+        if price := prices.get(type_id):
+            OrePrice.objects.update_or_create(type_id=type_id, defaults={"price": price})
+
+
 def build_months(months):
     """Build month after month, yielding (year, month, count); nothing while another build runs."""
     if not cache.add(SNAPSHOT_LOCK_KEY, "lock", SNAPSHOT_LOCK_TIMEOUT):
@@ -526,6 +559,7 @@ def build_months(months):
             count = build_month(year, month)
             logger.info("eos_wrapped: %s-%02d rebuilt, %s stats", year, month, count)
             yield year, month, count
+        update_ore_prices()
         for year in {year for year, _month in months}:
             cache_ranking(year)
     finally:

@@ -86,8 +86,13 @@ section.
 - Ratting: net payout to the character from the character journal
   (`bounty_prizes`, `ess_escrow_transfer`), plus the favourite NPC from
   `CharacterBountyStat`.
-- Trade: character journal `market_transaction`, not market orders - orders
-  have no fill date.
+- Trade: character journal, not market orders - orders have no fill date.
+  Sales are `market_transaction` (positive only), purchases `market_escrow`
+  (2026-12-17, production: 1.19 million `market_transaction` in 2026, none
+  negative). Only purchases with the item in `reason` count: of 72.9 trillion
+  ISK booked out, 47.1 have one; the rest averages 250 million an entry
+  against 45 and may be held by open buy orders. Escrow coming back (3.0
+  trillion, never with an item) is not ISK earned; ISK spent keeps all of it.
 - Extra categories in version 1: daily goals, missions, Ansiblex jumps,
   favourite NPC.
 - PvP from zKillboard in version 1, including favourite weapon and ship.
@@ -122,15 +127,20 @@ section.
   11 of 623 gates have one there, half of all jumps in 2026; the rest is
   shown as *Other Ansiblexes*. No ESI lookup for the unknown gates.
 - ISK spent: negative amounts per ref_type, transfers left out as for ISK
-  earned; trade shows sold (`isk_earned`) and bought (`isk_spent`)
-  `market_transaction`, Ansiblex its fees from `isk_spent`.
+  earned; trade shows sold (`isk_earned`, `market_transaction`) and bought
+  (`market_bought`), Ansiblex its fees from `isk_spent`.
 - Market taxes: amounts only, from `isk_spent` (`transaction_tax` = sales
   tax, `brokers_fee` = fee for placing and changing an order). No counts:
   a broker's fee is charged on every order change, so a count measures
   order fiddling, not trade.
 - Mining: the snapshot stores the quantity per ore type, not ISK; the page
-  values it at the current `TypePrice` and turns it into m³ with the
-  type's volume - the review follows today's prices.
+  values it at the current `OrePrice` and turns it into m³ with the
+  type's volume - the review follows today's prices. corptools fetches no
+  ore prices, and its `update_prices_for_types` fails in 3.5.0, so every
+  build fetches those of the ores mined (Jita buy from Fuzzwork) into our
+  own table.
+- Tables of other apps are never written to, in code or by hand; what is
+  missing there gets a table of our own (user, 2026-12-17).
 - Industry (month by `end_date`, cancelled and reverted jobs left out):
   jobs and runs per activity, and runs per product of manufacturing and
   reactions (activity 1, 9, 11).
@@ -165,11 +175,11 @@ section.
     per player, with the type lost most often. Without capsules, shuttles,
     corvettes, structures and deployables; a type the SDE does not know
     does not count.
-  - Biggest purchase and sale: the largest single `market_transaction`
-    entry per character (quantity × price, as booked). The item comes from
+  - Biggest purchase and sale: the largest single purchase or sale (see
+    Trade) per character (quantity × price, as booked). The item comes from
     the text corptools writes into the entry's reason
     ("<quantity>x <item> @ <price> ISK") when it matched ESI's
-    transactions; without it only the amount shows.
+    transactions; a sale without it shows only the amount.
   - Ratting records (2026-12-14), each with its day (item_id = day of the
     month), a tie keeps the earlier day:
     - Most NPCs in a day: `CharacterBountyStat` kills per day (EVE time),

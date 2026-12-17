@@ -65,6 +65,8 @@ is the reference, not the dev database.
 - Address rows by explicit id lists, and write the previous values out first.
 - Foreign apps (Alliance Auth, corptools, ...): read their models, never
   change their schema or their rows beyond what a seed of our own created.
+  The app's code never writes to their tables at all, not through their
+  tasks either: data missing there gets a model of our own.
 
 ## Data
 

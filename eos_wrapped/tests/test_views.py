@@ -5,7 +5,6 @@ from datetime import timezone as dt_timezone
 from decimal import Decimal
 from unittest import mock
 
-from corptools.models import TypePrice
 from eve_sde.models import ItemGroup, ItemType
 from kombu.exceptions import OperationalError
 from django.contrib.auth.models import Permission
@@ -20,6 +19,7 @@ from eos_wrapped import review as reviews
 from eos_wrapped.models import (
     SNAPSHOT_FORMAT,
     ActiveYear,
+    OrePrice,
     PublicRanking,
     Share,
     SnapshotMonth,
@@ -233,7 +233,7 @@ class FigureTest(ReviewTestCase):
     def test_mining_at_todays_price_and_volume(self):
         ItemType.objects.create(id=1230, name="Veldspar", volume=0.1)
         ItemType.objects.create(id=1228, name="Scordite", volume=0.15)
-        TypePrice.objects.create(item_id=1230, price=Decimal("12.5"))
+        OrePrice.objects.create(type_id=1230, price=Decimal("12.5"))
         add_stat(self.user, "mining", 1000, item_id=1230, item_name="Veldspar")
         add_stat(self.user, "mining", 1000, month=6, item_id=1230, item_name="Veldspar")
         add_stat(self.user, "mining", 200, item_id=1228, item_name="Scordite")
@@ -258,10 +258,11 @@ class FigureTest(ReviewTestCase):
         self.assertEqual(figures(page, "skills"), [500])
         self.assertEqual(page["skills_since"], date(2026, 3, 1))
 
-    def test_trade_reads_one_ref_type(self):
+    def test_trade_reads_sales_and_purchases(self):
         add_stat(self.user, "isk_earned", 300, item_name="market_transaction")
         add_stat(self.user, "isk_earned", 50, item_name="bounty_prizes")
-        self.assertEqual(figures(reviews.page(self.user, 2026, own=True), "trade")[0], 300)
+        add_stat(self.user, "market_bought", 200)
+        self.assertEqual(figures(reviews.page(self.user, 2026, own=True), "trade")[:2], [300, 200])
 
     def test_favourite_time_is_the_largest_slot(self):
         # Tuesday 01:00 (24 + 1) beats Monday 00:00
@@ -404,7 +405,7 @@ class RankingTest(ReviewTestCase):
             (16, "isk_spent", "reaction"),
             (32, "isk_spent", "industry_job_tax"),
             (64, "isk_earned", "market_transaction"),
-            (128, "isk_spent", "market_transaction"),
+            (128, "market_bought", ""),
         ):
             add_stat(self.user, metric, value, item_name=ref_type)
         add_stat(self.user, "ansiblex_jumps", 256)
