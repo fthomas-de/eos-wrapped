@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.41] - 2026-12-17
+
+### Changed
+
+- Industry is split into manufacturing, reactions, and research and copying
+  (with invention), each with a card and a slide of its own on the review and a
+  ranking by runs. One number for all of them said little: many runs of a copy
+  or a reaction hid what somebody builds. Manufacturing and reactions each name
+  their own most frequent product, in the ranking with its own runs ("Top:
+  Merlin (700 runs)"): next to the number of all runs, the bare name read as if
+  they were all of that product. The new categories earn the pilot titles
+  "Cloudwright" (reactions) and "Research Assistant" (research and copying).
+  **Needs *Rebuild <year>* once** (`SNAPSHOT_FORMAT` 4): until then these cards
+  show no runs, jobs or products. *Industry runs* is gone as a category: where
+  it was ticked under *Public rankings*, tick the new ones.
+
 ## [0.0.40] - 2026-12-17
 
 ### Added

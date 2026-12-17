@@ -301,8 +301,20 @@ class IndustryTest(SnapshotTestCase):
 
         build_month(2026, 5)
 
-        self.assertEqual(self.values("industry_jobs"), [(1, "", 2), (8, "", 1)])
-        self.assertEqual(self.values("industry_runs"), [(1, "", 15), (8, "", 3)])
+        self.assertEqual(self.values("manufacturing_jobs"), [(1, "", 2)])
+        self.assertEqual(self.values("manufacturing_runs"), [(1, "", 15)])
+        self.assertEqual(self.values("science_jobs"), [(8, "", 1)])
+        self.assertEqual(self.values("science_runs"), [(8, "", 3)])
+
+    def test_both_activity_ids_of_reactions_count_as_reactions(self):
+        self.job(9, 4)
+        self.job(11, 2)
+
+        build_month(2026, 5)
+
+        self.assertEqual(self.values("reaction_jobs"), [(9, "", 1), (11, "", 1)])
+        self.assertEqual(self.values("reaction_runs"), [(9, "", 4), (11, "", 2)])
+        self.assertEqual(self.values("manufacturing_runs") + self.values("science_runs"), [])
 
     def test_runs_per_product_of_manufacturing_and_reactions_only(self):
         self.job(1, 10, 34)
@@ -312,7 +324,9 @@ class IndustryTest(SnapshotTestCase):
 
         build_month(2026, 5)
 
-        self.assertEqual(self.values("industry_products"), [(34, "Type 34", 15), (16670, "Type 16670", 2)])
+        self.assertEqual(self.values("manufacturing_products"), [(34, "Type 34", 15)])
+        self.assertEqual(self.values("reaction_products"), [(16670, "Type 16670", 2)])
+        self.assertFalse(Stat.objects.filter(metric="science_products").exists())
 
 
 class ContractTest(SnapshotTestCase):

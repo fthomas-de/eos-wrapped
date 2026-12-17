@@ -80,15 +80,31 @@ CARDS = (
     ),
     Card("skills", _("Skills"), (Figure(_("Skill points gained"), "skill_gain", SP),)),
     Card(
-        "industry",
-        _("Industry"),
+        "manufacturing",
+        _("Manufacturing"),
         (
-            Figure(_("Jobs"), "industry_jobs", COUNT),
-            Figure(_("Runs"), "industry_runs", COUNT),
+            Figure(_("Runs"), "manufacturing_runs", COUNT),
+            Figure(_("Jobs"), "manufacturing_jobs", COUNT),
             Figure(_("Spent on manufacturing"), "isk_spent", ISK, "manufacturing"),
+        ),
+        (("manufacturing_products", _("Top products (runs)")),),
+        colour="primary",
+    ),
+    Card(
+        "reaction",
+        _("Reactions"),
+        (
+            Figure(_("Runs"), "reaction_runs", COUNT),
+            Figure(_("Jobs"), "reaction_jobs", COUNT),
             Figure(_("Spent on reactions"), "isk_spent", ISK, "reaction"),
         ),
-        (("industry_products", _("Top products (runs)")),),
+        (("reaction_products", _("Top products (runs)")),),
+        colour="primary",
+    ),
+    Card(
+        "science",
+        _("Research and copying"),
+        (Figure(_("Runs"), "science_runs", COUNT), Figure(_("Jobs"), "science_jobs", COUNT)),
         colour="primary",
     ),
     Card(
@@ -180,7 +196,9 @@ RANKINGS = {
     "pvp_kills": Figure(_("PvP kills"), "pvp_kills", COUNT),
     "pvp_solo_kills": Figure(_("Solo kills"), "pvp_solo_kills", COUNT),
     "pvp_isk_destroyed": Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
-    "industry_runs": Figure(_("Industry runs"), "industry_runs", COUNT),
+    "manufacturing_runs": Figure(_("Manufacturing runs"), "manufacturing_runs", COUNT),
+    "reaction_runs": Figure(_("Reaction runs"), "reaction_runs", COUNT),
+    "science_runs": Figure(_("Research and copying runs"), "science_runs", COUNT),
     "manufacturing": Figure(_("Spent on manufacturing"), "isk_spent", ISK, "manufacturing"),
     "reaction": Figure(_("Spent on reactions"), "isk_spent", ISK, "reaction"),
     "trade_sold": Figure(_("Sold"), "isk_earned", ISK, "market_transaction"),
@@ -225,7 +243,11 @@ THEMES = (
         ("ratting_isk", "npc_best_day", "npc_biggest_tick_kills", "npc_biggest_tick_isk", "missions", "daily_goals"),
     ),
     (_("Mining"), "info", ("mining_isk", "mining_m3")),
-    (_("Industry"), "primary", ("industry_runs", "manufacturing", "reaction")),
+    (
+        _("Industry"),
+        "primary",
+        ("manufacturing_runs", "reaction_runs", "science_runs", "manufacturing", "reaction"),
+    ),
     (_("Trade"), "success", ("trade_sold", "trade_bought")),
     (_("General"), "secondary", ("isk_earned", "skill_gain", "active_hours", "active_day", "ansiblex_jumps")),
 )
@@ -248,7 +270,9 @@ TITLES = {
     "daily_goals": _("Insightful Operator"),
     "mining_isk": _("Rockhound"),
     "mining_m3": _("Moissanite Tunneler"),
-    "industry_runs": _("Industrialist"),
+    "manufacturing_runs": _("Industrialist"),
+    "reaction_runs": _("Cloudwright"),
+    "science_runs": _("Research Assistant"),
     "manufacturing": _("Titan of Industry"),
     "reaction": _("Metallurgist"),
     "trade_sold": _("Market Tycoon"),
@@ -277,8 +301,10 @@ ICONS = {
     "mining_m3": "cubes",
     "skills": "graduation-cap",
     "skill_gain": "graduation-cap",
-    "industry": "industry",
-    "industry_runs": "industry",
+    "manufacturing_runs": "industry",
+    "reaction_runs": "flask-vial",
+    "science": "microscope",
+    "science_runs": "microscope",
     "manufacturing": "hammer",
     "reaction": "flask",
     "trade": "scale-balanced",
@@ -564,7 +590,13 @@ def ranked_values(year):
     language or who has shared.
     """
     # only what the cards need, as this covers every player; add_mining() and add_skill_gain() derive theirs
-    needed = {"mining", "skill_points", "industry_products", *(figure.metric for figure in RANKINGS.values())}
+    needed = {
+        "mining",
+        "skill_points",
+        "manufacturing_products",
+        "reaction_products",
+        *(figure.metric for figure in RANKINGS.values()),
+    }
     by_user, _unpriced, _since = year_sums(Stat.objects.filter(metric__in=needed), year, "user")
     records = year_records(Stat.objects.all(), year)
     values = {
@@ -587,11 +619,13 @@ def ranked_values(year):
         (jumps, user_id, 0, figure_value(by_user[user_id], fees), 0)
         for jumps, user_id, *_rest in values["ansiblex_jumps"]
     ]
-    # the product built most often as the detail of the runs; none for who only researches or copies
-    values["industry_runs"] = [
-        (runs, user_id, *(top(by_user[user_id]["industry_products"], 1) or [(0, "")])[0][:2], 0)
-        for runs, user_id, *_rest in values["industry_runs"]
-    ]
+    # (name, runs) of the product made most often as the detail of the runs
+    for kind in ("manufacturing", "reaction"):
+        values[f"{kind}_runs"] = [
+            (runs, user_id, product[0][0], product[0][1:], 0) if product else (runs, user_id, 0, "", 0)
+            for runs, user_id, *_rest in values[f"{kind}_runs"]
+            for product in [top(by_user[user_id][f"{kind}_products"], 1)]
+        ]
     return values, players_on({row[-1] for row in values["pvp_biggest_kill"]})
 
 
@@ -698,6 +732,15 @@ def ranking(year, viewer_id):
             names.append(f"{hidden} × {_('Anonymous')}")
         return len(user_ids), ", ".join(names), viewer_id in user_ids
 
+    def shown(key, detail):
+        if key == "ansiblex_jumps":
+            return ""
+        if key in ("manufacturing_runs", "reaction_runs") and detail:
+            # with its own runs: the value next to it counts every product
+            name, runs = detail
+            return _("Top: %(product)s (%(runs)s runs)") % {"product": name, "runs": dotted(runs)}
+        return detail
+
     def best_of(key):
         """The rows of one card."""
         with_fees = key == "ansiblex_jumps"
@@ -712,7 +755,7 @@ def ranking(year, viewer_id):
                 place,
                 *mains.get(user_id, (None, None, None)),
                 type_id,
-                "" if with_fees else detail,
+                shown(key, detail),
                 value,
                 f"({dotted(detail)} {ISK})" if with_fees and detail else unit_of(key, value),
                 user_id == viewer_id,

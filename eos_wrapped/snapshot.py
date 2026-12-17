@@ -76,8 +76,9 @@ PASSIVE_SPENDING = ("transaction_tax", "gm_cash_transfer")
 # how the game names an Ansiblex: "R-ARKN » WT-2J9 - Gate of Gloriae"
 ANSIBLEX_NAME = re.compile(r"(.+?) » (.+?) - ")
 
-# reactions have two activity ids in the SDE
-PRODUCING_ACTIVITIES = (1, 9, 11)
+# metric prefix per activity id, everything else (research, copying, invention) is "science";
+# reactions have two ids in the SDE
+PRODUCING_ACTIVITIES = {1: "manufacturing", 9: "reaction", 11: "reaction"}
 # a cancelled or reverted job produced nothing
 UNFINISHED_JOB_STATUSES = ("cancelled", "reverted")
 
@@ -188,18 +189,18 @@ def industry_stats(users, start, end):
         jobs=Count("pk"), runs=Sum("runs")
     ):
         character = (row[USER_ID], row[CHARACTER_ID], row[CHARACTER_NAME])
-        yield stat(character, "industry_jobs", row["jobs"], item_id=row["activity_id"])
-        yield stat(character, "industry_runs", row["runs"], item_id=row["activity_id"])
+        kind = PRODUCING_ACTIVITIES.get(row["activity_id"], "science")
+        yield stat(character, f"{kind}_jobs", row["jobs"], item_id=row["activity_id"])
+        yield stat(character, f"{kind}_runs", row["runs"], item_id=row["activity_id"])
     products = (
         jobs.filter(activity_id__in=PRODUCING_ACTIVITIES)
-        .values(USER_ID, CHARACTER_ID, CHARACTER_NAME, "product_type_id", "product_type_name__name")
+        .values(USER_ID, CHARACTER_ID, CHARACTER_NAME, "activity_id", "product_type_id", "product_type_name__name")
         .annotate(runs=Sum("runs"))
     )
     for row in products:
         character = (row[USER_ID], row[CHARACTER_ID], row[CHARACTER_NAME])
-        yield stat(
-            character, "industry_products", row["runs"], row["product_type_name__name"] or "", row["product_type_id"]
-        )
+        metric = f"{PRODUCING_ACTIVITIES[row['activity_id']]}_products"
+        yield stat(character, metric, row["runs"], row["product_type_name__name"] or "", row["product_type_id"])
 
 
 def contract_stats(users, start, end):

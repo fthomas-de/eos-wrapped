@@ -102,7 +102,7 @@ class AccessTest(ReviewTestCase):
         response = self.client.get(self.review_url(self.user))
         self.assertContains(response, "Hide empty categories")
         self.assertContains(response, 'data-bs-target=".eos-wrapped-empty"', count=1)
-        self.assertContains(response, '<div class="col collapse eos-wrapped-empty">', count=11)
+        self.assertContains(response, '<div class="col collapse eos-wrapped-empty">', count=13)
         cards = re.findall(r'<div class="(col[^"]*)">\s*<div class="card h-100">(.*?)</div>', response.content.decode(), re.S)
         hidden = {"ISK earned" in title: "collapse" in classes for classes, title in cards}
         self.assertEqual(hidden, {True: False, False: True})
@@ -411,15 +411,25 @@ class RankingTest(ReviewTestCase):
         keys = [key for _title, _colour, keys in reviews.THEMES for key in keys]
         self.assertEqual(sorted(keys), sorted(reviews.LABELS))
 
-    def test_industry_runs_name_the_product_built_most_often(self):
-        # manufacturing and copying; the alt's runs of the same product count too
-        add_stat(self.user, "industry_runs", 30, item_id=1)
-        add_stat(self.user, "industry_products", 5, item_id=587, item_name="Rifter")
-        add_stat(self.user, "industry_products", 4, month=6, item_id=603, item_name="Merlin")
-        add_stat(self.user, "industry_products", 3, character_id=11, item_id=603, item_name="Merlin")
-        add_stat(self.other, "industry_runs", 20, character_id=2, item_id=5)
-        rows, _public = self.cards()["Industry runs"]
-        self.assertEqual([row[3:6] for row in rows], [(603, "Merlin", 30), (0, "", 20)])
+    def test_manufacturing_and_reaction_runs_name_their_own_product_made_most_often(self):
+        # the alt's runs of the same product count too
+        add_stat(self.user, "manufacturing_runs", 12, item_id=1)
+        add_stat(self.user, "manufacturing_products", 5, item_id=587, item_name="Rifter")
+        add_stat(self.user, "manufacturing_products", 4, month=6, item_id=603, item_name="Merlin")
+        add_stat(self.user, "manufacturing_products", 3, character_id=11, item_id=603, item_name="Merlin")
+        add_stat(self.other, "manufacturing_runs", 2, character_id=2, item_id=1)
+        # more runs than any ship, but on a card of their own
+        add_stat(self.user, "reaction_runs", 3400, item_id=11)
+        add_stat(self.user, "reaction_products", 2000, item_id=16670, item_name="Crystalline Carbonide")
+        add_stat(self.user, "science_runs", 300, item_id=5)
+        self.assertEqual(
+            {label: [row[3:6] for row in rows] for label, (rows, _public) in self.cards().items()},
+            {
+                "Manufacturing runs": [(603, "Top: Merlin (7 runs)", 12), (0, "", 2)],
+                "Reaction runs": [(16670, "Top: Crystalline Carbonide (2.000 runs)", 3400)],
+                "Research and copying runs": [(0, "", 300)],
+            },
+        )
 
     def test_mined_volume_ranks_by_m3_and_needs_no_price(self):
         ItemType.objects.create(id=1230, name="Veldspar", volume=0.1)
@@ -1047,7 +1057,8 @@ class StoryExtrasTest(ReviewTestCase):
             add_stat(self.user, metric, value, item_name=ref_type)
         page = self.page()
         self.assertEqual(figures(page, "pvp")[-1], 2)
-        self.assertEqual(figures(page, "industry"), [0, 0, 8, 16])
+        self.assertEqual(figures(page, "manufacturing"), [0, 0, 8])
+        self.assertEqual(figures(page, "reaction"), [0, 0, 16])
 
 
 class HeaderTest(ReviewTestCase):

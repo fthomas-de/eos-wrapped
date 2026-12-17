@@ -154,11 +154,12 @@ section.
 - Tables of other apps are never written to, in code or by hand; what is
   missing there gets a table of our own (user, 2026-12-17).
 - Industry (month by `end_date`, cancelled and reverted jobs left out):
-  jobs and runs per activity, and runs per product of manufacturing and
-  reactions (activity 1, 9, 11). In the ranking *Industry runs* name the
-  product with the most runs (2026-12-17): runs, not units or value,
-  reactions included, on anonymous rows too. The number beside it counts
-  every activity, research and copying as well.
+  jobs and runs in three groups (2026-12-17): manufacturing (activity 1),
+  reactions (9, 11), and research and copying (the rest, invention included),
+  each with its own card and ranking; runs per product for the first two. In
+  the ranking these two name the product with the most runs, marked "Top" and
+  with its own runs, as the number beside it counts every product: runs, not
+  units or value, on anonymous rows too.
 - Contracts (status finished, month by `date_completed`): count and ISK
   (`price + reward`) per contract type, stored on the main, not per
   character - a contract between alts is on both, and `contract_id` makes
