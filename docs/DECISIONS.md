@@ -52,7 +52,8 @@ section.
   a loss when the victim has; on the review page always. zKillboard names
   everyone on the killmail, so the link can reveal an alt and players shown
   as "Anonymous" - the user knows and accepts this exception to the two
-  rules above. The story mode has no links.
+  rules above. The story mode has no links but one on its last slide, to
+  the ranking (2026-12-17).
 - The viewer's own rows are marked with "You" (2026-12-16), also a kill they
   were on under someone else's name. Not shared, their row still says
   "Anonymous"; showing them their own name there was offered and not chosen.
@@ -108,6 +109,11 @@ section.
 - Solo kills (2026-12-16): zKillboard's own mark, not a count of the
   attackers - so the number matches what players see there. Stored per
   killmail (`solo`); killmails fetched before it are fetched again once.
+- Kills of blues do not count (2026-12-17), losses to them do. Blue is a
+  standing above 0 in the alliance's own contact list (aa-contacts,
+  `AllianceContact`), never one of a corporation's or a character's list, and
+  the own alliance. Today's standings hold for the whole year, as there is no
+  history. aa-contacts stays optional.
 - Ranking by ISK spent on manufacturing and reactions (2026-12-16): the job
   fees of the character journal (`manufacturing`, `reaction`) only, without
   `industry_job_tax`. Insurance ranks the payouts, not the premiums.

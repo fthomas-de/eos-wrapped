@@ -67,7 +67,7 @@ class Stat(models.Model):
 
 # add one whenever build_month() stores something else than before: the Status page
 # then asks for a rebuild. Not for changes to the pages alone
-SNAPSHOT_FORMAT = 2
+SNAPSHOT_FORMAT = 3
 
 
 class SnapshotMonth(models.Model):
@@ -148,9 +148,13 @@ class ZkillKill(models.Model):
     weapon_type_id = models.PositiveIntegerField(null=True, blank=True)
     # the biggest kill names it; on a loss it is our own ship
     victim_ship_type_id = models.PositiveIntegerField(null=True, blank=True)
-    # zKillboard's own verdict. Null: fetched before it was stored, so the
-    # next fetch takes the killmail again
+    # zKillboard's own verdict
     solo = models.BooleanField(null=True, blank=True)
+    # whose kill it was, to leave out blues; 0 when the killmail does not name them.
+    # The last columns added: null means fetched before, so the next fetch takes the killmail again
+    victim_character_id = models.PositiveIntegerField(null=True, blank=True)
+    victim_corporation_id = models.PositiveIntegerField(null=True, blank=True)
+    victim_alliance_id = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         default_permissions = ()

@@ -5,6 +5,7 @@ from datetime import timezone as dt_timezone
 from decimal import Decimal
 from unittest import mock
 
+from aa_contacts.models import AllianceContact
 from eve_sde.models import ItemGroup, ItemType
 from kombu.exceptions import OperationalError
 from django.contrib.auth.models import Permission
@@ -16,6 +17,7 @@ from django.utils import timezone, translation
 from allianceauth.eveonline.models import EveAllianceInfo, EveCharacter
 from allianceauth.hooks import get_hooks
 
+from eos_wrapped import __version__
 from eos_wrapped import review as reviews
 from eos_wrapped.models import (
     SNAPSHOT_FORMAT,
@@ -709,6 +711,29 @@ class RankingTest(ReviewTestCase):
         self.on_kill(10, 1, 2)
         self.assertEqual(len(self.rows("Biggest kill")), 10)
 
+    def test_leads_to_the_own_review_of_whoever_has_data(self):
+        add_stat(self.other, "pvp_kills", 5, character_id=2)
+        url = reverse("eos_wrapped:ranking", args=[2026])
+        self.assertNotContains(self.client.get(url), "Curious about your own numbers?")
+
+        add_stat(self.user, "pvp_kills", 5)
+        response = self.client.get(url)
+        self.assertContains(response, "Curious about your own numbers?")
+        own = reverse("eos_wrapped:review", args=[2026, self.user.pk])
+        self.assertContains(response, f'<a class="alert-link" href="{own}">To your year 2026</a>', html=True)
+
+    def test_the_story_ends_with_a_link_to_the_ranking(self):
+        add_stat(self.user, "pvp_kills", 5)
+        response = self.client.get(reverse("eos_wrapped:review", args=[2026, self.user.pk]))
+        url = reverse("eos_wrapped:ranking", args=[2026])
+        self.assertContains(
+            response, f'<a class="btn btn-outline-light btn-lg" href="{url}">To the ranking</a>', count=1, html=True
+        )
+
+    def test_an_update_does_not_show_the_values_of_the_old_version(self):
+        self.assertIn(__version__, reviews.RANKING_KEY.format(2026))
+        self.assertNotEqual(reviews.RANKING_KEY.format(2026), reviews.RANKING_KEY.format(2027))
+
     def test_values_come_from_the_cache_but_names_do_not(self):
         add_stat(self.other, "pvp_kills", 5, character_id=2)
         self.assertEqual(self.cards()["PvP kills"][0][0][:3], (None, None, None))
@@ -1210,20 +1235,27 @@ class StatusTest(SnapshotTestCase):
     def test_says_whether_kills_from_an_older_version_need_a_run(self):
         self.start_run(finished_at=timezone.now(), result=ZkillRun.DONE)
         # 99 is nobody's character: no run would fetch it
-        for killmail_id, character_id, solo in ((1, 3, None), (2, 3, None), (3, 5, None), (4, 99, None)):
+        for killmail_id, character_id in ((1, 3), (2, 3), (3, 5), (4, 99)):
             ZkillKill.objects.create(
                 killmail_id=killmail_id, killmail_hash="h", character_id=character_id, is_loss=False, value=1,
-                killed_at=datetime(2026, 5, 1, tzinfo=dt_timezone.utc), solo=solo,
+                killed_at=datetime(2026, 5, 1, tzinfo=dt_timezone.utc), solo=False,
             )
         self.assertContains(self.page(), "the kills of 2 characters were stored by an older version")
 
         # fetched again: what is still empty, zKillboard no longer lists
-        ZkillKill.objects.filter(killmail_id=1).update(solo=False)
+        ZkillKill.objects.filter(killmail_id=1).update(victim_corporation_id=70)
         self.assertContains(self.page(), "the kills of 1 character were stored by an older version")
-        ZkillKill.objects.filter(killmail_id=3).update(solo=True)
+        ZkillKill.objects.filter(killmail_id=3).update(victim_corporation_id=0)
         response = self.page()
         self.assertNotContains(response, "Run needed")
         self.assertContains(response, "No stored kills from an older version.")
+
+    def test_says_when_there_are_no_contacts_to_tell_blues_by(self):
+        self.assertContains(self.page(), "aa-contacts has no contacts of the alliance")
+        AllianceContact.objects.bulk_create(
+            [AllianceContact(alliance=WrappedConfiguration.get_solo().alliance, contact_type="alliance", contact_id=500, standing=5)]
+        )
+        self.assertNotContains(self.page(), "aa-contacts has no contacts of the alliance")
 
     def test_fetch_missing_is_offered_only_after_a_run_that_left_characters_out(self):
         url = reverse("eos_wrapped:start_job", args=["missing"])
@@ -1382,6 +1414,17 @@ class SettingsTest(SnapshotTestCase):
         # no box ticked sends no field at all
         self.client.post(url)
         self.assertFalse(PublicRanking.objects.exists())
+
+    def test_each_public_ranking_says_whether_it_counts_one_character_or_all(self):
+        response = self.page()
+        single = reviews.SINGLE_CHARACTER & reviews.LABELS.keys()
+        self.assertTrue(single)
+        self.assertContains(response, 'title="Single character"', count=len(single))
+        self.assertContains(response, 'title="All characters together"', count=len(reviews.LABELS) - len(single))
+        self.assertContains(response, "eos_wrapped/tooltips")
+        content = response.content.decode()
+        # the icon of its own row
+        self.assertIn("Single character", content.split('id="public-skill_gain"')[1].split("form-check-input")[0])
 
     def test_public_rankings_need_post_and_the_permission(self):
         url = reverse("eos_wrapped:set_public_rankings")

@@ -15,6 +15,7 @@ from corptools.models import (
 )
 from eve_sde.models import ItemType
 
+from django.apps import apps
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.db import transaction
@@ -326,15 +327,29 @@ def mains_of(users):
     }
 
 
+def alliance_contacts():
+    """{character, corporation or alliance id: standing} of the alliance's own contact list, as aa-contacts has it now."""
+    if not apps.is_installed("aa_contacts"):
+        return {}
+    from aa_contacts.models import AllianceContact
+
+    contacts = AllianceContact.objects.filter(alliance=WrappedConfiguration.get_solo().alliance)
+    return dict(contacts.values_list("contact_id", "standing"))
+
+
 def pvp_stats(users, start, end):
     """Kills and losses from zKillboard, once per main and stored on the main.
 
     Two alts on one killmail would count it twice; per main, killmail_id
-    makes it one.
+    makes it one. Kills of blues do not count, losses to them do.
     """
+    # an alliance is not in its own contact list
+    alliance = WrappedConfiguration.get_solo().alliance
+    standings = {alliance.alliance_id: 10, **alliance_contacts()} if alliance else {}
     mains = mains_of(users)
     kills = ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end).values_list(
-        "character_id", "killmail_id", "is_loss", "solo", "value", "ship_type_id", "weapon_type_id", "victim_ship_type_id"
+        "character_id", "killmail_id", "is_loss", "solo", "value", "ship_type_id", "weapon_type_id",
+        "victim_character_id", "victim_corporation_id", "victim_alliance_id", "victim_ship_type_id"
     )
     victims = ItemType.objects.filter(id__in={kill[-1] for kill in kills if kill[-1]})
     # a structure would outbid every ship; a victim the SDE does not know still counts
@@ -348,7 +363,10 @@ def pvp_stats(users, start, end):
     flown = set()
     biggest = {}
     totals = defaultdict(int)
-    for character_id, killmail_id, is_loss, solo, value, ship_type_id, weapon_type_id, victim_ship_type_id in kills:
+    for character_id, killmail_id, is_loss, solo, value, ship_type_id, weapon_type_id, *victim, victim_ship_type_id in kills:
+        # as in the game: the contact closest to the pilot decides, character before corporation before alliance
+        if not is_loss and next((standings[entity] for entity in victim if entity in standings), 0) > 0:
+            continue
         main_character = mains[character_id]
         sides[main_character, killmail_id, is_loss] = value
         record = main_character, "pvp_biggest_loss" if is_loss else "pvp_biggest_kill"

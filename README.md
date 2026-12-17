@@ -16,6 +16,7 @@ has purged old data.
 |---|---|
 | Alliance Auth | 5.2 or newer |
 | allianceauth-corptools | 3.5 or newer, supplies wallet journals, mining, skills, industry and contracts |
+| [aa-contacts](https://pypi.org/project/aa-contacts/) | optional: kills of the alliance's blues do not count. It needs the alliance added there, so that it loads the contacts |
 | Python | 3.10 or newer |
 
 ## Installation

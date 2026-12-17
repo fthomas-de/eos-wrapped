@@ -106,6 +106,9 @@
                     {% else %}
                         <div class="alert alert-success py-2">{% translate "No rebuild needed." %}</div>
                     {% endif %}
+                    {% if no_contacts %}
+                        <div class="alert alert-warning py-2">{% translate "aa-contacts has no contacts of the alliance: kills of blues count as kills, only those of the own alliance are left out." %}</div>
+                    {% endif %}
                     <table class="table table-sm">
                         <thead>
                             <tr>

@@ -49,18 +49,20 @@ def to_row(character_id, killmail):
         ship_type_id=me.get("ship_type_id"),
         weapon_type_id=None if is_loss else me.get("weapon_type_id"),
         victim_ship_type_id=victim.get("ship_type_id"),
-        # never null: that would fetch the killmail again every night
         solo=bool(killmail["zkb"].get("solo")),
+        # never null: that would fetch the killmail again every night
+        victim_character_id=victim.get("character_id", 0),
+        victim_corporation_id=victim.get("corporation_id", 0),
+        victim_alliance_id=victim.get("alliance_id", 0),
     )
 
 
 def fetch_character(character_id):
     """Store the character's new kills and losses; newest first, so stop at what we have."""
-    # rows from before solo was stored (the victim's ship is older) do not
-    # count as had: the next fetch takes them again and fills in both
-    newest = ZkillKill.objects.filter(character_id=character_id, solo__isnull=False).aggregate(Max("killed_at"))[
-        "killed_at__max"
-    ]
+    # rows from before the victim was stored (its ship and solo are older) do not
+    # count as had: the next fetch takes them again and fills in all of them
+    complete = ZkillKill.objects.filter(character_id=character_id, victim_corporation_id__isnull=False)
+    newest = complete.aggregate(Max("killed_at"))["killed_at__max"]
     since = max(FIRST_DAY, newest - LATE) if newest else FIRST_DAY
     rows = []
     for page in range(1, MAX_PAGES + 1):
@@ -69,16 +71,18 @@ def fetch_character(character_id):
             break
     # all pages first: a failed page stores nothing, so the next run starts from the same point
     rows = [row for row in rows if row.killed_at >= since]
-    had = set(
-        ZkillKill.objects.filter(character_id=character_id, killed_at__gte=since, solo__isnull=False).values_list(
-            "killmail_id", flat=True
-        )
-    )
+    had = set(complete.filter(killed_at__gte=since).values_list("killmail_id", flat=True))
     ZkillKill.objects.bulk_create(
         rows,
         batch_size=1000,
         update_conflicts=True,
-        update_fields=["victim_ship_type_id", "solo"],
+        update_fields=[
+            "victim_ship_type_id",
+            "solo",
+            "victim_character_id",
+            "victim_corporation_id",
+            "victim_alliance_id",
+        ],
     )
     # for the Status page: months already built miss these until they are built again
     late = Counter((row.killed_at.year, row.killed_at.month) for row in rows if row.killmail_id not in had)

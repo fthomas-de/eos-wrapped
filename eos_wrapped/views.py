@@ -29,7 +29,7 @@ from eos_wrapped.models import (
     ZkillKill,
     ZkillRun,
 )
-from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY, included_users, year_months
+from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY, alliance_contacts, included_users, year_months
 from eos_wrapped.tasks import LOCK_KEY, build_year, fetch_missing, fetch_zkill, missing_characters
 
 # the first run lists every character as missing; a page of thousands helps nobody
@@ -118,6 +118,7 @@ def ranking(request, year):
     check_active(request, year)
     context = {"year": year, "banner": picture("banner", year), "themes": reviews.ranking(year, request.user.pk)}
     context["ranked"] = reviews.RANKED
+    context["has_own"] = Stat.objects.filter(user=request.user, year=year).exists()
     return render(request, "eos_wrapped/ranking.html", context)
 
 
@@ -146,8 +147,8 @@ def status(request):
     closed = [snapshot for _year, _month, snapshot in snapshots[:-2]]
     # as in fetch_character(): whoever has one complete killmail is not fetched from the start again
     incomplete = characters.filter(
-        character_id__in=ZkillKill.objects.filter(solo__isnull=True).values("character_id")
-    ).exclude(character_id__in=ZkillKill.objects.filter(solo__isnull=False).values("character_id"))
+        character_id__in=ZkillKill.objects.filter(victim_corporation_id__isnull=True).values("character_id")
+    ).exclude(character_id__in=ZkillKill.objects.filter(victim_corporation_id__isnull=False).values("character_id"))
     context = {
         # the navbar's links; the jobs always work on the running year
         "year": latest_active() or today.year,
@@ -167,6 +168,7 @@ def status(request):
         "incomplete_count": incomplete.count(),
         "outdated_months": sum(snapshot is None or snapshot.outdated for snapshot in closed),
         "late_kills": sum(snapshot.late_kills for snapshot in closed if snapshot),
+        "no_contacts": not alliance_contacts(),
         "building": cache.get(SNAPSHOT_LOCK_KEY) is not None,
     }
     return render(request, "eos_wrapped/status.html", context)
@@ -208,7 +210,8 @@ def settings(request):
         "alliances": EveAllianceInfo.objects.order_by("alliance_name").values_list("pk", "alliance_name"),
         "years": [(year, months, year in active) for year, months in sorted(known_years().items(), reverse=True)],
         "rankings": [
-            (title, [(key, reviews.LABELS[key]) for key in keys]) for title, _colour, keys in reviews.THEMES
+            (title, [(key, reviews.LABELS[key], key in reviews.SINGLE_CHARACTER) for key in keys])
+            for title, _colour, keys in reviews.THEMES
         ],
         "public_rankings": set(PublicRanking.objects.values_list("key", flat=True)),
     }

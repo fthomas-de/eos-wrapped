@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.38] - 2026-12-17
+
+### Added
+
+- The last slide of the story links to the ranking, and the ranking leads back:
+  a note below the banner links to the viewer's own year, for whoever has data.
+- *Public rankings* on the Settings page show for each category whether it
+  counts a single character or all of them together, with the ranking's icons.
+
+### Changed
+
+- Kills of blues no longer count, in no PvP number: whoever the alliance's
+  contact list in aa-contacts gives a standing above 0, and the own alliance.
+  A contact for the character goes before one for its corporation, that before
+  one for its alliance. Losses and active days stay. ESI has no history of
+  standings: those at the time of the build decide. Without aa-contacts only
+  the own alliance is left out, and the Status page says so.
+  The victim was not stored so far: after `migrate` every kill is fetched once
+  more (the Status page asks for the run), then the year needs a rebuild.
+
+### Fixed
+
+- After an update the ranking, and the places on the review page, kept the
+  values of the old version for up to 25 hours, while the Status page rightly
+  said "No rebuild needed": the snapshots were fine, the cached ranking was
+  not. The cache key now carries the version, so the first visit after an
+  update computes the ranking again, without a build.
+
 ## [0.0.37] - 2026-12-17
 
 ### Changed

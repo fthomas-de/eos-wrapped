@@ -336,7 +336,10 @@
                                             {% endfor %}
                                         </ul>
                                     {% endif %}
-                                    <button type="button" class="btn btn-light btn-lg" data-bs-dismiss="modal">{% translate "Show the overview" %}</button>
+                                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                                        <button type="button" class="btn btn-light btn-lg" data-bs-dismiss="modal">{% translate "Show the overview" %}</button>
+                                        <a class="btn btn-outline-light btn-lg" href="{% url 'eos_wrapped:ranking' year %}">{% translate "To the ranking" %}</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>

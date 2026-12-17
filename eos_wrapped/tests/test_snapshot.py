@@ -5,6 +5,7 @@ from unittest import mock
 
 import requests
 
+from aa_contacts.models import AllianceContact
 from allianceauth.authentication.models import CharacterOwnership
 from allianceauth.eveonline.models import EveAllianceInfo, EveCharacter
 from corptools.models import (
@@ -485,6 +486,77 @@ class PvpTest(SnapshotTestCase):
         self.assertEqual(stats("pvp_isk_lost"), [("pilot", 1, "", 40)])
         self.assertEqual(stats("pvp_ships"), [("pilot", 1, "", 1), ("pilot", 1, "Rifter", 1)])
         self.assertEqual(stats("pvp_weapons"), [("pilot", 1, "Autocannon", 2)])
+
+    def victim(self, killmail_id, character=0, corporation=0, alliance=0):
+        ZkillKill.objects.filter(killmail_id=killmail_id).update(
+            victim_character_id=character, victim_corporation_id=corporation, victim_alliance_id=alliance
+        )
+
+    def contacts(self, alliance, *contacts):
+        AllianceContact.objects.bulk_create(
+            AllianceContact(alliance=alliance, contact_type=kind, contact_id=contact_id, standing=standing)
+            for kind, contact_id, standing in contacts
+        )
+
+    def test_leaves_out_kills_of_blues_everywhere_but_keeps_losses_to_them(self):
+        self.contacts(WrappedConfiguration.get_solo().alliance, ("alliance", 500, 0.2))
+        self.kill(1, 10, value=900, solo=True)
+        self.victim(10, 7, 70, 500)
+        self.kill(1, 11, value=30)
+        self.victim(11, 8, 80, 600)
+        # the victim of a loss is the pilot, in the own alliance
+        self.kill(1, 12, is_loss=True, value=40)
+        self.victim(12, 1, 98000001, ALLIANCE_ID)
+
+        build_month(2026, 5)
+
+        self.assertEqual(stats("pvp_kills"), [("pilot", 1, "", 1)])
+        self.assertEqual(stats("pvp_isk_destroyed"), [("pilot", 1, "", 30)])
+        self.assertEqual(stats("pvp_biggest_kill"), [("pilot", 1, "", 30)])
+        self.assertEqual(stats("pvp_ships"), [("pilot", 1, "Rifter", 1)])
+        self.assertEqual(stats("pvp_weapons"), [("pilot", 1, "Autocannon", 1)])
+        self.assertEqual(stats("pvp_solo_kills"), [])
+        self.assertEqual(stats("pvp_losses"), [("pilot", 1, "", 1)])
+
+    def test_the_contact_closest_to_the_pilot_decides(self):
+        other = EveAllianceInfo.objects.create(
+            alliance_id=OTHER_ALLIANCE_ID, alliance_name="Other", alliance_ticker="OTHER"
+        )
+        # the contacts of another alliance do not matter
+        self.contacts(other, ("alliance", 600, 10))
+        self.contacts(
+            WrappedConfiguration.get_solo().alliance,
+            ("alliance", 500, 10), ("corporation", 71, -5), ("corporation", 72, 0), ("character", 9, 5), ("character", 6, -10),
+        )
+        for killmail_id, victim, counts in (
+            (10, (7, 70, 500), False),
+            (11, (7, 71, 500), True),
+            (12, (7, 72, 500), True),
+            (13, (9, 71, 500), False),
+            (14, (7, 70, 600), True),
+            (15, (7, 70, 0), True),
+            # the own alliance has no contact for itself
+            (16, (7, 70, ALLIANCE_ID), False),
+            (17, (6, 70, ALLIANCE_ID), True),
+        ):
+            with self.subTest(victim=victim):
+                ZkillKill.objects.all().delete()
+                self.kill(1, killmail_id)
+                self.victim(killmail_id, *victim)
+                build_month(2026, 5)
+                self.assertEqual(len(stats("pvp_kills")), counts)
+
+    def test_without_aa_contacts_only_the_own_alliance_is_blue(self):
+        self.contacts(WrappedConfiguration.get_solo().alliance, ("alliance", 500, 10))
+        self.kill(1, 10)
+        self.victim(10, 7, 70, 500)
+        self.kill(1, 11)
+        self.victim(11, 7, 70, ALLIANCE_ID)
+
+        with mock.patch("eos_wrapped.snapshot.apps.is_installed", return_value=False):
+            build_month(2026, 5)
+
+        self.assertEqual(stats("pvp_kills"), [("pilot", 1, "", 1)])
 
     def test_counts_solo_kills_of_all_alts_but_no_solo_losses(self):
         self.kill(1, 10, solo=True)

@@ -9,6 +9,12 @@
 {% endblock %}
 
 {% block details %}
+    {% if has_own %}
+        <div class="alert alert-info py-2">
+            {% translate "Curious about your own numbers?" %}
+            <a class="alert-link" href="{% url 'eos_wrapped:review' year request.user.pk %}">{% blocktranslate %}To your year {{ year }}{% endblocktranslate %}</a>
+        </div>
+    {% endif %}
     <p class="text-body-secondary">{% translate "All players of the alliance count. Names are shown only for players who shared their review, in public categories for everyone." %}</p>
     <p>
         {% for title, colour, cards in themes %}

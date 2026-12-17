@@ -82,8 +82,8 @@ is the reference, not the dev database.
 - A change to what `build_month()` stores adds one to `SNAPSHOT_FORMAT`
   (`models.py`): the Status page then asks for a rebuild. Without it nobody
   learns that the closed months lack the new value. A new column of
-  `ZkillKill` starts null, like `solo`, and joins the checks on it in
-  `fetch_character()` and on the Status page.
+  `ZkillKill` starts null and takes the place of `victim_corporation_id` in the
+  checks for complete rows in `fetch_character()` and on the Status page.
 
 ## Code
 

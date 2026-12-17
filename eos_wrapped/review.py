@@ -15,14 +15,15 @@ from django.utils.dates import MONTHS, MONTHS_3, WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
+from eos_wrapped import __version__
 from eos_wrapped.models import OrePrice, PublicRanking, Share, Stat, ZkillKill
 from eos_wrapped.templatetags.eos_wrapped import dotted
 
 ISK, M3, SP, COUNT = "ISK", "m³", "SP", ""
 TOP = 5
 RANKED = 10
-# change it whenever ranked_values() returns another shape: an update does not empty the cache
-RANKING_KEY = "eos_wrapped-ranking-{}"
+# with the version: an update does not empty the cache, and may compute the values differently
+RANKING_KEY = f"eos_wrapped-ranking-{__version__}-{{}}"
 # longer than a day: the nightly build renews the values before they run out
 RANKING_TIMEOUT = 25 * 60 * 60
 

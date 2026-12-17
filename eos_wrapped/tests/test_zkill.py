@@ -14,7 +14,7 @@ OTHER = 2002
 
 def killmail(killmail_id, day, loss=False, value=1000.4, solo=False):
     me = {"character_id": ME, "ship_type_id": 587, "weapon_type_id": 2873}
-    other = {"character_id": OTHER, "ship_type_id": 670}
+    other = {"character_id": OTHER, "corporation_id": 3003, "alliance_id": 4004, "ship_type_id": 670}
     return {
         "killmail_id": killmail_id,
         "killmail_time": f"2026-{day}T12:00:00Z",
@@ -55,6 +55,22 @@ class FetchCharacterTest(TestCase):
 
         self.assertEqual(dict(ZkillKill.objects.values_list("killmail_id", "solo")), {1: False, 2: False, 3: True})
 
+    def test_stores_the_victim_and_0_for_what_the_killmail_does_not_name(self, get, sleep):
+        structure = killmail(1, "05-01")
+        structure["victim"] = {"corporation_id": 3003, "ship_type_id": 35832}
+        get.return_value = response(data=[killmail(2, "05-02"), structure])
+
+        fetch_character(ME)
+
+        self.assertEqual(
+            list(
+                ZkillKill.objects.order_by("killmail_id").values_list(
+                    "victim_character_id", "victim_corporation_id", "victim_alliance_id"
+                )
+            ),
+            [(0, 3003, 0), (OTHER, 3003, 4004)],
+        )
+
     @mock.patch("eos_wrapped.zkill.PAGE_SIZE", 2)
     def test_pages_until_a_page_is_not_full(self, get, sleep):
         get.side_effect = [
@@ -83,6 +99,7 @@ class FetchCharacterTest(TestCase):
         ZkillKill.objects.create(
             killmail_id=10, killmail_hash="h", character_id=ME, is_loss=False, value=1,
             killed_at=datetime(2026, 5, 20, tzinfo=timezone.utc), victim_ship_type_id=670, solo=False,
+            victim_corporation_id=3003,
         )
         # 11 is new, 9 came in late within the week, 8 is older than a week
         get.side_effect = [
@@ -96,11 +113,11 @@ class FetchCharacterTest(TestCase):
         self.assertEqual([row[0] for row in stored()], [9, 10, 11])
 
     @mock.patch("eos_wrapped.zkill.PAGE_SIZE", 2)
-    def test_fetches_again_from_the_first_year_and_fills_in_the_victim_ship_and_solo(self, get, sleep):
-        # stored before solo was: it must not count as had, with or without the victim's ship
+    def test_fetches_again_from_the_first_year_and_fills_in_what_is_missing(self, get, sleep):
+        # stored before the victim was: it must not count as had, with or without the older columns
         ZkillKill.objects.create(
             killmail_id=11, killmail_hash="h", character_id=ME, is_loss=False, value=1000,
-            killed_at=datetime(2026, 5, 21, tzinfo=timezone.utc), victim_ship_type_id=670,
+            killed_at=datetime(2026, 5, 21, tzinfo=timezone.utc), victim_ship_type_id=670, solo=True,
         )
         ZkillKill.objects.create(
             killmail_id=10, killmail_hash="h", character_id=ME, is_loss=False, value=1000,
@@ -119,11 +136,12 @@ class FetchCharacterTest(TestCase):
         self.assertEqual(
             dict(ZkillKill.objects.values_list("killmail_id", "solo")), {8: False, 9: False, 10: False, 11: True}
         )
+        self.assertFalse(ZkillKill.objects.exclude(victim_corporation_id=3003).exists())
 
     def test_counts_new_and_completed_killmails_for_the_months_already_built(self, get, sleep):
         for month in (4, 5):
             SnapshotMonth.objects.create(year=2026, month=month, rows=1, late_kills=1)
-        # stored before solo was
+        # stored before the victim was
         ZkillKill.objects.create(
             killmail_id=2, killmail_hash="h", character_id=ME, is_loss=False, value=1,
             killed_at=datetime(2026, 5, 2, tzinfo=timezone.utc),
