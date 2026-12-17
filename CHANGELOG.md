@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.35] - 2026-12-17
+
+### Changed
+
+- "Hide empty categories" on the review page is a switch, on at first, instead
+  of a button that loaded the page again: the empty cards are now part of the
+  page and fold in and out in place. The number of empty categories and the
+  address `?empty=1` are gone. A year without any data no longer offers it.
+- The label "Shared" (or "Only you can see this page") stands to the right of
+  its button, at the edge of the page.
+- "Play story" stands between that switch and the button for sharing.
+
 ## [0.0.34] - 2026-12-17
 
 ### Fixed

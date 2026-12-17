@@ -41,31 +41,29 @@
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
+            {% if has_data and has_empty %}
+                <div class="form-check form-switch mb-0">
+                    {# autocomplete: Firefox restores the switch on a reload, but not the cards #}
+                    <input class="form-check-input" type="checkbox" role="switch" id="eos-wrapped-hide-empty" checked autocomplete="off" data-bs-toggle="collapse" data-bs-target=".eos-wrapped-empty">
+                    <label class="form-check-label" for="eos-wrapped-hide-empty">{% translate "Hide empty categories" %}</label>
+                </div>
+            {% endif %}
+
             {% if has_data %}
                 <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#eos-wrapped-story">
                     {% translate "Play story" %}
                 </button>
             {% endif %}
 
-            {% if empty_count %}
-                {% if show_empty %}
-                    <a class="btn btn-sm btn-outline-secondary" href="?">{% translate "Hide empty categories" %}</a>
-                {% else %}
-                    <a class="btn btn-sm btn-outline-secondary" href="?empty=1">
-                        {% blocktranslate count counter=empty_count %}Show {{ counter }} empty category{% plural %}Show {{ counter }} empty categories{% endblocktranslate %}
-                    </a>
-                {% endif %}
-            {% endif %}
-
             {% if own %}
                 <form method="post" action="{% url 'eos_wrapped:share' year %}" class="d-flex align-items-center gap-2">
                     {% csrf_token %}
                     {% if shared %}
-                        <span class="badge text-bg-success">{% translate "Shared" %}</span>
                         <button type="submit" class="btn btn-sm btn-secondary">{% translate "Stop sharing" %}</button>
+                        <span class="badge text-bg-success">{% translate "Shared" %}</span>
                     {% else %}
-                        <span class="badge text-bg-secondary">{% translate "Only you can see this page" %}</span>
                         <button type="submit" class="btn btn-sm btn-primary">{% translate "Share with everyone in Auth" %}</button>
+                        <span class="badge text-bg-secondary">{% translate "Only you can see this page" %}</span>
                     {% endif %}
                 </form>
             {% endif %}
@@ -99,7 +97,7 @@
             {% endif %}
 
             {% for entry in cards %}
-                <div class="col">
+                <div class="col{% if entry.empty %} collapse eos-wrapped-empty{% endif %}">
                     <div class="card h-100">
                         <div class="card-header text-bg-{{ entry.card.colour }}"><i class="fa-solid fa-{{ entry.icon }} fa-fw me-1" aria-hidden="true"></i>{{ entry.card.title }}</div>
                         <div class="card-body">

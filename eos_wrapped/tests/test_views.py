@@ -91,15 +91,28 @@ class AccessTest(ReviewTestCase):
         self.assertContains(response, "Character 11")
         self.assertContains(response, "Share with everyone in Auth")
 
-    def test_empty_categories_hidden_until_asked_for(self):
+    def test_empty_categories_start_hidden_behind_the_switch(self):
+        # without any data there are no cards to switch
+        self.assertNotContains(self.client.get(self.review_url(self.user)), "Hide empty categories")
         add_stat(self.user, "isk_earned", 100, item_name="bounty_prizes")
         response = self.client.get(self.review_url(self.user))
-        self.assertContains(response, "ISK earned")
-        self.assertNotContains(response, "Missions and daily goals")
-        self.assertContains(response, "Show 11 empty categories")
-        response = self.client.get(self.review_url(self.user), {"empty": "1"})
-        self.assertContains(response, "Missions and daily goals")
         self.assertContains(response, "Hide empty categories")
+        self.assertContains(response, 'data-bs-target=".eos-wrapped-empty"', count=1)
+        self.assertContains(response, '<div class="col collapse eos-wrapped-empty">', count=11)
+        cards = re.findall(r'<div class="(col[^"]*)">\s*<div class="card h-100">(.*?)</div>', response.content.decode(), re.S)
+        hidden = {"ISK earned" in title: "collapse" in classes for classes, title in cards}
+        self.assertEqual(hidden, {True: False, False: True})
+
+    def test_sharing_label_stands_right_of_its_button(self):
+        self.assertRegex(
+            self.client.get(self.review_url(self.user)).content.decode(),
+            r"(?s)Share with everyone in Auth</button>\s*<span[^>]*>Only you can see this page",
+        )
+        Share.objects.create(user=self.user, year=2026)
+        self.assertRegex(
+            self.client.get(self.review_url(self.user)).content.decode(),
+            r"(?s)Stop sharing</button>\s*<span[^>]*>Shared",
+        )
 
     def test_unshared_page_of_someone_else_is_404(self):
         add_stat(self.other, "isk_earned", 100)
@@ -768,7 +781,7 @@ class IconTest(ReviewTestCase):
         # the second one brings the highlights card
         add_stat(self.user, "isk_earned", 100)
         add_stat(self.user, "active_day", 1, item_id=3)
-        for url in (self.review_url(self.user) + "?empty=1", reverse("eos_wrapped:ranking", args=[2026])):
+        for url in (self.review_url(self.user), reverse("eos_wrapped:ranking", args=[2026])):
             content = self.client.get(url).content.decode()
             titles = content.count('<div class="card-header')
             self.assertGreater(titles, 10)
@@ -780,8 +793,8 @@ class StoryTest(ReviewTestCase):
         add_stat(self.user, "isk_earned", 100)
         add_stat(self.user, "pvp_kills", 4)
         add_stat(self.user, "pvp_ships", 3, item_id=587, item_name="Rifter")
-        # with the empty cards shown too: they still get no slide
-        response = self.client.get(self.review_url(self.user) + "?empty=1")
+        # the page holds the empty cards too: they get no slide
+        response = self.client.get(self.review_url(self.user))
         self.assertContains(response, 'data-bs-target="#eos-wrapped-story"')
         self.assertContains(response, 'class="carousel-item', count=4)
         self.assertContains(response, "types/587/render?size=256", count=1)
@@ -917,7 +930,9 @@ class StoryExtrasTest(ReviewTestCase):
         add_stat(self.user, "mining", 500, item_id=1230, item_name="Veldspar")
         ItemType.objects.create(id=1230, name="Veldspar", volume=0.1)
         content = self.client.get(self.review_url(self.user)).content.decode()
-        self.assertEqual(re.findall(r"card-header text-bg-(\w+)", content), ["info", "danger"])
+        # a hidden, empty card has more classes than "col"
+        shown = r'<div class="col">\s*<div class="card h-100">\s*<div class="card-header text-bg-(\w+)'
+        self.assertEqual(re.findall(shown, content), ["info", "danger"])
         self.assertEqual(re.findall(r"eos-wrapped-story-slide eos-wrapped-story-(\w+)", content)[-2:], ["info", "danger"])
 
     def test_a_tag_marks_the_value_of_a_single_character(self):

@@ -97,7 +97,6 @@ def review(request, year, user_id):
     user = get_object_or_404(User.objects.select_related("profile__main_character"), pk=user_id)
     main = user.profile.main_character
     page = reviews.page(user, year, own)
-    show_empty = request.GET.get("empty") == "1"
     context = {
         "year": year,
         "banner": picture("banner", year),
@@ -108,9 +107,7 @@ def review(request, year, user_id):
         "main": main,
         "main_name": main.character_name if main else user.username,
         **page,
-        "cards": [entry for entry in page["cards"] if show_empty or not entry["empty"]],
-        "show_empty": show_empty,
-        "empty_count": sum(entry["empty"] for entry in page["cards"]),
+        "has_empty": any(entry["empty"] for entry in page["cards"]),
     }
     return render(request, "eos_wrapped/review.html", context)
 
