@@ -17,10 +17,10 @@
     </p>
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
         {% for title, colour, cards in themes %}
-            {% for label, icon, rows, public in cards %}
+            {% for label, icon, rows, public, single in cards %}
                 <div class="col">
                     <div class="card h-100">
-                        <div class="card-header text-bg-{{ colour }}"><i class="fa-solid fa-{{ icon }} fa-fw me-1" aria-hidden="true"></i><span class="visually-hidden">{{ title }}: </span>{{ label }}{% if public %} <span class="badge text-bg-light">{% translate "Public" %}</span>{% endif %}</div>
+                        <div class="card-header text-bg-{{ colour }}"><i class="fa-solid fa-{{ icon }} fa-fw me-1" aria-hidden="true"></i><span class="visually-hidden">{{ title }}: </span>{{ label }} {% include "eos_wrapped/partials/scope.html" %}{% if public %} <span class="badge text-bg-light">{% translate "Public" %}</span>{% endif %}</div>
                         <div class="card-body">
                             {% if rows %}
                                 <table class="table table-sm mb-0">

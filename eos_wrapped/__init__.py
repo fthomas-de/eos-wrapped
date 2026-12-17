@@ -1,3 +1,3 @@
 """A yearly review per player for Alliance Auth."""
 
-__version__ = "0.0.32"
+__version__ = "0.0.33"

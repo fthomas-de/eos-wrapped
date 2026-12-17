@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.33] - 2026-12-17
+
+### Added
+
+- A tag "Single" marks the values of one character, the best of a player's:
+  biggest kill, loss, purchase, sale and bounty ticks. Everything without it
+  adds up main and alts; nothing on the pages told the two apart.
+- The story got livelier: the large number counts up, the card's symbol drifts
+  behind the slide, and the first figure says the place it holds in the ranking
+  ("Place 3 of 214"). A shared review shows these places too. The slides for
+  ISK earned, PvP and activity show their twelve months as bars. None of it
+  moves for who prefers reduced motion.
+- A quiz before the PvP slide: which of three ships of one class and tech level
+  was flown most often, counted on kills. Right or wrong, one click brings the
+  solution, and the story goes on without one too. A favourite without two
+  ships like it (Nyx, Monitor) brings no quiz.
+- The last slide sums up the year: portrait, the five categories with the best
+  places, and a pilot title for the best of them. The titles are the game's own
+  (SDE, `characterTitles`); which category earns which is our choice.
+- Insurance payouts on the *PvP* card, spending on manufacturing and reactions
+  on *Industry*, and so on their slides: so far only the ranking had them. No
+  rebuild needed, the values are in the snapshots.
+
+### Changed
+
+- The cards of the review and their slides carry the colour of their theme, the
+  same as in the ranking. The cards had none, and the slides took five colours
+  in turn, whatever they were about.
+- The *Highlights* and *PvP* slides are set smaller: with everything on them
+  they needed scrolling on a laptop.
+
+### Fixed
+
+- On a phone the large number of a slide was cut off at both ends from about a
+  hundred billion ISK on.
+
 ## [0.0.32] - 2026-12-16
 
 ### Added

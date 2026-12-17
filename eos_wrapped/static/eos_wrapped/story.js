@@ -6,7 +6,66 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const slides = bootstrap.Carousel.getOrCreateInstance(story.querySelector(".carousel"));
     // a replay starts at the beginning, not where the last one was skipped
-    story.addEventListener("show.bs.modal", () => slides.to(0));
+    story.addEventListener("show.bs.modal", () => {
+        slides.to(0);
+        answer(null);
+    });
+
+    // the large number of a slide counts up while the slide moves in
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let finishCount = () => {};
+    story.addEventListener("slide.bs.carousel", (event) => {
+        finishCount();
+        const number = event.relatedTarget.querySelector(".eos-wrapped-story-count");
+        // the skill gain can be negative: shown as it is
+        if (!number || still.matches || !/^[\d.]+$/.test(number.textContent)) {
+            return;
+        }
+        const text = number.textContent;
+        const value = Number(text.replaceAll(".", ""));
+        const start = performance.now();
+        let frame;
+        finishCount = () => {
+            cancelAnimationFrame(frame);
+            number.textContent = text;
+            finishCount = () => {};
+        };
+        const step = (now) => {
+            const progress = Math.max(0, now - start) / 1400;
+            if (progress >= 1) {
+                finishCount();
+                return;
+            }
+            const shown = Math.round(value * (1 - (1 - progress) ** 3));
+            number.textContent = String(shown).replace(/\B(?=(\d{3})+$)/g, ".");
+            frame = requestAnimationFrame(step);
+        };
+        step(start);
+    });
+
+    // any choice brings the solution; null clears the quiz for a replay
+    const choices = story.querySelectorAll(".eos-wrapped-story-choice");
+    const answer = (chosen) => {
+        if (!choices.length) {
+            return;
+        }
+        const right = chosen !== null && "right" in chosen.dataset;
+        for (const choice of choices) {
+            choice.disabled = chosen !== null;
+            choice.classList.toggle("eos-wrapped-story-picked-right", chosen !== null && "right" in choice.dataset);
+            choice.classList.toggle("eos-wrapped-story-picked-wrong", choice === chosen && !right);
+        }
+        story.querySelector(".eos-wrapped-story-right").hidden = !right;
+        story.querySelector(".eos-wrapped-story-wrong").hidden = chosen === null || right;
+        story.querySelector(".eos-wrapped-story-solution").hidden = chosen === null;
+        if (chosen) {
+            story.focus(); // a disabled button drops the focus, and the arrow keys with it
+        }
+    };
+    for (const choice of choices) {
+        choice.addEventListener("click", () => answer(choice));
+    }
+
     // the carousel hears arrow keys only while it has the focus, and the modal keeps it
     story.addEventListener("keydown", (event) => {
         if (event.defaultPrevented) {

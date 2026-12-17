@@ -6,7 +6,7 @@ from decimal import Decimal
 from unittest import mock
 
 from corptools.models import TypePrice
-from eve_sde.models import ItemType
+from eve_sde.models import ItemGroup, ItemType
 from kombu.exceptions import OperationalError
 from django.contrib.auth.models import Permission
 from django.core.cache import cache
@@ -369,7 +369,7 @@ class RankingTest(ReviewTestCase):
         return {
             str(label): ([row[1:] for row in rows], public)
             for _title, _colour, cards in reviews.ranking(2026, self.user.pk)
-            for label, _icon, rows, public in cards
+            for label, _icon, rows, public, _single in cards
             if rows or public
         }
 
@@ -626,7 +626,7 @@ class RankingTest(ReviewTestCase):
     def rows(self, label):
         """[(place, value, own row)] of one card."""
         cards = [card for _title, _colour, cards in reviews.ranking(2026, self.user.pk) for card in cards]
-        rows = next(rows for card, _icon, rows, _public in cards if str(card) == label)
+        rows = next(rows for card, _icon, rows, _public, _single in cards if str(card) == label)
         return [(row[0], row[6], row[8]) for row in rows]
 
     def add_ahead(self, metric, count, **kwargs):
@@ -808,9 +808,9 @@ class StoryTest(ReviewTestCase):
         add_stat(self.user, "pvp_kills", 4)
         add_stat(self.user, "pvp_biggest_kill", 900)
         response = self.client.get(self.review_url(self.user))
-        # highlights card, highlights slide, PvP slide
-        self.assertContains(response, "Biggest kill", count=3)
-        self.assertContains(response, "900 ISK", count=3)
+        # highlights card, highlights slide, PvP slide, end slide
+        self.assertContains(response, "Biggest kill", count=4)
+        self.assertContains(response, "900 ISK", count=4)
         self.assertNotContains(response, "eos-wrapped-story-ship")
 
     def test_activity_slide_shows_the_favourite_time(self):
@@ -836,6 +836,110 @@ class StoryTest(ReviewTestCase):
         response = self.client.get(self.review_url(self.user))
         self.assertNotContains(response, "eos-wrapped-story")
         self.assertNotContains(response, "eos_wrapped/story")
+
+
+class StoryExtrasTest(ReviewTestCase):
+    def page(self):
+        return reviews.page(self.user, 2026, own=True)
+
+    def add_ships(self, *names, group, meta=2):
+        """Ships of one class; their ids start at the group's."""
+        group, _ = ItemGroup.objects.get_or_create(id=group, name=f"Group {group}")
+        for number, name in enumerate(names):
+            ItemType.objects.create(id=group.pk + number, name=name, group=group, meta_group_id_raw=meta, published=True)
+
+    def test_quiz_offers_the_favourite_and_two_ships_like_it(self):
+        self.add_ships("Ishtar", "Cerberus", "Muninn", "Zealot", group=1000)
+        self.add_ships("Gila", group=1500, meta=4)
+        ItemType.objects.create(id=1900, name="Unpublished", group_id=1000, meta_group_id_raw=2)
+        ItemType.objects.create(id=1901, name="Faction", group_id=1000, meta_group_id_raw=4, published=True)
+        add_stat(self.user, "pvp_kills", 9)
+        add_stat(self.user, "pvp_ships", 5, item_id=1000, item_name="Ishtar")
+        # as often as the favourite: would be right too
+        add_stat(self.user, "pvp_ships", 5, item_id=1003, item_name="Zealot")
+
+        quiz = self.page()["quiz"]
+        self.assertEqual((quiz["ship_id"], quiz["kills"]), (1000, 5))
+        self.assertEqual(sorted(name for _id, name in quiz["choices"]), ["Cerberus", "Ishtar", "Muninn"])
+
+        content = self.client.get(self.review_url(self.user)).content.decode()
+        self.assertEqual(len(re.findall(r'class="eos-wrapped-story-choice"', content)), 3)
+        self.assertEqual(len(re.findall(r'class="eos-wrapped-story-choice" data-right>', content)), 1)
+        self.assertIn("Ishtar, on 5 kills", content)
+        # before the slide that gives it away
+        self.assertLess(content.index("eos-wrapped-story-quiz"), content.index('eos-wrapped-story-kicker">PvP</p>'))
+
+    def test_no_quiz_without_two_ships_like_it(self):
+        self.add_ships("Nyx", "Aeon", group=1000)
+        add_stat(self.user, "pvp_kills", 9)
+        add_stat(self.user, "pvp_ships", 5, item_id=1000, item_name="Nyx")
+        self.assertIsNone(self.page()["quiz"])
+        self.assertNotContains(self.client.get(self.review_url(self.user)), "eos-wrapped-story-quiz")
+
+    def test_months_are_measured_against_the_best_one(self):
+        for month, value in ((2, 50), (5, 150), (5, 50)):
+            add_stat(self.user, "isk_earned", value, month=month, item_name=f"source {value}")
+        add_stat(self.user, "isk_earned", 999, year=2025)
+        months = self.page()["cards"][0]["months"]
+        self.assertEqual(len(months), 12)
+        self.assertEqual([row[1:] for row in months if row[1]], [(50, 25), (200, 100)])
+        content = self.client.get(self.review_url(self.user)).content.decode()
+        self.assertEqual(content.count('class="eos-wrapped-story-best"'), 1)
+
+    def test_place_and_title_of_the_best_category(self):
+        for user, character_id, kills, missions in ((self.user, 1, 5, 9), (self.other, 2, 8, 3)):
+            add_stat(user, "pvp_kills", kills, character_id=character_id)
+            add_stat(user, "missions", missions, character_id=character_id)
+        page = self.page()
+        places = {entry["card"].key: entry["place"] for entry in page["cards"] if entry["place"]}
+        self.assertEqual(places, {"pvp": (2, 2, 5), "missions": (1, 2, 9)})
+        self.assertEqual(str(page["pilot_title"]), "Epic Hero")
+        self.assertEqual([(str(row[0]), *row[2:]) for row in page["best_places"]], [("Missions", 9, "", 1, 2), ("PvP kills", 5, "", 2, 2)])
+        response = self.client.get(self.review_url(self.user))
+        # its slide and the end slide
+        self.assertContains(response, "Place 1 of 2", count=2)
+        self.assertContains(response, "Epic Hero", count=1)
+
+    def test_place_is_the_one_of_the_ranking_page(self):
+        # one kill of both stands there once, and the third is second, not third
+        third, _ = create_main("third", 3)
+        for user, character_id in ((self.user, 1), (self.other, 2)):
+            add_stat(user, "pvp_biggest_kill", 60, character_id=character_id, killmail_id=10)
+        add_stat(third, "pvp_biggest_kill", 50, character_id=3, killmail_id=11)
+        self.assertEqual(reviews.own_places(third.pk, 2026), {"pvp_biggest_kill": (2, 2, 50)})
+
+    def test_every_ranking_category_has_a_title(self):
+        self.assertEqual(sorted(reviews.TITLES), sorted(reviews.LABELS))
+
+    def test_cards_and_slides_share_the_colour_of_their_theme(self):
+        add_stat(self.user, "pvp_kills", 5)
+        add_stat(self.user, "mining", 500, item_id=1230, item_name="Veldspar")
+        ItemType.objects.create(id=1230, name="Veldspar", volume=0.1)
+        content = self.client.get(self.review_url(self.user)).content.decode()
+        self.assertEqual(re.findall(r"card-header text-bg-(\w+)", content), ["info", "danger"])
+        self.assertEqual(re.findall(r"eos-wrapped-story-slide eos-wrapped-story-(\w+)", content)[-2:], ["info", "danger"])
+
+    def test_a_tag_marks_the_value_of_a_single_character(self):
+        add_stat(self.user, "npc_best_day", 5, item_id=7)
+        add_stat(self.user, "pvp_biggest_loss", 60, item_name="Rifter")
+        add_stat(self.user, "isk_earned", 100)
+        content = self.client.get(self.review_url(self.user)).content.decode()
+        self.assertEqual(re.findall(r'<dt class="col-5 mb-2">([^<]+) <span class="badge', content), ["Biggest loss"])
+        # card and slide
+        self.assertEqual(content.count(">Single</span>"), 2)
+        content = self.client.get(reverse("eos_wrapped:ranking", args=[2026])).content.decode()
+        self.assertEqual(content.count(">Single</span>"), 4)
+
+    def test_figures_of_the_ranking_stand_on_their_cards(self):
+        for value, metric, ref_type in (
+            (2, "isk_earned", "insurance"),
+            (8, "isk_spent", "manufacturing"),
+            (16, "isk_spent", "reaction"),
+        ):
+            add_stat(self.user, metric, value, item_name=ref_type)
+        page = self.page()
+        self.assertEqual(figures(page, "pvp")[-1], 2)
+        self.assertEqual(figures(page, "industry"), [0, 0, 8, 16])
 
 
 class HeaderTest(ReviewTestCase):

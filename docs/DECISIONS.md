@@ -203,6 +203,20 @@ section.
   9:16, on an upright screen) before, an end slide after. The 16:9 one
   stays at 4K for large screens, compressed but not scaled down
   (2026-12-16).
+- Cards and slides carry the colour of their theme, as in the ranking
+  (2026-12-17), "General" in grey; intro and end slide belong to no theme.
+- Tag "Single" beside the values of one character, on cards, ranking and
+  slides (2026-12-17). The sums over all characters carry none: a tag "All
+  characters" was built, looked at and dropped.
+- Quiz before the PvP slide (2026-12-17): three comparable ships, the solution
+  after one click either way, so nobody gets stuck.
+- Pilot title on the end slide (2026-12-17): the category with the best place
+  in the ranking decides, a tie goes to the first in `THEMES`. The names are
+  the game's own titles (`TITLES` in `review.py`). Their translations come
+  from `characterTitles.jsonl` of CCP's static data (de, es, fr, ko, ru, zh);
+  it has no Italian, which keeps the English name. The file does not say what
+  a title is earned for: the assignment is ours.
+- No music (2026-12-17).
 - The biggest kill stands on the highlights and on the PvP slide
   (2026-12-16): shown twice on purpose, moving it was offered and not
   chosen.

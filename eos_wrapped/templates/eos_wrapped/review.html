@@ -79,11 +79,11 @@
             {% if highlights %}
                 <div class="col">
                     <div class="card h-100">
-                        <div class="card-header"><i class="fa-solid fa-trophy fa-fw me-1" aria-hidden="true"></i>{% translate "Highlights" %}</div>
+                        <div class="card-header text-bg-secondary"><i class="fa-solid fa-trophy fa-fw me-1" aria-hidden="true"></i>{% translate "Highlights" %}</div>
                         <div class="card-body">
                             <dl class="row mb-0">
                                 {% for label, type_id, detail, value, unit, killmail_id, metric in highlights %}
-                                    <dt class="col-5">{{ label }}</dt>
+                                    <dt class="col-5 mb-2">{{ label }} {% include "eos_wrapped/partials/scope.html" with single=metric|is_in:single_character %}</dt>
                                     <dd class="col-7 text-end">
                                         {% if killmail_id %}<a href="https://zkillboard.com/kill/{{ killmail_id }}/" target="_blank" rel="noopener noreferrer" title="zKillboard">{% endif %}
                                         {% if type_id %}<img src="{{ type_id|type_icon_url:32 }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}
@@ -101,7 +101,7 @@
             {% for entry in cards %}
                 <div class="col">
                     <div class="card h-100">
-                        <div class="card-header"><i class="fa-solid fa-{{ entry.icon }} fa-fw me-1" aria-hidden="true"></i>{{ entry.card.title }}</div>
+                        <div class="card-header text-bg-{{ entry.card.colour }}"><i class="fa-solid fa-{{ entry.icon }} fa-fw me-1" aria-hidden="true"></i>{{ entry.card.title }}</div>
                         <div class="card-body">
                             <dl class="row mb-0">
                                 {% for label, value, unit in entry.figures %}
@@ -205,7 +205,7 @@
 
                             {% if highlights %}
                                 <div class="carousel-item">
-                                    <div class="eos-wrapped-story-slide">
+                                    <div class="eos-wrapped-story-slide eos-wrapped-story-secondary eos-wrapped-story-dense">
                                         <p class="eos-wrapped-story-kicker">{% translate "Highlights" %}</p>
                                         <div class="eos-wrapped-story-figures">
                                             {% for label, type_id, detail, value, unit, killmail_id, metric in highlights %}
@@ -214,29 +214,66 @@
                                                         <img src="{{ type_id|type_render_url:512 }}" class="eos-wrapped-story-ship rounded mx-auto" width="256" height="256" alt="">
                                                     {% endif %}
                                                     <span class="eos-wrapped-story-number">{{ value|dotted }} {{ unit }}</span>
-                                                    <span class="eos-wrapped-story-label">{{ label }}{% if detail %}: {{ detail }}{% endif %}</span>
+                                                    <span class="eos-wrapped-story-label">{{ label }}{% if detail %}: {{ detail }}{% endif %} {% include "eos_wrapped/partials/scope.html" with single=metric|is_in:single_character %}</span>
                                                 </div>
                                             {% endfor %}
                                         </div>
+                                        <i class="fa-solid fa-trophy eos-wrapped-story-symbol" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             {% endif %}
 
                             {% for entry in cards %}
                                 {% if not entry.empty %}
+                                    {% if entry.card.key == "pvp" and quiz %}
+                                        <div class="carousel-item">
+                                            <div class="eos-wrapped-story-slide eos-wrapped-story-danger eos-wrapped-story-quiz">
+                                                <p class="eos-wrapped-story-kicker">{% translate "Quiz" %}</p>
+                                                <p class="eos-wrapped-story-question">{% translate "Which ship was flown most often?" %}</p>
+                                                <div class="d-flex flex-wrap justify-content-center gap-3">
+                                                    {% for type_id, name in quiz.choices %}
+                                                        {# the name below says what the picture shows #}
+                                                        <button type="button" class="eos-wrapped-story-choice"{% if type_id == quiz.ship_id %} data-right{% endif %}>
+                                                            <img src="{{ type_id|type_render_url:256 }}" class="eos-wrapped-story-ship rounded" width="256" height="256" alt="">
+                                                            <span>{{ name }}</span>
+                                                        </button>
+                                                    {% endfor %}
+                                                </div>
+                                                <div class="eos-wrapped-story-answer" aria-live="polite">
+                                                    <p class="eos-wrapped-story-right" hidden>{% translate "Correct!" %}</p>
+                                                    <p class="eos-wrapped-story-wrong" hidden>{% translate "Not quite!" %}</p>
+                                                    <p class="eos-wrapped-story-solution" hidden>{% blocktranslate count counter=quiz.kills with ship=quiz.name kills=quiz.kills|dotted %}{{ ship }}, on {{ kills }} kill{% plural %}{{ ship }}, on {{ kills }} kills{% endblocktranslate %}</p>
+                                                </div>
+                                                <i class="fa-solid fa-question eos-wrapped-story-symbol" aria-hidden="true"></i>
+                                            </div>
+                                        </div>
+                                    {% endif %}
                                     <div class="carousel-item">
-                                        <div class="eos-wrapped-story-slide">
+                                        <div class="eos-wrapped-story-slide eos-wrapped-story-{{ entry.card.colour }}{% if entry.card.key == "pvp" %} eos-wrapped-story-dense{% endif %}">
                                             <p class="eos-wrapped-story-kicker">{{ entry.card.title }}</p>
                                             <div class="eos-wrapped-story-figures">
                                                 {% for label, value, unit in entry.figures %}
                                                     {% if value %}
                                                         <div class="eos-wrapped-story-figure">
-                                                            <span class="eos-wrapped-story-number">{{ value|dotted }} {{ unit }}</span>
+                                                            <span class="eos-wrapped-story-number"><span{% if forloop.first %} class="eos-wrapped-story-count"{% endif %}>{{ value|dotted }}</span> {{ unit }}</span>
                                                             <span class="eos-wrapped-story-label">{{ label }}</span>
+                                                            {% if forloop.first and entry.place %}
+                                                                <span class="eos-wrapped-story-place">{% blocktranslate with place=entry.place.0|dotted total=entry.place.1|dotted %}Place {{ place }} of {{ total }}{% endblocktranslate %}</span>
+                                                            {% endif %}
                                                         </div>
                                                     {% endif %}
                                                 {% endfor %}
                                             </div>
+                                            {% if entry.months %}
+                                                <ol class="eos-wrapped-story-months">
+                                                    {% for month, value, percent in entry.months %}
+                                                        <li{% if percent == 100 %} class="eos-wrapped-story-best"{% endif %} title="{{ value|dotted }}">
+                                                            <span class="eos-wrapped-story-bar"><span style="height: {{ percent }}%"></span></span>
+                                                            {{ month }}<span class="visually-hidden">: {{ value|dotted }}</span>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ol>
+                                            {% endif %}
                                             {% if entry.tops %}
                                                 <div class="d-flex flex-wrap justify-content-center align-items-end gap-5">
                                                     {% if entry.card.key == "pvp" %}
@@ -246,7 +283,7 @@
                                                                     {% if type_id %}
                                                                         <img src="{{ type_id|type_render_url:512 }}" class="eos-wrapped-story-ship rounded mx-auto" width="256" height="256" alt="">
                                                                     {% endif %}
-                                                                    <span class="eos-wrapped-story-label">{{ label }}{% if detail %}: {{ value|dotted }} {{ unit }}{% endif %}</span>
+                                                                    <span class="eos-wrapped-story-label">{{ label }}{% if detail %}: {{ value|dotted }} {{ unit }}{% endif %} {% include "eos_wrapped/partials/scope.html" with single=True %}</span>
                                                                     <span class="eos-wrapped-story-number">{% if detail %}{{ detail }}{% else %}{{ value|dotted }} {{ unit }}{% endif %}</span>
                                                                 </div>
                                                             {% endif %}
@@ -275,6 +312,7 @@
                                                     <span class="eos-wrapped-story-number">{{ favourite_time.weekday }} {{ favourite_time.hour|stringformat:"02d" }}:00-{{ favourite_time.until|stringformat:"02d" }}:00</span>
                                                 </div>
                                             {% endif %}
+                                            <i class="fa-solid fa-{{ entry.icon }} eos-wrapped-story-symbol" aria-hidden="true"></i>
                                         </div>
                                     </div>
                                 {% endif %}
@@ -282,7 +320,23 @@
 
                             <div class="carousel-item">
                                 <div class="eos-wrapped-story-slide">
-                                    <p class="eos-wrapped-story-title">{{ year }}</p>
+                                    {% if main %}
+                                        <img src="{{ main|character_portrait_url:256 }}" class="rounded-circle" width="128" height="128" alt="">
+                                    {% endif %}
+                                    <p class="eos-wrapped-story-kicker">{{ main_name }} · {{ year }}</p>
+                                    {% if pilot_title %}
+                                        <p class="eos-wrapped-story-title">{{ pilot_title }}</p>
+                                        <ul class="eos-wrapped-story-summary">
+                                            {% for label, icon, value, unit, place, count in best_places %}
+                                                <li>
+                                                    <i class="fa-solid fa-{{ icon }} fa-fw" aria-hidden="true"></i>
+                                                    <span>{{ label }}</span>
+                                                    <strong>{{ value|dotted }} {{ unit }}</strong>
+                                                    <span class="eos-wrapped-story-place">{% blocktranslate with place=place|dotted total=count|dotted %}Place {{ place }} of {{ total }}{% endblocktranslate %}</span>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
                                     <button type="button" class="btn btn-light btn-lg" data-bs-dismiss="modal">{% translate "Show the overview" %}</button>
                                 </div>
                             </div>

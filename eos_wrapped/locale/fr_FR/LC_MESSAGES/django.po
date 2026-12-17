@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 21:38+0000\n"
+"POT-Creation-Date: 2026-12-17 09:23+0000\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,285 +14,381 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:48 review.py:151
+#: review.py:53 review.py:173
 msgid "ISK earned"
 msgstr "ISK gagnés"
 
-#: review.py:48
+#: review.py:53
 msgid "Top sources"
 msgstr "Principales sources"
 
-#: review.py:49
+#: review.py:54
 msgid "ISK spent"
 msgstr "ISK dépensés"
 
-#: review.py:49
+#: review.py:54
 msgid "Top expenses"
 msgstr "Principales dépenses"
 
-#: review.py:52
+#: review.py:57
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:53 review.py:153
+#: review.py:58 review.py:175
 msgid "Ratting ISK"
 msgstr "ISK de ratting"
 
-#: review.py:53
+#: review.py:58
 msgid "NPCs killed"
 msgstr "NPCs détruits"
 
-#: review.py:54
+#: review.py:59
 msgid "Favourite NPCs"
 msgstr "NPCs préférés"
 
-#: review.py:58
+#: review.py:64
 msgid "Missions and daily goals"
 msgstr "Missions et objectifs quotidiens"
 
-#: review.py:60 review.py:164
+#: review.py:66 review.py:186
 msgid "Missions"
 msgstr "Missions"
 
-#: review.py:61
+#: review.py:67
 msgid "Mission ISK"
 msgstr "ISK de missions"
 
-#: review.py:62 review.py:165
+#: review.py:68 review.py:187
 msgid "Daily goals"
 msgstr "Objectifs quotidiens"
 
-#: review.py:63
+#: review.py:69
 msgid "Daily goal ISK"
 msgstr "ISK des objectifs quotidiens"
 
-#: review.py:68 review.py:203
+#: review.py:75 review.py:225
 msgid "Mining"
 msgstr "Minage"
 
-#: review.py:69
+#: review.py:76
 msgid "Value at today's prices"
 msgstr "Valeur aux prix d'aujourd'hui"
 
-#: review.py:69
+#: review.py:76
 msgid "Volume"
 msgstr "Volume"
 
-#: review.py:70
+#: review.py:77
 msgid "Top ores"
 msgstr "Principaux minerais"
 
-#: review.py:72
+#: review.py:80
 msgid "Skills"
 msgstr "Skills"
 
-#: review.py:72 review.py:155
+#: review.py:80 review.py:177
 msgid "Skill points gained"
 msgstr "Points de skill gagnés"
 
-#: review.py:75 review.py:204
+#: review.py:83 review.py:226
 msgid "Industry"
 msgstr "Industrie"
 
-#: review.py:76
+#: review.py:85
 msgid "Jobs"
 msgstr "Jobs"
 
-#: review.py:76
+#: review.py:86
 msgid "Runs"
 msgstr "Runs"
 
-#: review.py:77
-msgid "Top products (runs)"
-msgstr "Principaux produits (runs)"
-
-#: review.py:81 review.py:205
-msgid "Trade"
-msgstr "Commerce"
-
-#: review.py:83 review.py:162
-msgid "Sold"
-msgstr "Vendu"
-
-#: review.py:84 review.py:163
-msgid "Bought"
-msgstr "Acheté"
-
-#: review.py:85
-msgid "Sales tax"
-msgstr "Taxe de vente"
-
-#: review.py:86
-msgid "Broker fees"
-msgstr "Frais de courtage"
-
-#: review.py:91
-msgid "Ansiblex"
-msgstr "Ansiblex"
-
-#: review.py:92
-msgid "Jumps"
-msgstr "Sauts"
-
-#: review.py:92
-msgid "Fees"
-msgstr "Frais"
-
-#: review.py:93
-msgid "Favourite routes"
-msgstr "Trajets préférés"
-
-#: review.py:97 review.py:98
-msgid "Contracts"
-msgstr "Contrats"
-
-#: review.py:98
-msgid "Contract ISK"
-msgstr "ISK des contrats"
-
-#: review.py:99
-msgid "By type"
-msgstr "Par type"
-
-#: review.py:104 review.py:186
-msgid "PvP"
-msgstr "PvP"
-
-#: review.py:106
-msgid "Kills"
-msgstr "Kills"
-
-#: review.py:107 review.py:157
-msgid "Solo kills"
-msgstr "Kills en solo"
-
-#: review.py:108
-msgid "Losses"
-msgstr "Pertes"
-
-#: review.py:109 review.py:158
-msgid "ISK destroyed"
-msgstr "ISK détruits"
-
-#: review.py:110
-msgid "ISK lost"
-msgstr "ISK perdus"
-
-#: review.py:112
-msgid "Favourite ships"
-msgstr "Vaisseaux préférés"
-
-#: review.py:112
-msgid "Favourite weapons"
-msgstr "Armes préférées"
-
-#: review.py:117
-msgid "Activity"
-msgstr "Activité"
-
-#: review.py:118
-msgid "Active days"
-msgstr "Jours actifs"
-
-#: review.py:118 review.py:167
-msgid "Active hours"
-msgstr "Heures actives"
-
-#: review.py:125
-msgid "Biggest kill"
-msgstr "Plus gros kill"
-
-#: review.py:126
-msgid "Biggest loss"
-msgstr "Plus grosse perte"
-
-#: review.py:127
-msgid "Biggest purchase"
-msgstr "Plus gros achat"
-
-#: review.py:128
-msgid "Biggest sale"
-msgstr "Plus grosse vente"
-
-#: review.py:131
-msgid "Most ships lost of one type"
-msgstr "Plus de vaisseaux perdus d'un même type"
-
-#: review.py:134
-msgid "Most NPCs in a day"
-msgstr "Le plus de NPCs en un jour"
-
-#: review.py:135
-msgid "Most NPCs in one tick"
-msgstr "Le plus de NPCs en un tick"
-
-#: review.py:136
-msgid "Biggest bounty tick"
-msgstr "Plus gros tick de bounties"
-
-#: review.py:152
-msgid "Insurance payouts"
-msgstr "Indemnités d'assurance"
-
-#: review.py:154
-msgid "Mining value"
-msgstr "Valeur du minage"
-
-#: review.py:156
-msgid "PvP kills"
-msgstr "Kills PvP"
-
-#: review.py:159
-msgid "Industry runs"
-msgstr "Runs d'industrie"
-
-#: review.py:160
+#: review.py:87 review.py:182
 msgid "Spent on manufacturing"
 msgstr "Dépensé en fabrication"
 
-#: review.py:161
+#: review.py:88 review.py:183
 msgid "Spent on reactions"
 msgstr "Dépensé en réactions"
 
-#: review.py:166
+#: review.py:90
+msgid "Top products (runs)"
+msgstr "Principaux produits (runs)"
+
+#: review.py:95 review.py:227
+msgid "Trade"
+msgstr "Commerce"
+
+#: review.py:97 review.py:184
+msgid "Sold"
+msgstr "Vendu"
+
+#: review.py:98 review.py:185
+msgid "Bought"
+msgstr "Acheté"
+
+#: review.py:99
+msgid "Sales tax"
+msgstr "Taxe de vente"
+
+#: review.py:100
+msgid "Broker fees"
+msgstr "Frais de courtage"
+
+#: review.py:106
+msgid "Ansiblex"
+msgstr "Ansiblex"
+
+#: review.py:107
+msgid "Jumps"
+msgstr "Sauts"
+
+#: review.py:107
+msgid "Fees"
+msgstr "Frais"
+
+#: review.py:108
+msgid "Favourite routes"
+msgstr "Trajets préférés"
+
+#: review.py:112 review.py:113
+msgid "Contracts"
+msgstr "Contrats"
+
+#: review.py:113
+msgid "Contract ISK"
+msgstr "ISK des contrats"
+
+#: review.py:114
+msgid "By type"
+msgstr "Par type"
+
+#: review.py:120 review.py:208
+msgid "PvP"
+msgstr "PvP"
+
+#: review.py:122
+msgid "Kills"
+msgstr "Kills"
+
+#: review.py:123 review.py:179
+msgid "Solo kills"
+msgstr "Kills en solo"
+
+#: review.py:124
+msgid "Losses"
+msgstr "Pertes"
+
+#: review.py:125 review.py:180
+msgid "ISK destroyed"
+msgstr "ISK détruits"
+
+#: review.py:126
+msgid "ISK lost"
+msgstr "ISK perdus"
+
+#: review.py:127 review.py:174
+msgid "Insurance payouts"
+msgstr "Indemnités d'assurance"
+
+#: review.py:129
+msgid "Favourite ships"
+msgstr "Vaisseaux préférés"
+
+#: review.py:129
+msgid "Favourite weapons"
+msgstr "Armes préférées"
+
+#: review.py:136
+msgid "Activity"
+msgstr "Activité"
+
+#: review.py:137
+msgid "Active days"
+msgstr "Jours actifs"
+
+#: review.py:137 review.py:189
+msgid "Active hours"
+msgstr "Heures actives"
+
+#: review.py:145
+msgid "Biggest kill"
+msgstr "Plus gros kill"
+
+#: review.py:146
+msgid "Biggest loss"
+msgstr "Plus grosse perte"
+
+#: review.py:147
+msgid "Biggest purchase"
+msgstr "Plus gros achat"
+
+#: review.py:148
+msgid "Biggest sale"
+msgstr "Plus grosse vente"
+
+#: review.py:151
+msgid "Most ships lost of one type"
+msgstr "Plus de vaisseaux perdus d'un même type"
+
+#: review.py:154
+msgid "Most NPCs in a day"
+msgstr "Le plus de NPCs en un jour"
+
+#: review.py:155
+msgid "Most NPCs in one tick"
+msgstr "Le plus de NPCs en un tick"
+
+#: review.py:156
+msgid "Biggest bounty tick"
+msgstr "Plus gros tick de bounties"
+
+#: review.py:176
+msgid "Mining value"
+msgstr "Valeur du minage"
+
+#: review.py:178
+msgid "PvP kills"
+msgstr "Kills PvP"
+
+#: review.py:181
+msgid "Industry runs"
+msgstr "Runs d'industrie"
+
+#: review.py:188
 msgid "Ansiblex jumps"
 msgstr "Sauts par Ansiblex"
 
-#: review.py:178 review.py:366
+#: review.py:200 review.py:417
 msgid "Longest streak"
 msgstr "Plus longue série"
 
-#: review.py:199
+#: review.py:221
 msgid "PvE"
 msgstr "PvE"
 
-#: review.py:206
+#: review.py:228
 msgid "General"
 msgstr "Général"
 
-#: review.py:366 review.py:533
+#: review.py:234
+msgid "Opportunist"
+msgstr "Opportuniste"
+
+#: review.py:235
+msgid "Wardog"
+msgstr "Cerbère"
+
+#: review.py:236
+msgid "Duelist"
+msgstr "Duelliste"
+
+#: review.py:237
+msgid "Steel Shatterer"
+msgstr "Brise-acier"
+
+#: review.py:238
+msgid "Meat Popsicle"
+msgstr "Chair à canon"
+
+#: review.py:239
+msgid "Unbreakable Warrior"
+msgstr "Guerrier inébranlable"
+
+#: review.py:240
+msgid "Recycling Enthusiast"
+msgstr "Adepte du recyclage"
+
+#: review.py:241
+msgid "Enforcer"
+msgstr "Exécuteur"
+
+#: review.py:242
+msgid "Rat Eradicator"
+msgstr "Dératiseur expert"
+
+#: review.py:243
+msgid "Rat Catcher"
+msgstr "Dératiseur"
+
+#: review.py:244
+msgid "System Sweeper"
+msgstr "Balayeur système"
+
+#: review.py:245
+msgid "Epic Hero"
+msgstr "Hercule"
+
+#: review.py:246
+msgid "Insightful Operator"
+msgstr "Opérateur perspicace"
+
+#: review.py:247
+msgid "Rockhound"
+msgstr "Minéralophile"
+
+#: review.py:248
+msgid "Industrialist"
+msgstr "Industriel"
+
+#: review.py:249
+msgid "Titan of Industry"
+msgstr "Industrie titanesque"
+
+#: review.py:250
+msgid "Metallurgist"
+msgstr "Métallurgiste"
+
+#: review.py:251
+msgid "Market Tycoon"
+msgstr "Magnat du marché"
+
+#: review.py:252
+msgid "Big Spender"
+msgstr "Panier percé"
+
+#: review.py:253
+msgid "Executive Pilot"
+msgstr "Pilote-directeur général"
+
+#: review.py:254
+msgid "Graduate"
+msgstr "Récipiendaire"
+
+#: review.py:255
+msgid "Explorer"
+msgstr "Explorateur"
+
+#: review.py:256
+msgid "Trailmaster"
+msgstr "Ouvreur de pistes"
+
+#: review.py:257
+msgid "Corridor Architect"
+msgstr "Architecte de couloir"
+
+#: review.py:417 review.py:634
 msgid "day"
 msgid_plural "days"
 msgstr[0] "jour"
 msgstr[1] "jours"
 
-#: review.py:370
+#: review.py:421
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "heure"
 msgstr[1] "heures"
 
-#: review.py:371
+#: review.py:422
 msgid "Most active month"
 msgstr "Mois le plus actif"
 
-#: review.py:383 review.py:534
+#: review.py:434 review.py:635
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 msgstr[1] "NPCs"
 
-#: review.py:410
+#: review.py:506
 msgid "Other Ansiblexes"
 msgstr "Autres Ansiblex"
 
@@ -320,6 +416,14 @@ msgstr "Mon Wrapped %(year)s"
 #: templates/eos_wrapped/review.html:46
 msgid "Play story"
 msgstr "Lancer l'histoire"
+
+#: templates/eos_wrapped/partials/scope.html:1
+msgid "Single character"
+msgstr "Un seul Character"
+
+#: templates/eos_wrapped/partials/scope.html:1
+msgid "Single"
+msgstr "Individuel"
 
 #: templates/eos_wrapped/ranking.html:12
 msgid ""
@@ -391,11 +495,11 @@ msgstr "Temps forts"
 msgid "Since the end of %(since)s: there is no total from before %(year)s."
 msgstr "Depuis fin %(since)s : aucun total antérieur à %(year)s."
 
-#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:274
+#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:311
 msgid "Favourite time"
 msgstr "Heure préférée"
 
-#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:274
+#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:311
 msgid "EVE time (UTC)"
 msgstr "Heure EVE (UTC)"
 
@@ -415,15 +519,43 @@ msgstr "Character"
 msgid "Skip"
 msgstr "Passer"
 
-#: templates/eos_wrapped/review.html:286
+#: templates/eos_wrapped/review.html:231
+msgid "Quiz"
+msgstr "Quiz"
+
+#: templates/eos_wrapped/review.html:232
+msgid "Which ship was flown most often?"
+msgstr "Quel vaisseau a été le plus piloté ?"
+
+#: templates/eos_wrapped/review.html:243
+msgid "Correct!"
+msgstr "Correct !"
+
+#: templates/eos_wrapped/review.html:244
+msgid "Not quite!"
+msgstr "Pas tout à fait !"
+
+#: templates/eos_wrapped/review.html:245
+#, python-format
+msgid "%(ship)s, on %(kills)s kill"
+msgid_plural "%(ship)s, on %(kills)s kills"
+msgstr[0] "%(ship)s, sur %(kills)s kill"
+msgstr[1] "%(ship)s, sur %(kills)s kills"
+
+#: templates/eos_wrapped/review.html:261 templates/eos_wrapped/review.html:335
+#, python-format
+msgid "Place %(place)s of %(total)s"
+msgstr "Place %(place)s sur %(total)s"
+
+#: templates/eos_wrapped/review.html:340
 msgid "Show the overview"
 msgstr "Voir l'aperçu"
 
-#: templates/eos_wrapped/review.html:292
+#: templates/eos_wrapped/review.html:346
 msgid "Previous"
 msgstr "Précédent"
 
-#: templates/eos_wrapped/review.html:296
+#: templates/eos_wrapped/review.html:350
 msgid "Next"
 msgstr "Suivant"
 

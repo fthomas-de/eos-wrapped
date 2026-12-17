@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 21:38+0000\n"
+"POT-Creation-Date: 2026-12-17 09:23+0000\n"
 "Language: ko_KR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,282 +14,378 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:48 review.py:151
+#: review.py:53 review.py:173
 msgid "ISK earned"
 msgstr "번 ISK"
 
-#: review.py:48
+#: review.py:53
 msgid "Top sources"
 msgstr "주요 수입원"
 
-#: review.py:49
+#: review.py:54
 msgid "ISK spent"
 msgstr "쓴 ISK"
 
-#: review.py:49
+#: review.py:54
 msgid "Top expenses"
 msgstr "주요 지출"
 
-#: review.py:52
+#: review.py:57
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:53 review.py:153
+#: review.py:58 review.py:175
 msgid "Ratting ISK"
 msgstr "Ratting ISK"
 
-#: review.py:53
+#: review.py:58
 msgid "NPCs killed"
 msgstr "처치한 NPC"
 
-#: review.py:54
+#: review.py:59
 msgid "Favourite NPCs"
 msgstr "가장 많이 잡은 NPC"
 
-#: review.py:58
+#: review.py:64
 msgid "Missions and daily goals"
 msgstr "미션과 일일 목표"
 
-#: review.py:60 review.py:164
+#: review.py:66 review.py:186
 msgid "Missions"
 msgstr "미션"
 
-#: review.py:61
+#: review.py:67
 msgid "Mission ISK"
 msgstr "미션 ISK"
 
-#: review.py:62 review.py:165
+#: review.py:68 review.py:187
 msgid "Daily goals"
 msgstr "일일 목표"
 
-#: review.py:63
+#: review.py:69
 msgid "Daily goal ISK"
 msgstr "일일 목표 ISK"
 
-#: review.py:68 review.py:203
+#: review.py:75 review.py:225
 msgid "Mining"
 msgstr "채굴"
 
-#: review.py:69
+#: review.py:76
 msgid "Value at today's prices"
 msgstr "오늘 시세 기준 가치"
 
-#: review.py:69
+#: review.py:76
 msgid "Volume"
 msgstr "부피"
 
-#: review.py:70
+#: review.py:77
 msgid "Top ores"
 msgstr "주요 광석"
 
-#: review.py:72
+#: review.py:80
 msgid "Skills"
 msgstr "스킬"
 
-#: review.py:72 review.py:155
+#: review.py:80 review.py:177
 msgid "Skill points gained"
 msgstr "획득한 스킬 포인트"
 
-#: review.py:75 review.py:204
+#: review.py:83 review.py:226
 msgid "Industry"
 msgstr "산업"
 
-#: review.py:76
+#: review.py:85
 msgid "Jobs"
 msgstr "작업"
 
-#: review.py:76
+#: review.py:86
 msgid "Runs"
 msgstr "런"
 
-#: review.py:77
-msgid "Top products (runs)"
-msgstr "주요 생산품 (런)"
-
-#: review.py:81 review.py:205
-msgid "Trade"
-msgstr "거래"
-
-#: review.py:83 review.py:162
-msgid "Sold"
-msgstr "판매"
-
-#: review.py:84 review.py:163
-msgid "Bought"
-msgstr "구매"
-
-#: review.py:85
-msgid "Sales tax"
-msgstr "판매세"
-
-#: review.py:86
-msgid "Broker fees"
-msgstr "중개 수수료"
-
-#: review.py:91
-msgid "Ansiblex"
-msgstr "Ansiblex"
-
-#: review.py:92
-msgid "Jumps"
-msgstr "점프"
-
-#: review.py:92
-msgid "Fees"
-msgstr "수수료"
-
-#: review.py:93
-msgid "Favourite routes"
-msgstr "자주 이용한 경로"
-
-#: review.py:97 review.py:98
-msgid "Contracts"
-msgstr "계약"
-
-#: review.py:98
-msgid "Contract ISK"
-msgstr "계약 ISK"
-
-#: review.py:99
-msgid "By type"
-msgstr "유형별"
-
-#: review.py:104 review.py:186
-msgid "PvP"
-msgstr "PvP"
-
-#: review.py:106
-msgid "Kills"
-msgstr "킬"
-
-#: review.py:107 review.py:157
-msgid "Solo kills"
-msgstr "솔로 킬"
-
-#: review.py:108
-msgid "Losses"
-msgstr "손실"
-
-#: review.py:109 review.py:158
-msgid "ISK destroyed"
-msgstr "파괴한 ISK"
-
-#: review.py:110
-msgid "ISK lost"
-msgstr "잃은 ISK"
-
-#: review.py:112
-msgid "Favourite ships"
-msgstr "자주 탄 함선"
-
-#: review.py:112
-msgid "Favourite weapons"
-msgstr "자주 쓴 무기"
-
-#: review.py:117
-msgid "Activity"
-msgstr "활동"
-
-#: review.py:118
-msgid "Active days"
-msgstr "활동한 날"
-
-#: review.py:118 review.py:167
-msgid "Active hours"
-msgstr "활동 시간"
-
-#: review.py:125
-msgid "Biggest kill"
-msgstr "최대 킬"
-
-#: review.py:126
-msgid "Biggest loss"
-msgstr "최대 손실"
-
-#: review.py:127
-msgid "Biggest purchase"
-msgstr "최대 구매"
-
-#: review.py:128
-msgid "Biggest sale"
-msgstr "최대 판매"
-
-#: review.py:131
-msgid "Most ships lost of one type"
-msgstr "동일 함선 최다 손실"
-
-#: review.py:134
-msgid "Most NPCs in a day"
-msgstr "하루 최다 NPC"
-
-#: review.py:135
-msgid "Most NPCs in one tick"
-msgstr "한 틱 최다 NPC"
-
-#: review.py:136
-msgid "Biggest bounty tick"
-msgstr "최대 바운티 틱"
-
-#: review.py:152
-msgid "Insurance payouts"
-msgstr "보험금"
-
-#: review.py:154
-msgid "Mining value"
-msgstr "채굴 가치"
-
-#: review.py:156
-msgid "PvP kills"
-msgstr "PvP 킬"
-
-#: review.py:159
-msgid "Industry runs"
-msgstr "산업 런"
-
-#: review.py:160
+#: review.py:87 review.py:182
 msgid "Spent on manufacturing"
 msgstr "제조 지출"
 
-#: review.py:161
+#: review.py:88 review.py:183
 msgid "Spent on reactions"
 msgstr "반응 지출"
 
-#: review.py:166
+#: review.py:90
+msgid "Top products (runs)"
+msgstr "주요 생산품 (런)"
+
+#: review.py:95 review.py:227
+msgid "Trade"
+msgstr "거래"
+
+#: review.py:97 review.py:184
+msgid "Sold"
+msgstr "판매"
+
+#: review.py:98 review.py:185
+msgid "Bought"
+msgstr "구매"
+
+#: review.py:99
+msgid "Sales tax"
+msgstr "판매세"
+
+#: review.py:100
+msgid "Broker fees"
+msgstr "중개 수수료"
+
+#: review.py:106
+msgid "Ansiblex"
+msgstr "Ansiblex"
+
+#: review.py:107
+msgid "Jumps"
+msgstr "점프"
+
+#: review.py:107
+msgid "Fees"
+msgstr "수수료"
+
+#: review.py:108
+msgid "Favourite routes"
+msgstr "자주 이용한 경로"
+
+#: review.py:112 review.py:113
+msgid "Contracts"
+msgstr "계약"
+
+#: review.py:113
+msgid "Contract ISK"
+msgstr "계약 ISK"
+
+#: review.py:114
+msgid "By type"
+msgstr "유형별"
+
+#: review.py:120 review.py:208
+msgid "PvP"
+msgstr "PvP"
+
+#: review.py:122
+msgid "Kills"
+msgstr "킬"
+
+#: review.py:123 review.py:179
+msgid "Solo kills"
+msgstr "솔로 킬"
+
+#: review.py:124
+msgid "Losses"
+msgstr "손실"
+
+#: review.py:125 review.py:180
+msgid "ISK destroyed"
+msgstr "파괴한 ISK"
+
+#: review.py:126
+msgid "ISK lost"
+msgstr "잃은 ISK"
+
+#: review.py:127 review.py:174
+msgid "Insurance payouts"
+msgstr "보험금"
+
+#: review.py:129
+msgid "Favourite ships"
+msgstr "자주 탄 함선"
+
+#: review.py:129
+msgid "Favourite weapons"
+msgstr "자주 쓴 무기"
+
+#: review.py:136
+msgid "Activity"
+msgstr "활동"
+
+#: review.py:137
+msgid "Active days"
+msgstr "활동한 날"
+
+#: review.py:137 review.py:189
+msgid "Active hours"
+msgstr "활동 시간"
+
+#: review.py:145
+msgid "Biggest kill"
+msgstr "최대 킬"
+
+#: review.py:146
+msgid "Biggest loss"
+msgstr "최대 손실"
+
+#: review.py:147
+msgid "Biggest purchase"
+msgstr "최대 구매"
+
+#: review.py:148
+msgid "Biggest sale"
+msgstr "최대 판매"
+
+#: review.py:151
+msgid "Most ships lost of one type"
+msgstr "동일 함선 최다 손실"
+
+#: review.py:154
+msgid "Most NPCs in a day"
+msgstr "하루 최다 NPC"
+
+#: review.py:155
+msgid "Most NPCs in one tick"
+msgstr "한 틱 최다 NPC"
+
+#: review.py:156
+msgid "Biggest bounty tick"
+msgstr "최대 바운티 틱"
+
+#: review.py:176
+msgid "Mining value"
+msgstr "채굴 가치"
+
+#: review.py:178
+msgid "PvP kills"
+msgstr "PvP 킬"
+
+#: review.py:181
+msgid "Industry runs"
+msgstr "산업 런"
+
+#: review.py:188
 msgid "Ansiblex jumps"
 msgstr "Ansiblex 점프"
 
-#: review.py:178 review.py:366
+#: review.py:200 review.py:417
 msgid "Longest streak"
 msgstr "최장 연속 활동"
 
-#: review.py:199
+#: review.py:221
 msgid "PvE"
 msgstr "PvE"
 
-#: review.py:206
+#: review.py:228
 msgid "General"
 msgstr "일반"
 
-#: review.py:366 review.py:533
+#: review.py:234
+msgid "Opportunist"
+msgstr "기회주의자"
+
+#: review.py:235
+msgid "Wardog"
+msgstr "특급전사"
+
+#: review.py:236
+msgid "Duelist"
+msgstr "결투의 대가"
+
+#: review.py:237
+msgid "Steel Shatterer"
+msgstr "강철의 분쇄자"
+
+#: review.py:238
+msgid "Meat Popsicle"
+msgstr "얼어있는 고기덩어리"
+
+#: review.py:239
+msgid "Unbreakable Warrior"
+msgstr "꺾이지 않는 전사"
+
+#: review.py:240
+msgid "Recycling Enthusiast"
+msgstr "모범 재활용"
+
+#: review.py:241
+msgid "Enforcer"
+msgstr "인포서"
+
+#: review.py:242
+msgid "Rat Eradicator"
+msgstr "쥐 박멸자"
+
+#: review.py:243
+msgid "Rat Catcher"
+msgstr "쥐 사냥꾼"
+
+#: review.py:244
+msgid "System Sweeper"
+msgstr "성계 해결사"
+
+#: review.py:245
+msgid "Epic Hero"
+msgstr "전설의 영웅"
+
+#: review.py:246
+msgid "Insightful Operator"
+msgstr "운영자의 통찰"
+
+#: review.py:247
+msgid "Rockhound"
+msgstr "지질학자"
+
+#: review.py:248
+msgid "Industrialist"
+msgstr "산업가"
+
+#: review.py:249
+msgid "Titan of Industry"
+msgstr "산업계의 거인"
+
+#: review.py:250
+msgid "Metallurgist"
+msgstr "금속공학자"
+
+#: review.py:251
+msgid "Market Tycoon"
+msgstr "거래소의 거물"
+
+#: review.py:252
+msgid "Big Spender"
+msgstr "큰손"
+
+#: review.py:253
+msgid "Executive Pilot"
+msgstr "임원 파일럿"
+
+#: review.py:254
+msgid "Graduate"
+msgstr "수료생"
+
+#: review.py:255
+msgid "Explorer"
+msgstr "탐험가"
+
+#: review.py:256
+msgid "Trailmaster"
+msgstr "트레일마스터"
+
+#: review.py:257
+msgid "Corridor Architect"
+msgstr "회랑 건축가"
+
+#: review.py:417 review.py:634
 msgid "day"
 msgid_plural "days"
 msgstr[0] "일"
 
-#: review.py:370
+#: review.py:421
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "시간"
 
-#: review.py:371
+#: review.py:422
 msgid "Most active month"
 msgstr "가장 활발한 달"
 
-#: review.py:383 review.py:534
+#: review.py:434 review.py:635
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 
-#: review.py:410
+#: review.py:506
 msgid "Other Ansiblexes"
 msgstr "기타 Ansiblex"
 
@@ -317,6 +413,14 @@ msgstr "나의 Wrapped %(year)s"
 #: templates/eos_wrapped/review.html:46
 msgid "Play story"
 msgstr "스토리 재생"
+
+#: templates/eos_wrapped/partials/scope.html:1
+msgid "Single character"
+msgstr "단일 Character"
+
+#: templates/eos_wrapped/partials/scope.html:1
+msgid "Single"
+msgstr "단일"
 
 #: templates/eos_wrapped/ranking.html:12
 msgid ""
@@ -386,11 +490,11 @@ msgstr "하이라이트"
 msgid "Since the end of %(since)s: there is no total from before %(year)s."
 msgstr "%(since)s 말부터: %(year)s년 이전 합계가 없습니다."
 
-#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:274
+#: templates/eos_wrapped/review.html:119 templates/eos_wrapped/review.html:311
 msgid "Favourite time"
 msgstr "가장 활발한 시간"
 
-#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:274
+#: templates/eos_wrapped/review.html:122 templates/eos_wrapped/review.html:311
 msgid "EVE time (UTC)"
 msgstr "EVE 시간 (UTC)"
 
@@ -410,15 +514,42 @@ msgstr "Character"
 msgid "Skip"
 msgstr "건너뛰기"
 
-#: templates/eos_wrapped/review.html:286
+#: templates/eos_wrapped/review.html:231
+msgid "Quiz"
+msgstr "퀴즈"
+
+#: templates/eos_wrapped/review.html:232
+msgid "Which ship was flown most often?"
+msgstr "가장 자주 탄 함선은?"
+
+#: templates/eos_wrapped/review.html:243
+msgid "Correct!"
+msgstr "정답!"
+
+#: templates/eos_wrapped/review.html:244
+msgid "Not quite!"
+msgstr "아쉬워요!"
+
+#: templates/eos_wrapped/review.html:245
+#, python-format
+msgid "%(ship)s, on %(kills)s kill"
+msgid_plural "%(ship)s, on %(kills)s kills"
+msgstr[0] "%(ship)s, %(kills)s킬"
+
+#: templates/eos_wrapped/review.html:261 templates/eos_wrapped/review.html:335
+#, python-format
+msgid "Place %(place)s of %(total)s"
+msgstr "%(total)s명 중 %(place)s위"
+
+#: templates/eos_wrapped/review.html:340
 msgid "Show the overview"
 msgstr "개요 보기"
 
-#: templates/eos_wrapped/review.html:292
+#: templates/eos_wrapped/review.html:346
 msgid "Previous"
 msgstr "이전"
 
-#: templates/eos_wrapped/review.html:296
+#: templates/eos_wrapped/review.html:350
 msgid "Next"
 msgstr "다음"
 

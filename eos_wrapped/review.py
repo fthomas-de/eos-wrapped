@@ -1,5 +1,6 @@
 """The yearly review read from the monthly snapshots."""
 
+import random
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from typing import NamedTuple
@@ -11,7 +12,7 @@ from allianceauth.eveonline.models import EveCharacter
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.db.models import Sum
-from django.utils.dates import MONTHS, WEEKDAYS
+from django.utils.dates import MONTHS, MONTHS_3, WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
@@ -42,16 +43,21 @@ class Card(NamedTuple):
     # PvP, contracts and activity are stored on the main only: a table per
     # character would show the main and nothing else
     per_character: bool = True
+    # Bootstrap colour of its theme, as in THEMES
+    colour: str = "secondary"
+    # metric its slide shows month by month
+    monthly: str = ""
 
 
 CARDS = (
-    Card("isk_earned", _("ISK earned"), (Figure(_("ISK earned"), "isk_earned", ISK),), (("isk_earned", _("Top sources")),)),
+    Card("isk_earned", _("ISK earned"), (Figure(_("ISK earned"), "isk_earned", ISK),), (("isk_earned", _("Top sources")),), monthly="isk_earned"),
     Card("isk_spent", _("ISK spent"), (Figure(_("ISK spent"), "isk_spent", ISK),), (("isk_spent", _("Top expenses")),)),
     Card(
         "ratting",
         _("Ratting"),
         (Figure(_("Ratting ISK"), "ratting_isk", ISK), Figure(_("NPCs killed"), "npc_kills", COUNT)),
         (("npc_kills", _("Favourite NPCs")),),
+        colour="warning",
     ),
     Card(
         "missions",
@@ -62,19 +68,27 @@ CARDS = (
             Figure(_("Daily goals"), "daily_goals", COUNT),
             Figure(_("Daily goal ISK"), "daily_goal_isk", ISK),
         ),
+        colour="warning",
     ),
     Card(
         "mining",
         _("Mining"),
         (Figure(_("Value at today's prices"), "mining_isk", ISK), Figure(_("Volume"), "mining_m3", M3)),
         (("mining_isk", _("Top ores")),),
+        colour="info",
     ),
     Card("skills", _("Skills"), (Figure(_("Skill points gained"), "skill_gain", SP),)),
     Card(
         "industry",
         _("Industry"),
-        (Figure(_("Jobs"), "industry_jobs", COUNT), Figure(_("Runs"), "industry_runs", COUNT)),
+        (
+            Figure(_("Jobs"), "industry_jobs", COUNT),
+            Figure(_("Runs"), "industry_runs", COUNT),
+            Figure(_("Spent on manufacturing"), "isk_spent", ISK, "manufacturing"),
+            Figure(_("Spent on reactions"), "isk_spent", ISK, "reaction"),
+        ),
         (("industry_products", _("Top products (runs)")),),
+        colour="primary",
     ),
     Card(
         "trade",
@@ -85,6 +99,7 @@ CARDS = (
             Figure(_("Sales tax"), "isk_spent", ISK, "transaction_tax"),
             Figure(_("Broker fees"), "isk_spent", ISK, "brokers_fee"),
         ),
+        colour="success",
     ),
     Card(
         "ansiblex",
@@ -98,6 +113,7 @@ CARDS = (
         (Figure(_("Contracts"), "contracts", COUNT), Figure(_("Contract ISK"), "contract_isk", ISK)),
         (("contracts", _("By type")),),
         per_character=False,
+        colour="success",
     ),
     Card(
         "pvp",
@@ -108,15 +124,19 @@ CARDS = (
             Figure(_("Losses"), "pvp_losses", COUNT),
             Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
             Figure(_("ISK lost"), "pvp_isk_lost", ISK),
+            Figure(_("Insurance payouts"), "isk_earned", ISK, "insurance"),
         ),
         (("pvp_ships", _("Favourite ships")), ("pvp_weapons", _("Favourite weapons"))),
         per_character=False,
+        colour="danger",
+        monthly="pvp_kills",
     ),
     Card(
         "activity",
         _("Activity"),
         (Figure(_("Active days"), "active_days", COUNT), Figure(_("Active hours"), "active_hours", COUNT)),
         per_character=False,
+        monthly="active_hours",
     ),
 )
 
@@ -136,6 +156,8 @@ BEST_DAYS = (
     (_("Biggest bounty tick"), "npc_biggest_tick_isk", ISK),
 )
 DAY_METRICS = {metric for _, metric, _unit in BEST_DAYS}
+# the value of one character (the best of a player's); everything else adds all of them up
+SINGLE_CHARACTER = {*(metric for _, metric in BIGGEST), "npc_biggest_tick_kills", "npc_biggest_tick_isk"}
 # read by year_records() only: no card shows their sum
 RECORDS = ("active_day", *(metric for _, metric in BIGGEST), MOST_LOST[1], *DAY_METRICS)
 
@@ -205,6 +227,35 @@ THEMES = (
     (_("Trade"), "success", ("trade_sold", "trade_bought")),
     (_("General"), "secondary", ("isk_earned", "skill_gain", "active_hours", "active_day", "ansiblex_jumps")),
 )
+
+# {key: pilot title} for the category a player ranks best in: titles of the game itself
+# (SDE, characterTitles.jsonl), whose official translations belong into the catalogues
+TITLES = {
+    "pvp_biggest_kill": _("Opportunist"),
+    "pvp_kills": _("Wardog"),
+    "pvp_solo_kills": _("Duelist"),
+    "pvp_isk_destroyed": _("Steel Shatterer"),
+    "pvp_biggest_loss": _("Meat Popsicle"),
+    "pvp_lost_ships": _("Unbreakable Warrior"),
+    "insurance": _("Recycling Enthusiast"),
+    "ratting_isk": _("Enforcer"),
+    "npc_best_day": _("Rat Eradicator"),
+    "npc_biggest_tick_kills": _("Rat Catcher"),
+    "npc_biggest_tick_isk": _("System Sweeper"),
+    "missions": _("Epic Hero"),
+    "daily_goals": _("Insightful Operator"),
+    "mining_isk": _("Rockhound"),
+    "industry_runs": _("Industrialist"),
+    "manufacturing": _("Titan of Industry"),
+    "reaction": _("Metallurgist"),
+    "trade_sold": _("Market Tycoon"),
+    "trade_bought": _("Big Spender"),
+    "isk_earned": _("Executive Pilot"),
+    "skill_gain": _("Graduate"),
+    "active_hours": _("Explorer"),
+    "active_day": _("Trailmaster"),
+    "ansiblex_jumps": _("Corridor Architect"),
+}
 
 # Font Awesome symbol in a card's title, by card key (review) or ref_type or metric (ranking)
 ICONS = {
@@ -385,6 +436,45 @@ def highlights(days, hours, best):
     return records
 
 
+def month_bars(stats, year):
+    """{metric: [(month, value, percent of the best month)]} of the cards that show their months."""
+    sums = defaultdict(Counter)
+    rows = (
+        stats.filter(year=year, metric__in=[card.monthly for card in CARDS if card.monthly])
+        .values_list("metric", "month")
+        .annotate(total=Sum("value"))
+        .order_by()
+    )
+    for metric, month, total in rows:
+        sums[metric][month] = total
+    return {
+        metric: [(MONTHS_3[month], months[month], months[month] * 100 // best) for month in MONTHS_3]
+        for metric, months in sums.items()
+        if (best := max(months.values())) > 0
+    }
+
+
+def ship_quiz(flown):
+    """The favourite ship among two others of its class and tech level; None without two."""
+    best = top(flown, 1)
+    ship = best and ItemType.objects.filter(pk=best[0][0], group__isnull=False).first()
+    if not ship:
+        return None
+    _id, name, kills = best[0]
+    # a ship flown just as often would be a right answer too
+    tied = [type_id for (type_id, _name), value in flown.items() if value == kills]
+    others = list(
+        ItemType.objects.filter(group=ship.group, meta_group_id_raw=ship.meta_group_id_raw, published=True)
+        .exclude(pk__in=tied)
+        .values_list("pk", "name")
+    )
+    if len(others) < 2:
+        return None
+    choices = [(ship.pk, name), *random.sample(others, 2)]
+    random.shuffle(choices)
+    return {"ship_id": ship.pk, "name": name, "kills": kills, "choices": choices}
+
+
 def page(user, year, own):
     """Everything the review page of one main shows; per character only on its own page."""
     stats = Stat.objects.filter(user=user)
@@ -395,11 +485,17 @@ def page(user, year, own):
     for metrics in by_character.values():
         for metric, items in metrics.items():
             total[metric].update(items)
+    places = own_places(user.pk, year) if by_character else {}
+    bars = month_bars(stats, year)
+    ranking_keys = {(figure.metric, figure.item_name): key for key, figure in RANKINGS.items()}
     cards = []
     for card in CARDS:
         entry = {
             "card": card,
             "icon": ICONS[card.key],
+            # of the first figure, the large one of the slide
+            "place": places.get(ranking_keys.get((card.figures[0].metric, card.figures[0].item_name))),
+            "months": bars.get(card.monthly),
             "figures": [(figure.label, figure_value(total, figure), figure.unit) for figure in card.figures],
             "tops": [(metric, title, top(total[metric], TOP)) for metric, title in card.tops],
         }
@@ -417,11 +513,20 @@ def page(user, year, own):
                 if any(values := [figure_value(metrics, figure) for figure in card.figures])
             ]
         cards.append(entry)
+    # a tie keeps the order of THEMES
+    best = sorted(places.items(), key=lambda item: item[1][0])[:TOP]
     return {
         "has_data": bool(by_character),
         "cards": cards,
         "favourite_time": favourite_time(total["active_slot"]),
         "highlights": highlights(*year_records(stats, year)[user.pk]),
+        "single_character": SINGLE_CHARACTER,
+        "quiz": ship_quiz(total["pvp_ships"]),
+        "pilot_title": TITLES[best[0][0]] if best else None,
+        "best_places": [
+            (LABELS[key], ICONS[key], value, unit_of(key, value), place, count)
+            for key, (place, count, value) in best
+        ],
         "skills_since": min(since.values(), default=None),
         "unpriced": sorted(unpriced),
     }
@@ -494,8 +599,44 @@ def one_row_per_kill(held, shared, on_killmail):
     return rows, others
 
 
+def cached_values(year):
+    return cache.get_or_set(RANKING_KEY.format(year), lambda: ranked_values(year), RANKING_TIMEOUT)
+
+
+def placed(key, values, on_killmail, shared):
+    """([(place, row)] of one category, best first, {player: the others on their kill})."""
+    held, others = values[key], {}
+    if key == "pvp_biggest_kill":
+        held, others = one_row_per_kill(held, shared, on_killmail)
+    return list(enumerate(sorted(held, key=lambda row: row[:2], reverse=True), 1)), others
+
+
+def own_row(places, others, user_id):
+    # the first one: a kill among the best under someone else's name is the player's too
+    return next((row for row in places if user_id in {row[1][1], *others.get(row[1][1], ())}), None)
+
+
+def own_places(user_id, year):
+    """{key: (place, number of places, value)} of one player, as the ranking page counts them, in the order of THEMES."""
+    values, on_killmail = cached_values(year)
+    shared = set(Share.objects.filter(year=year).values_list("user", flat=True))
+    own = {}
+    for _title, _colour, keys in THEMES:
+        for key in keys:
+            places, others = placed(key, values, on_killmail, shared)
+            if row := own_row(places, others, user_id):
+                own[key] = row[0], len(places), row[1][0]
+    return own
+
+
+def unit_of(key, value):
+    if key == "active_day":
+        return ngettext("day", "days", value)
+    return ngettext("NPC", "NPCs", value) if UNITS[key] is None else UNITS[key]
+
+
 def ranking(year, viewer_id):
-    """[(title, colour, [(label, icon, rows, public)])], the best mains per category of each theme.
+    """[(title, colour, [(label, icon, rows, public, single character)])], the best mains per category of each theme.
 
     Everyone is ranked; whoever has not shared carries neither user,
     character nor name. A public category names everyone, but whoever has
@@ -506,7 +647,7 @@ def ranking(year, viewer_id):
     the same kill, and its killmail, 0 unless one of these players is named:
     zKillboard names everyone on it.
     """
-    values, on_killmail = cache.get_or_set(RANKING_KEY.format(year), lambda: ranked_values(year), RANKING_TIMEOUT)
+    values, on_killmail = cached_values(year)
     public = set(PublicRanking.objects.values_list("key", flat=True))
     shared = set(Share.objects.filter(year=year).values_list("user", flat=True))
     users = User.objects.all() if public else User.objects.filter(pk__in=shared)
@@ -528,20 +669,11 @@ def ranking(year, viewer_id):
             names.append(f"{hidden} × {_('Anonymous')}")
         return len(user_ids), ", ".join(names), viewer_id in user_ids
 
-    def unit_of(key, value):
-        if key == "active_day":
-            return ngettext("day", "days", value)
-        return ngettext("NPC", "NPCs", value) if UNITS[key] is None else UNITS[key]
-
     def best_of(key):
         """The rows of one card."""
-        held, others = values[key], {}
-        if key == "pvp_biggest_kill":
-            held, others = one_row_per_kill(held, shared, on_killmail)
+        places, others = placed(key, values, on_killmail, shared)
         mains = everyone if key in public else sharing
-        places = list(enumerate(sorted(held, key=lambda row: row[:2], reverse=True), 1))
-        # the first one: a kill among the best under someone else's name is the viewer's too
-        own = next((row for row in places if viewer_id in {row[1][1], *others.get(row[1][1], ())}), None)
+        own = own_row(places, others, viewer_id)
         best = places[:RANKED]
         if own and own[0] > RANKED:
             best.append(own)
@@ -561,6 +693,6 @@ def ranking(year, viewer_id):
         ]
 
     return [
-        (title, colour, [(LABELS[key], ICONS[key], best_of(key), key in public) for key in keys])
+        (title, colour, [(LABELS[key], ICONS[key], best_of(key), key in public, key in SINGLE_CHARACTER) for key in keys])
         for title, colour, keys in THEMES
     ]

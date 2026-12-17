@@ -32,24 +32,49 @@
     overflow-x: hidden;
     overflow-y: auto;
     text-align: center;
-    /* dark ends keep white text readable on every gradient */
-    background: linear-gradient(135deg, #12783a, #04170b);
+    /* keeps the symbol (z-index -1) above this background */
+    isolation: isolate;
+    /* the page's own theme colours, mixed dark enough for white text, yellow and cyan too */
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--eos-wrapped-theme, #6a2bbf) 55%, #000),
+        color-mix(in srgb, var(--eos-wrapped-theme, #6a2bbf) 12%, #000)
+    );
 }
 
-.eos-wrapped-story .carousel-item:nth-child(5n + 2) .eos-wrapped-story-slide {
-    background: linear-gradient(135deg, #b0246a, #2a0b45);
+.eos-wrapped-story-danger {
+    --eos-wrapped-theme: var(--bs-danger);
 }
 
-.eos-wrapped-story .carousel-item:nth-child(5n + 3) .eos-wrapped-story-slide {
-    background: linear-gradient(135deg, #b34700, #3a0d00);
+.eos-wrapped-story-warning {
+    --eos-wrapped-theme: var(--bs-warning);
 }
 
-.eos-wrapped-story .carousel-item:nth-child(5n + 4) .eos-wrapped-story-slide {
-    background: linear-gradient(135deg, #1f5fbf, #0a0f33);
+.eos-wrapped-story-info {
+    --eos-wrapped-theme: var(--bs-info);
 }
 
-.eos-wrapped-story .carousel-item:nth-child(5n + 5) .eos-wrapped-story-slide {
-    background: linear-gradient(135deg, #6a2bbf, #12062b);
+.eos-wrapped-story-primary {
+    --eos-wrapped-theme: var(--bs-primary);
+}
+
+.eos-wrapped-story-success {
+    --eos-wrapped-theme: var(--bs-success);
+}
+
+.eos-wrapped-story-secondary {
+    --eos-wrapped-theme: var(--bs-secondary);
+}
+
+.eos-wrapped-story-symbol {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-size: min(80vh, 80vw);
+    opacity: 0.08;
 }
 
 .eos-wrapped-story-backdrop {
@@ -74,7 +99,7 @@
     background: #0b0716;
 }
 
-.eos-wrapped-story-slide > :not(.eos-wrapped-story-backdrop) {
+.eos-wrapped-story-slide > :not(.eos-wrapped-story-backdrop, .eos-wrapped-story-symbol) {
     position: relative;
 }
 
@@ -84,6 +109,12 @@
     font-weight: 700;
     letter-spacing: 0.2em;
     text-transform: uppercase;
+}
+
+.eos-wrapped-story .badge {
+    letter-spacing: normal;
+    text-transform: none;
+    vertical-align: middle;
 }
 
 .eos-wrapped-story-title {
@@ -117,7 +148,8 @@
 }
 
 .eos-wrapped-story-figures > .eos-wrapped-story-figure:first-child .eos-wrapped-story-number {
-    font-size: clamp(3rem, 12vw, 8rem);
+    /* an amount in the hundreds of billions has to fit a phone */
+    font-size: clamp(2rem, 8.5vw, 8rem);
 }
 
 .eos-wrapped-story-label {
@@ -130,10 +162,207 @@
     height: auto;
 }
 
+/* the two slides with the most on them, to fit a laptop's screen without scrolling */
+.eos-wrapped-story-dense {
+    gap: 0.75rem;
+    padding: 1.5rem 10%;
+}
+
+.eos-wrapped-story-dense .eos-wrapped-story-figures {
+    gap: 0.5rem 2.5rem;
+}
+
+.eos-wrapped-story-dense .eos-wrapped-story-number {
+    font-size: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.eos-wrapped-story-dense .eos-wrapped-story-figures > .eos-wrapped-story-figure:first-child .eos-wrapped-story-number {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+}
+
+.eos-wrapped-story-dense .eos-wrapped-story-label {
+    font-size: 1rem;
+}
+
+.eos-wrapped-story-dense .eos-wrapped-story-ship {
+    width: min(40vw, 180px, 20vh);
+}
+
+.eos-wrapped-story-dense .eos-wrapped-story-bar {
+    height: 8vh;
+}
+
+.eos-wrapped-story-place {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    font-weight: 700;
+}
+
+.eos-wrapped-story-count {
+    font-variant-numeric: tabular-nums;
+}
+
+.eos-wrapped-story-months {
+    display: flex;
+    gap: 0.5rem;
+    width: min(100%, 36rem);
+    margin: 0;
+    padding: 0;
+    font-size: 0.8rem;
+    list-style: none;
+}
+
+.eos-wrapped-story-months > li {
+    flex: 1;
+    min-width: 0;
+}
+
+.eos-wrapped-story-bar {
+    display: flex;
+    align-items: flex-end;
+    height: 12vh;
+    border-bottom: 1px solid rgb(255 255 255 / 40%);
+}
+
+.eos-wrapped-story-bar > span {
+    width: 100%;
+    background: rgb(255 255 255 / 45%);
+    border-radius: 0.25rem 0.25rem 0 0;
+    transform-origin: bottom;
+}
+
+.eos-wrapped-story-best {
+    font-weight: 700;
+}
+
+.eos-wrapped-story-best .eos-wrapped-story-bar > span {
+    background: #fff;
+}
+
+.eos-wrapped-story-question {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-weight: 900;
+    line-height: 1.05;
+}
+
+.eos-wrapped-story-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    color: inherit;
+    font-weight: 700;
+    background: rgb(0 0 0 / 35%);
+    border: 3px solid rgb(255 255 255 / 25%);
+    border-radius: 1rem;
+}
+
+.eos-wrapped-story-choice .eos-wrapped-story-ship {
+    width: min(25vw, 220px, 30vh);
+}
+
+.eos-wrapped-story-choice:is(:hover, :focus-visible):enabled {
+    border-color: #fff;
+}
+
+.eos-wrapped-story-choice:disabled {
+    opacity: 0.5;
+}
+
+.eos-wrapped-story-choice.eos-wrapped-story-picked-right {
+    border-color: #2ecc71;
+    opacity: 1;
+}
+
+.eos-wrapped-story-choice.eos-wrapped-story-picked-wrong {
+    border-color: #ff5c5c;
+}
+
+/* room for the answer from the start, so the ships do not jump when it appears */
+.eos-wrapped-story-answer {
+    min-height: 4.5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.eos-wrapped-story-answer > p {
+    margin: 0;
+}
+
+.eos-wrapped-story-summary {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    list-style: none;
+}
+
+.eos-wrapped-story-summary > li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.75rem;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+    .eos-wrapped-story-symbol::before {
+        animation: eos-wrapped-drift 12s ease-in-out infinite alternate;
+    }
+
+    .eos-wrapped-story-picked-right {
+        animation: eos-wrapped-pop 0.5s ease-out;
+    }
+
+    .eos-wrapped-story-picked-wrong {
+        animation: eos-wrapped-shake 0.4s ease-in-out;
+    }
+
+    .eos-wrapped-story .carousel-item:is(.active, .carousel-item-next, .carousel-item-prev) .eos-wrapped-story-figures > .eos-wrapped-story-figure:not(:first-child) {
+        animation: eos-wrapped-rise 0.6s ease-out 0.9s both;
+    }
+
+    .eos-wrapped-story .carousel-item:is(.active, .carousel-item-next, .carousel-item-prev) .eos-wrapped-story-bar > span {
+        animation: eos-wrapped-grow 0.8s ease-out 0.6s both;
+    }
+
+    @keyframes eos-wrapped-drift {
+        from {
+            transform: rotate(-6deg) scale(0.95);
+        }
+
+        to {
+            transform: rotate(6deg) scale(1.05);
+        }
+    }
+
+    @keyframes eos-wrapped-grow {
+        from {
+            transform: scaleY(0);
+        }
+    }
+
+    @keyframes eos-wrapped-pop {
+        50% {
+            transform: scale(1.08);
+        }
+    }
+
+    @keyframes eos-wrapped-shake {
+        25%,
+        75% {
+            transform: translateX(-0.5rem);
+        }
+
+        50% {
+            transform: translateX(0.5rem);
+        }
+    }
+
     /* next and prev: Bootstrap sets active only once the slide has moved in; started
        then, the fade-in would hide content already on screen and make it jump */
-    .eos-wrapped-story .carousel-item:is(.active, .carousel-item-next, .carousel-item-prev) .eos-wrapped-story-slide > :not(.eos-wrapped-story-backdrop) {
+    .eos-wrapped-story .carousel-item:is(.active, .carousel-item-next, .carousel-item-prev) .eos-wrapped-story-slide > :not(.eos-wrapped-story-backdrop, .eos-wrapped-story-symbol) {
         animation: eos-wrapped-rise 0.6s ease-out both;
     }
 
