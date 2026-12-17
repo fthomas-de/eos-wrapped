@@ -11,22 +11,22 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.40`, 2026-12-17, tag `v0.0.40` (`0.0.20`, `0.0.24`,
-  `0.0.25`, `0.0.33`, `0.0.34` and `0.0.36` have no tag)
+- Version: `0.0.43`, 2026-12-17, tag `v0.0.43` (`0.0.20`, `0.0.24`,
+  `0.0.25`, `0.0.33`, `0.0.34`, `0.0.36`, `0.0.41` and `0.0.42` have no tag)
 - Production ran `0.0.31` on 2026-12-16, the last version known there. A
   zKillboard run takes about 3.5 hours, whatever is new (about one character a
   second), and the kills of 5 characters were missing after one (Open 2).
   `purge_old_wallet_data` is not scheduled there.
-- Not deployed, as far as known: `0.0.32` to `0.0.40`. Prod steps for all of
+- Not deployed, as far as known: `0.0.32` to `0.0.43`. Prod steps for all of
   them together:
   1. Check that aa-contacts is installed there and loads the alliance's
      contacts (asked on 2026-12-17, not answered). Without them only kills of
      the own alliance are left out, and the Status page says so.
-  2. Install `v0.0.40`, `python manage.py migrate eos_wrapped` (0008 to 0010),
+  2. Install `v0.0.43`, `python manage.py migrate eos_wrapped` (0008 to 0010),
      `python manage.py collectstatic --noinput`, restart AA and the workers.
   3. Let a whole zKillboard run finish: `0.0.38` stores the victim, so every
      kill is fetched once more. Until then kills of blues still count.
-  4. *Rebuild 2026* once (`SNAPSHOT_FORMAT` is 3). The workers must reach
+  4. *Rebuild 2026* once (`SNAPSHOT_FORMAT` is 6). The workers must reach
      market.fuzzwork.co.uk: every build fetches the ore prices there, and until
      one succeeded the mining value stays 0 ISK.
 - What the app does: a yearly review page per main ("Wrapped") with sums
@@ -38,7 +38,7 @@ one section), not at session start.
   corvettes), biggest
   single market purchase/sale, most NPCs in a day, biggest bounty tick by
   kills and by ISK); sharing per year and a ranking: one grid of
-  25 cards, records and year totals, sorted and coloured by theme (`THEMES`
+  30 cards, records and year totals, sorted and coloured by theme (`THEMES`
   in `review.py`: PvP, PvE, mining, industry, trade, general). Every card
   counts all players with a character in the alliance now (checked on every
   view), "Anonymous" unless shared; a kill of several players
@@ -47,7 +47,11 @@ one section), not at session start.
   of a card sees their own row with its place below them. The values behind the
   ranking are cached (`RANKING_KEY`, with the version in it, so an update starts
   afresh), renewed after every snapshot build; names and shares are read live.
-  *Industry runs* name the product with the most runs, with its icon.
+  Industry has three groups (manufacturing, reactions, research and copying),
+  each ranked by the most runs of one item (`ONE_ITEM` in `review.py`; for
+  research the blueprint worked on) and by the job fees; the review also shows
+  all runs, jobs and the top items. The biggest sale and purchase are ranked
+  too, with item and quantity.
   Kills of blues count nowhere (`alliance_contacts()` in `snapshot.py`: standing
   above 0 in the alliance's list in aa-contacts, and the own alliance). The ship of the biggest kill and loss
   links to zKillboard (in the ranking only once someone on it has shared).
@@ -113,24 +117,21 @@ one section), not at session start.
      does not know it; both count as a ship. The user has a read-only shell
      query for it (runs, kills without ship, top 5, build times).
 2. **Kills of 5 characters missing on production** (reported 2026-12-16).
-   The cause is not known: the user was asked for the lines of these
-   characters under *Last errors* on the Status page. *Fetch missing* tries
-   them again but does not help if they fail the same way every time; on a
-   read timeout, a longer `TIMEOUT` in `zkill.py` is the next thing to try.
-   Characters missing without an error were probably never tried. Once they
-   are fetched, *Rebuild 2026*, or their kills from January to October stay
-   out of the review. On 2026-12-17 zKillboard was slow on dev too: 25 to 30
-   seconds for most of 5 characters, and one ran into the 30-second read timeout.
+   The user then reported many read timeouts of zKillboard (2026-12-17), the
+   likely cause. Since `0.0.42` a request without an answer is tried twice with
+   60 seconds each, and a complete run tries up to 30 missing characters once
+   more by itself. Look at *Last errors* on the Status page after the first run
+   with it. Once the characters are fetched, *Rebuild 2026*, or their kills from
+   closed months stay out of the review.
 3. **January 2027**: the menu stays on 2026 until someone presses *Activate*
    for 2027 on the Settings page; 2027 appears there from 1 January. Its
    pictures are in place. *Rebuild <year>* then works on 2027, not on 2026.
 4. Market values, after the rebuild on production: look at "Sold", "Bought",
    the biggest purchase and sale. Since `0.0.34` purchases are read from
    `market_escrow`, only those with an item (numbers in `docs/DECISIONS.md`,
-   *Trade*), so "Bought" is rather too low. The ranking still leaves the
-   biggest purchase and sale out (`RANKED_RECORDS` in `review.py`) because
-   they were not verified; once the values look right, ask the user whether
-   they come in. aa_dev has no such entries. Look at the mining value too:
+   *Trade*), so "Bought" is rather too low. The
+   biggest sale and purchase are in the ranking since `0.0.42`: check there that
+   item and quantity look right. aa_dev has no such entries. Look at the mining value too:
    aa_dev has no ore price stored, so the fetch is covered by tests only as
    far as known.
 5. After the rollout: watch the Status page and `log/extensions.log`
@@ -158,11 +159,17 @@ one section), not at session start.
    a big fleet kill not seen. `tooltips.js` has no automated test.
    The "You" mark was seen on dev in the dark theme, on rows shared and not;
    a kill under someone else's name and a light theme not.
-   The five ranking cards of `0.0.27` were seen on dev empty only ("Nobody
-   yet."): aa_dev has no such data. The cards for manufacturing and reactions
-   count the character wallet only and may stay thin on production when jobs
-   are paid by corporation wallets (on dev all 104 manufacturing entries are);
-   look at them after the rollout.
+   The industry cards (0.0.43) were not looked at in a browser, neither in the
+   ranking nor on the review and its slides: aa_dev has no industry jobs or job
+   fees, so tests only. Check on production:
+   - the fees of research and copying, above all invention: `SCIENCE_REF_TYPES`
+     in `review.py` takes every research ref_type of the journal, but under
+     which of them invention is booked was not verified;
+   - whether the cards stay thin: they count the character wallet only, and
+     jobs paid by a corporation wallet are missing;
+   - the long card titles on a phone.
+   Icons of blueprints come from `item_icon_url`, which goes by the English
+   name ending in "Blueprint" or "Reaction Formula".
    *Most ships lost of one type* (0.0.29) was checked as HTML only, on dev
    with sample rows rolled back: not looked at in a browser. On dev the card
    stays empty, the only loss there is a shuttle.
@@ -194,12 +201,9 @@ one section), not at session start.
    tooltips opened, the links followed, the light theme, a phone.
    The version at the bottom (0.0.39) was seen on dev on the Settings page in
    the dark theme; the other three pages are covered by a test.
-   *Mined volume* (0.0.40) was seen on dev empty only, the product below
-   *Industry runs* (0.0.40) not at all: aa_dev has no such data for 2026. Both
-   are covered by tests; look at them after the rollout. The product reads more
-   rows for the ranking, the cost on production is not measured.
-   The filter for blues is covered by tests only: the one kill on dev is one of
-   the own alliance, but its victim is not stored yet (see *Dev instance*).
+   *Mined volume* (0.0.40) was seen on dev empty only; it is covered by tests.
+   The filter for blues worked on dev on 2026-12-17: the one kill, of the own
+   alliance, is gone from the review since its victim is stored, its loss stays.
    Standings change: whoever is blue at the build is left out for the whole
    year, so a rebuild can change closed months.
 6. Story mode, seen on dev only:
@@ -235,7 +239,7 @@ one section), not at session start.
    `intro-portrait-<year>.webp` (9:16; like the banner about 0.2 MB, quality
    85-88), then `collectstatic` and a CHANGELOG entry. Files copied in from
    Windows bring `*:Zone.Identifier` files along: delete them before the
-   commit. The browser shows the old picture until a hard reload (Ctrl+F5).
+   commit (one named `...ica:Zone.Identifier` lies there untracked, not ours). The browser shows the old picture until a hard reload (Ctrl+F5).
 8. Known limit: three characters zKillboard always fails on, in a row,
    stop the run at the same place every night (six pauses, then stop).
    *Fetch missing* gets past them, at most 30 characters per click.
@@ -252,19 +256,16 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
   `collectstatic` run up to `0.0.36` (no new static files since). Celery beat
   does not run on dev (only a worker), so nothing fires on its own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
-  in there in Chrome) and a Celery worker were up on 2026-12-17; the worker was
-  started at 16:45 CET in the background (log `/tmp/celery-worker.log`), with the
-  code of `0.0.40` but still as version `0.0.39`: restart it before a build, or
-  it renews the cached ranking under the old key. New static
-  files need `collectstatic` before the page renders them (manifest storage);
-  a new template tag module needs a server reload.
+  in there in Chrome) and two Celery workers, started 16:45 and 18:12 CET, were
+  up on 2026-12-17. Both run code older than `0.0.43`: restart them before a
+  build, or it stores an old format and renews the cached ranking under an old
+  key. New static files need `collectstatic` before the page renders them
+  (manifest storage); a new template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters, 159 contacts in
-  aa-contacts. The snapshots 2025-12 to 2026-12 were rebuilt on 2026-12-17 at
-  12:33 UTC in the current format, with data in 2026-01, -09 and -10.
-  `ZkillKill` holds 2 rows, the kill and the loss of one killmail within the
-  alliance. The run at 12:29 UTC timed out for character 95864929, so the kill
-  has no victim yet and still counts: *Fetch missing*, then *Rebuild 2026*, must
-  make it disappear. That is the first real check of the filter. No ore prices.
-  E 'o (user 2) has shared 2026.
+  aa-contacts. The snapshots 2025-12 to 2026-12 were built on 2026-12-17 at
+  16:41 UTC in format 3, so the Status page asks for a rebuild (format 6).
+  `ZkillKill` holds 2 rows with their victim, the kill and the loss of one
+  killmail within the alliance. The last run (16:38 UTC) went through. No ore
+  prices. E 'o (user 2) has shared 2026.
 - Test runs log into the dev instance's `log/extensions.log` too
   (`build_snapshot` lines for 2027-01 and similar come from tests).
