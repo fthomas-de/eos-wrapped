@@ -11,18 +11,18 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.38`, 2026-12-17, tag `v0.0.38` (`0.0.20`, `0.0.24`,
+- Version: `0.0.39`, 2026-12-17, tag `v0.0.39` (`0.0.20`, `0.0.24`,
   `0.0.25`, `0.0.33`, `0.0.34` and `0.0.36` have no tag)
 - Production ran `0.0.31` on 2026-12-16, the last version known there. A
   zKillboard run takes about 3.5 hours, whatever is new (about one character a
   second), and the kills of 5 characters were missing after one (Open 2).
   `purge_old_wallet_data` is not scheduled there.
-- Not deployed, as far as known: `0.0.32` to `0.0.38`. Prod steps for all of
+- Not deployed, as far as known: `0.0.32` to `0.0.39`. Prod steps for all of
   them together:
   1. Check that aa-contacts is installed there and loads the alliance's
      contacts (asked on 2026-12-17, not answered). Without them only kills of
      the own alliance are left out, and the Status page says so.
-  2. Install `v0.0.38`, `python manage.py migrate eos_wrapped` (0008 to 0010),
+  2. Install `v0.0.39`, `python manage.py migrate eos_wrapped` (0008 to 0010),
      `python manage.py collectstatic --noinput`, restart AA and the workers.
   3. Let a whole zKillboard run finish: `0.0.38` stores the victim, so every
      kill is fetched once more. Until then kills of blues still count.
@@ -88,6 +88,8 @@ one section), not at session start.
   chooses the alliance, makes rankings public and opens and closes
   years (`ActiveYear`): an inactive year is a 404 except for `view_status`,
   a new one starts inactive, and the menu leads to the latest active one.
+  Every page shows the installed version at the bottom right (`app_version`
+  in `base.html`), for everyone.
 
 ## Open
 
@@ -189,6 +191,8 @@ one section), not at session start.
    link on the last slide and the two yellow notes of the Status page were seen
    on dev in the dark theme. Not seen: the note about missing contacts, the
    tooltips opened, the links followed, the light theme, a phone.
+   The version at the bottom (0.0.39) was seen on dev on the Settings page in
+   the dark theme; the other three pages are covered by a test.
    The filter for blues is covered by tests only: the one kill on dev is one of
    the own alliance, but its victim is not stored yet (see *Dev instance*).
    Standings change: whoever is blue at the build is left out for the whole
@@ -244,7 +248,7 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
   does not run on dev (only a worker), so nothing fires on its own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
   in there in Chrome) and a Celery worker were up on 2026-12-17; the worker was
-  started at 13:28 CET, before the version was raised: restart it before a build,
+  started at 13:28 CET, before `0.0.38` and `0.0.39`: restart it before a build,
   or it renews the cached ranking under the key of `0.0.37`. New static
   files need `collectstatic` before the page renders them (manifest storage);
   a new template tag module needs a server reload.
