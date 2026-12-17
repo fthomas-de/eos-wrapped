@@ -11,20 +11,20 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.32`, 2026-12-16, tag `v0.0.32` (`0.0.20`, `0.0.24` and
-  `0.0.25` have no tag)
-- Production runs `0.0.31`: the line numbers in a profile the user ran there
-  on 2026-12-16 fit that version only. A zKillboard run takes about 3.5
-  hours there, whatever is new (about one character a second), and the kills
-  of 5 characters were missing after one (Open 2). Whether the year was
-  rebuilt on `0.0.31` after a complete run is not known.
+- Version: `0.0.35`, 2026-12-17, tag `v0.0.35` (`0.0.20`, `0.0.24`,
+  `0.0.25`, `0.0.33` and `0.0.34` have no tag)
+- Production ran `0.0.31` on 2026-12-16, the last version known there. A
+  zKillboard run takes about 3.5 hours, whatever is new (about one character a
+  second), and the kills of 5 characters were missing after one (Open 2).
   `purge_old_wallet_data` is not scheduled there.
-- Not deployed: `0.0.32`. Prod steps: install `v0.0.32`, `python manage.py
-  migrate eos_wrapped` (0008), restart AA and the workers (they renew the
-  cache of the ranking). No `collectstatic`. Then read the Status page: it
-  says whether a zKillboard run or a rebuild is needed (README, *After an
-  update*). The first visit to the ranking takes as long as before unless a
-  build ran since.
+- Not deployed, as far as known: `0.0.32` to `0.0.35`. Prod steps for all of
+  them together: install `v0.0.35`, `python manage.py migrate eos_wrapped`
+  (0008, 0009), `python manage.py collectstatic --noinput`, restart AA and the
+  workers. Then read the Status page: let a zKillboard run finish first if it
+  asks for one, then *Rebuild 2026* once - needed in any case, `0.0.34`
+  raised `SNAPSHOT_FORMAT` to 2. The workers must reach
+  market.fuzzwork.co.uk: every build fetches the ore prices there, and until
+  one succeeded the mining value stays 0 ISK.
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
@@ -47,11 +47,17 @@ one section), not at session start.
   keys of `LABELS` in `review.py`, for every year) names
   everyone, shared or not, always with the zKillboard link, but without a
   link to a review that is not shared.
+  Cards and slides carry the colour of their theme, a tag "Single" marks the
+  values of one character. A switch on the review page, on at first, hides the
+  empty categories (Bootstrap's collapse, no script of our own).
   Banner per year, the main's portrait, a symbol in every card title and
   the item's icon next to its row (EVE image server) and a story mode
   (full-screen slides: intro, highlights, one per card with data; large
   pictures of the favourite ship and the biggest kill's, the latter on the
-  highlights and the PvP slide; arrows, arrow keys, mouse wheel).
+  highlights and the PvP slide; numbers that count up, the place in the
+  ranking, twelve monthly bars, a quiz about the favourite ship before the PvP
+  slide, a last slide with the best places and a pilot title; arrows, arrow
+  keys, mouse wheel).
   `/eos_wrapped/<year>/`
   leads everyone to their own review of that year, `?story=1` starts the
   story on every visit. The year's banner at the top of Alliance Auth's
@@ -77,10 +83,10 @@ one section), not at session start.
 
 1. **First production run before 2026-12-31** (user, by the README's
    *First run*).
-   - zKillboard: the Status page of `0.0.32` says whether characters still
+   - zKillboard: the Status page (since `0.0.32`) says whether characters still
      hold kills from before the solo mark; the next run, nightly or by *Start
      run*, fetches those from the start of the year again.
-   - Then build the year, if the Status page asks for it: *Rebuild 2026* on the Status page, or `python
+   - Then build the year: *Rebuild 2026* on the Status page, or `python
      manage.py eos_wrapped_backfill 2026` in `tmux`, which can be measured
      with `/usr/bin/time -v` (peak memory estimated 200-400 MB per month,
      not measured; with the button it is the worker's memory). Both
@@ -104,16 +110,15 @@ one section), not at session start.
 3. **January 2027**: the menu stays on 2026 until someone presses *Activate*
    for 2027 on the Status page; 2027 appears there from 1 January. Its
    pictures are in place. *Rebuild <year>* then works on 2027, not on 2026.
-4. Market highlights, not verified: aa_dev has no `market_transaction`
-   entries. Not known whether fills of one's own buy orders are booked as
-   `market_transaction` or `market_escrow`, nor how often corptools filled
-   the item text into `reason`. The user was given a read-only shell query
-   for production (counts per ref_type, with text, positive/negative in
-   2026); decide after its numbers.
-   Until then the ranking leaves the biggest purchase and sale out
-   (`RANKED_RECORDS` in `review.py`); the review page shows them. The
-   ranking's "Sold" and "Bought" (0.0.31) read `market_transaction` too:
-   "Bought" is too low if fills of own buy orders are booked as escrow.
+4. Market values, after the rebuild on production: look at "Sold", "Bought",
+   the biggest purchase and sale. Since `0.0.34` purchases are read from
+   `market_escrow`, only those with an item (numbers in `docs/DECISIONS.md`,
+   *Trade*), so "Bought" is rather too low. The ranking still leaves the
+   biggest purchase and sale out (`RANKED_RECORDS` in `review.py`) because
+   they were not verified; once the values look right, ask the user whether
+   they come in. aa_dev has no such entries. Look at the mining value too:
+   aa_dev has no ore price stored, so the fetch is covered by tests only as
+   far as known.
 5. After the rollout: watch the Status page and `log/extensions.log`
    (`eos_wrapped` lines); look at the page with production amounts. The
    Status page was seen in Chrome on dev (2026-12-16), without *Fetch
@@ -159,13 +164,16 @@ one section), not at session start.
    cards with values.
    The ranking took 6.8 seconds of computing on production with `0.0.31`, 6.3
    of them in the database; about 3 of the 10 seconds the user counted are not
-   explained. Measure again on `0.0.32`. If much is left, look outside the
+   explained. Measure again after the rollout. If much is left, look outside the
    computing (template, the rest of Auth, the browser). The renewal of the
    cache by a real build, and a viewer's own row below ten others, are covered
    by tests; the row was seen on dev with a sample row put in by script, dark
    theme only. The notes of the Status page were seen on dev in yellow only.
    "Run needed" can stay for a character whose old killmails zKillboard no
    longer lists: no run completes those.
+   The switch (0.0.35) was seen on dev in both themes, the final order of the
+   buttons in the dark one, with a shared review. Not seen: a real phone, and
+   the label "Only you can see this page", covered by a test.
 6. Story mode, seen on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
@@ -177,14 +185,11 @@ one section), not at session start.
    - Highlights card and slide checked only server-side on dev (Claude in
      Chrome refused 127.0.0.1 then; since 2026-12-16 it opens it). The three
      ratting highlights (0.0.13) are covered by tests only: aa_dev has no
-     bounty data, so they first show with production amounts. Since
-     `0.0.29` the slide holds one more figure; whether it still fits
-     without scrolling was not looked at.
-   - The PvP slide with the biggest kill (0.0.26) was looked at with sample
-     values at 1536 x 695, where it scrolls a little; not on a phone, and
-     not with a real ship (dev's snapshot has none until a rebuild). A long weapon
-     name moves the weapon to a second line. Solo kills (0.0.27) add a fifth
-     figure to it; not looked at since.
+     bounty data, so they first show with production amounts.
+   - `0.0.33` (counting numbers, bars, places, quiz, pilot title, smaller
+     *Highlights* and *PvP* slides): what was looked at in a browser is not
+     recorded here. Look at the story with production amounts before the link
+     is posted.
    - Not looked at under `prefers-reduced-motion`.
    - The intro has its own pictures since 0.0.23, landscape and, on an
      upright screen, portrait. Looked at with both years at 1600 x 900 and
@@ -215,25 +220,19 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0008 applied (2026 active, no public category),
-  `collectstatic` run for `0.0.28` (no new static files since).
-  Celery beat does not run on dev (only a worker), so nothing fires on its
-  own.
+  migrations 0001-0009 applied (2026 active, no public category),
+  `collectstatic` run for the story files of `0.0.33` (no new static files
+  since). Celery beat does not run on dev (only a worker), so nothing fires on
+  its own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
-  in there in Chrome) and the Celery worker were both up on
-  2026-12-16; the worker was started that day at 11:41 CET and runs code
-  from before the solo mark, the losses per ship type and migration 0008, so
-  restart it before starting any job. New static files need
-  `collectstatic` before the page renders them (manifest storage); a new
-  template tag module needs a server reload.
+  in there in Chrome) and the Celery worker were both up on 2026-12-17; the
+  worker was started that day at 11:11 CET and runs current code. New static
+  files need `collectstatic` before the page renders them (manifest storage);
+  a new template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters. The snapshots
-  2025-12 to 2026-12 were rebuilt on 2026-12-16 at 15:21 UTC, with data in
-  2026-01, -09 and -10. Main E 'o (user 2) has a biggest kill with ship and
-  killmail, but a biggest loss without killmail and no solo kills:
-  `ZkillKill` holds 2 rows (killmail 132833840), both still without `solo`
-  after the run of 15:21. The Status page therefore asks for a run (2
-  characters) and a rebuild (10 months). Restart the worker, then *Start run*
-  and *Rebuild 2026* fill them in; months without a lost ship count as older
-  until then. E 'o has shared 2026. 2 `ZkillRun` rows.
+  2025-12 to 2026-12 were rebuilt on 2026-12-17 at 10:11 UTC in the current
+  format, with data in 2026-01, -09 and -10. `ZkillKill` holds 2 rows, both
+  with `solo`; no ore prices. E 'o (user 2) has shared 2026. 4 `ZkillRun`
+  rows, all finished.
 - Test runs log into the dev instance's `log/extensions.log` too
   (`build_snapshot` lines for 2027-01 and similar come from tests).
