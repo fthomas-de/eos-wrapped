@@ -11,22 +11,24 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.37`, 2026-12-17, tag `v0.0.37` (`0.0.20`, `0.0.24`,
+- Version: `0.0.38`, 2026-12-17, tag `v0.0.38` (`0.0.20`, `0.0.24`,
   `0.0.25`, `0.0.33`, `0.0.34` and `0.0.36` have no tag)
 - Production ran `0.0.31` on 2026-12-16, the last version known there. A
   zKillboard run takes about 3.5 hours, whatever is new (about one character a
   second), and the kills of 5 characters were missing after one (Open 2).
   `purge_old_wallet_data` is not scheduled there.
-- Not deployed, as far as known: `0.0.32` to `0.0.37`. Prod steps for all of
-  them together: install `v0.0.37`, `python manage.py migrate eos_wrapped`
-  (0008, 0009), `python manage.py collectstatic --noinput`, restart AA and the
-  workers. Then read the Status page: let a zKillboard run finish first if it
-  asks for one, then *Rebuild 2026* once - needed in any case, `0.0.34`
-  raised `SNAPSHOT_FORMAT` to 2. The workers must reach
-  market.fuzzwork.co.uk: every build fetches the ore prices there, and until
-  one succeeded the mining value stays 0 ISK. The rebuild renews the ranking
-  too; until then it can show the old sums of the skill points (`0.0.37`) and
-  no Ansiblex fees (`0.0.36`).
+- Not deployed, as far as known: `0.0.32` to `0.0.38`. Prod steps for all of
+  them together:
+  1. Check that aa-contacts is installed there and loads the alliance's
+     contacts (asked on 2026-12-17, not answered). Without them only kills of
+     the own alliance are left out, and the Status page says so.
+  2. Install `v0.0.38`, `python manage.py migrate eos_wrapped` (0008 to 0010),
+     `python manage.py collectstatic --noinput`, restart AA and the workers.
+  3. Let a whole zKillboard run finish: `0.0.38` stores the victim, so every
+     kill is fetched once more. Until then kills of blues still count.
+  4. *Rebuild 2026* once (`SNAPSHOT_FORMAT` is 3). The workers must reach
+     market.fuzzwork.co.uk: every build fetches the ore prices there, and until
+     one succeeded the mining value stays 0 ISK.
 - What the app does: a yearly review page per main ("Wrapped") with sums
   and top lists from monthly snapshots (`Stat`) of corptools data and
   zKillboard kills and losses, plus a *Highlights* card (longest streak of
@@ -43,8 +45,10 @@ one section), not at session start.
   stands once, with "+N" and a tooltip for the others; the viewer's own rows
   are marked "You", for the viewer only, and whoever is not among the ten best
   of a card sees their own row with its place below them. The values behind the
-  ranking are cached (`RANKING_KEY`), renewed after every snapshot build; names
-  and shares are read live. The ship of the biggest kill and loss
+  ranking are cached (`RANKING_KEY`, with the version in it, so an update starts
+  afresh), renewed after every snapshot build; names and shares are read live.
+  Kills of blues count nowhere (`alliance_contacts()` in `snapshot.py`: standing
+  above 0 in the alliance's list in aa-contacts, and the own alliance). The ship of the biggest kill and loss
   links to zKillboard (in the ranking only once someone on it has shared).
   A ranking category ticked on the Settings page (`PublicRanking`, the
   keys of `LABELS` in `review.py`, for every year) names
@@ -60,8 +64,9 @@ one section), not at session start.
   pictures of the favourite ship and the biggest kill's, the latter on the
   highlights and the PvP slide; numbers that count up, the place in the
   ranking, twelve monthly bars, a quiz about the favourite ship before the PvP
-  slide, a last slide with the best places and a pilot title; arrows, arrow
-  keys, mouse wheel).
+  slide, a last slide with the best places, a pilot title and a link to the
+  ranking; arrows, arrow keys, mouse wheel). The ranking links back to the
+  viewer's own year below the banner.
   `/eos_wrapped/<year>/`
   leads everyone to their own review of that year, `?story=1` starts the
   story on every visit. The year's banner at the top of Alliance Auth's
@@ -77,7 +82,7 @@ one section), not at session start.
   most 30 per click, shown only after a run with characters missing) and
   *Rebuild <year>* (`build_year`, asks first). The first two share a lock.
   All snapshot builds share one lock. The page also says whether a run is
-  needed (characters whose kills all lack `solo`) or a rebuild (closed months
+  needed (characters whose kills all lack `victim_corporation_id`) or a rebuild (closed months
   not built or with an older `SNAPSHOT_FORMAT`) and how many kills arrived in a
   month since it was built (`late_kills`). A *Settings* page (same permission)
   chooses the alliance, makes rankings public and opens and closes
@@ -89,7 +94,7 @@ one section), not at session start.
 1. **First production run before 2026-12-31** (user, by the README's
    *First run*).
    - zKillboard: the Status page (since `0.0.32`) says whether characters still
-     hold kills from before the solo mark; the next run, nightly or by *Start
+     hold kills from before the victim was stored; the next run, nightly or by *Start
      run*, fetches those from the start of the year again.
    - Then build the year: *Rebuild 2026* on the Status page, or `python
      manage.py eos_wrapped_backfill 2026` in `tmux`, which can be measured
@@ -111,7 +116,8 @@ one section), not at session start.
    read timeout, a longer `TIMEOUT` in `zkill.py` is the next thing to try.
    Characters missing without an error were probably never tried. Once they
    are fetched, *Rebuild 2026*, or their kills from January to October stay
-   out of the review.
+   out of the review. On 2026-12-17 zKillboard was slow on dev too: 25 to 30
+   seconds for most of 5 characters, and one ran into the 30-second read timeout.
 3. **January 2027**: the menu stays on 2026 until someone presses *Activate*
    for 2027 on the Settings page; 2027 appears there from 1 January. Its
    pictures are in place. *Rebuild <year>* then works on 2027, not on 2026.
@@ -179,9 +185,14 @@ one section), not at session start.
    The switch (0.0.35) was seen on dev in both themes, the final order of the
    buttons in the dark one, with a shared review. Not seen: a real phone, and
    the label "Only you can see this page", covered by a test.
-   What of `0.0.36` (Settings page, icons, Ansiblex fees) was looked at in a
-   browser is not recorded here. The skill points of the best character
-   (`0.0.37`) are covered by tests only.
+   Of `0.0.38` the hint in the ranking, the icons on the Settings page, the
+   link on the last slide and the two yellow notes of the Status page were seen
+   on dev in the dark theme. Not seen: the note about missing contacts, the
+   tooltips opened, the links followed, the light theme, a phone.
+   The filter for blues is covered by tests only: the one kill on dev is one of
+   the own alliance, but its victim is not stored yet (see *Dev instance*).
+   Standings change: whoever is blue at the build is left out for the whole
+   year, so a rebuild can change closed months.
 6. Story mode, seen on dev only:
    - `story.js` (first-visit start, arrow keys, mouse wheel, replay) has
      no automated test - the Django tests run no JavaScript. The wheel
@@ -228,21 +239,22 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0009 applied (2026 active, no public category),
-  `collectstatic` run up to `0.0.36` (`tooltips.js` is there; no new static
-  files since). Celery beat does not run on dev (only a worker), so nothing fires on
-  its own.
+  migrations 0001-0010 applied (2026 active, no public category),
+  `collectstatic` run up to `0.0.36` (no new static files since). Celery beat
+  does not run on dev (only a worker), so nothing fires on its own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
-  in there in Chrome) and the Celery worker were both up on 2026-12-17; the
-  worker was started that day at 11:11 CET, before the commits of `0.0.36` and
-  `0.0.37`: restart it before a build, or it caches the ranking with the old
-  code. New static
+  in there in Chrome) and a Celery worker were up on 2026-12-17; the worker was
+  started at 13:28 CET, before the version was raised: restart it before a build,
+  or it renews the cached ranking under the key of `0.0.37`. New static
   files need `collectstatic` before the page renders them (manifest storage);
   a new template tag module needs a server reload.
-- Alliance "Invidia Gloriae Comes" configured, 5 characters. The snapshots
-  2025-12 to 2026-12 were rebuilt on 2026-12-17 at 10:11 UTC in the current
-  format, with data in 2026-01, -09 and -10. `ZkillKill` holds 2 rows, both
-  with `solo`; no ore prices. E 'o (user 2) has shared 2026. 4 `ZkillRun`
-  rows, all finished.
+- Alliance "Invidia Gloriae Comes" configured, 5 characters, 159 contacts in
+  aa-contacts. The snapshots 2025-12 to 2026-12 were rebuilt on 2026-12-17 at
+  12:33 UTC in the current format, with data in 2026-01, -09 and -10.
+  `ZkillKill` holds 2 rows, the kill and the loss of one killmail within the
+  alliance. The run at 12:29 UTC timed out for character 95864929, so the kill
+  has no victim yet and still counts: *Fetch missing*, then *Rebuild 2026*, must
+  make it disappear. That is the first real check of the filter. No ore prices.
+  E 'o (user 2) has shared 2026.
 - Test runs log into the dev instance's `log/extensions.log` too
   (`build_snapshot` lines for 2027-01 and similar come from tests).
