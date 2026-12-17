@@ -12,8 +12,11 @@ from eos_wrapped.models import SnapshotMonth, ZkillKill
 URL = "https://zkillboard.com/api/characterID/{}/page/{}/"
 # zKillboard asks for a User-Agent naming the project; requests sends gzip by itself
 HEADERS = {"User-Agent": f"eos-wrapped/{__version__} (+https://github.com/fthomas-de/eos-wrapped)"}
-TIMEOUT = (5, 30)
+# zKillboard can take over 30 seconds for a character it has not looked up for a while
+TIMEOUT = (5, 60)
 PAUSE = 1
+RETRY_PAUSE = 10
+NO_ANSWER = (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError)
 PAGE_SIZE = 200
 MAX_PAGES = 100
 # the first year with a review
@@ -23,14 +26,21 @@ LATE = timedelta(days=7)
 
 
 def get_page(character_id, page):
-    for _ in range(2):
-        response = requests.get(URL.format(character_id, page), headers=HEADERS, timeout=TIMEOUT)
+    for last_try in (False, True):
+        try:
+            response = requests.get(URL.format(character_id, page), headers=HEADERS, timeout=TIMEOUT)
+        except NO_ANSWER:
+            # mostly gone a moment later: without a second try the character is missing until the next run
+            if last_try:
+                raise
+            sleep(RETRY_PAUSE)
+            continue
         # about one request a second: zKillboard asks to avoid bursts
         sleep(PAUSE)
         if response.status_code != 429:
             break
         retry_after = response.headers.get("Retry-After", "")
-        sleep(int(retry_after) if retry_after.isdigit() else 10)
+        sleep(int(retry_after) if retry_after.isdigit() else RETRY_PAUSE)
     response.raise_for_status()
     return response.json()
 

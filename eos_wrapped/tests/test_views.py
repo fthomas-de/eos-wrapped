@@ -510,8 +510,8 @@ class RankingTest(ReviewTestCase):
             add_stat(self.user, "pvp_lost_ships", value, month=month, item_id=12005, item_name="Ishtar")
         add_stat(self.user, "pvp_lost_ships", 10, item_id=17926, item_name="Cruor")
         add_stat(self.other, "pvp_lost_ships", 15, character_id=2, item_id=3764, item_name="Leviathan")
-        # only the records with a place in the ranking
-        add_stat(third, "market_biggest_sale", 999, character_id=3)
+        add_stat(third, "market_biggest_sale", 999, character_id=3, item_id=34, item_name="5 × Tritanium")
+        add_stat(self.other, "market_biggest_buy", 70, character_id=2, item_id=587, item_name="Rifter")
         mine, thirds = (self.user.pk, 1, "Character 1"), (third.pk, 3, "Character 3")
         self.assertEqual(
             {label: rows for label, (rows, _public) in self.cards().items()},
@@ -530,6 +530,8 @@ class RankingTest(ReviewTestCase):
                     (*mine, 12005, "Ishtar", 13, "", True, None, 0),
                 ],
                 "Most NPCs in a day": [(*thirds, 0, date(2026, 5, 7), 1, "NPC", False, None, 0)],
+                "Biggest sale": [(*thirds, 34, "5 × Tritanium", 999, "ISK", False, None, 0)],
+                "Biggest purchase": [(None, None, None, 587, "Rifter", 70, "ISK", False, None, 0)],
             },
         )
 
@@ -1045,8 +1047,8 @@ class StoryExtrasTest(ReviewTestCase):
         self.assertNotIn("All characters together", content)
         self.assertIn("tooltips", content)
         content = self.client.get(reverse("eos_wrapped:ranking", args=[2026])).content.decode()
-        self.assertEqual(content.count('title="Single character"'), 5)
-        self.assertEqual(content.count('title="All characters together"'), len(reviews.LABELS) - 5)
+        self.assertEqual(content.count('title="Single character"'), 7)
+        self.assertEqual(content.count('title="All characters together"'), len(reviews.LABELS) - 7)
 
     def test_figures_of_the_ranking_stand_on_their_cards(self):
         for value, metric, ref_type in (

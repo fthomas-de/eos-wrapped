@@ -732,8 +732,22 @@ class MarketTest(SnapshotTestCase):
         build_month(2026, 5)
 
         self.assertEqual(stats("market_biggest_sale"), [("pilot", 1, "Rifter", 2000), ("pilot", 2, "", 800)])
-        self.assertEqual(stats("market_biggest_buy"), [("pilot", 1, "Mexallon", 400)])
+        self.assertEqual(stats("market_biggest_buy"), [("pilot", 1, "4 × Mexallon", 400)])
         self.assertEqual(stats("market_bought"), [("pilot", 1, "", 700)])
+
+    def test_the_biggest_trade_names_its_quantity_and_type(self):
+        ItemType.objects.create(id=34, name="Tritanium", published=True)
+        # an unpublished namesake has no icon
+        ItemType.objects.create(id=35, name="Rifter", published=False)
+        self.trade(self.main, 500, "1250000x Tritanium @ 0.01 ISK")
+        self.trade(self.main, -300, "1x Rifter @ 300.00 ISK", ref_type="market_escrow")
+
+        build_month(2026, 5)
+
+        self.assertEqual(
+            sorted(Stat.objects.filter(metric__startswith="market_biggest").values_list("metric", "item_id", "item_name")),
+            [("market_biggest_buy", 0, "Rifter"), ("market_biggest_sale", 34, "1.250.000 × Tritanium")],
+        )
 
     def test_escrow_coming_back_is_neither_income_nor_a_purchase(self):
         self.trade(self.main, 600, "", ref_type="market_escrow")

@@ -27,6 +27,7 @@ from allianceauth.services.hooks import get_extension_logger
 
 from eos_wrapped.models import SNAPSHOT_FORMAT, OrePrice, SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
 from eos_wrapped.review import cache_ranking
+from eos_wrapped.templatetags.eos_wrapped import dotted
 
 logger = get_extension_logger(__name__)
 
@@ -443,9 +444,9 @@ def activity_stats(users, start, end):
 
 
 def item_traded(reason):
-    """The item from corptools' text "<quantity>x <item> @ <price> ISK"; "" when it wrote none."""
-    match = re.match(r"\d+x (.+) @ ", reason or "")
-    return match[1] if match else ""
+    """(quantity, item) from corptools' text "<quantity>x <item> @ <price> ISK"; (0, "") when it wrote none."""
+    match = re.match(r"(\d+)x (.+) @ ", reason or "")
+    return (int(match[1]), match[2]) if match else (0, "")
 
 
 def market_stats(users, start, end):
@@ -480,6 +481,7 @@ def market_stats(users, start, end):
             "purchase_reason",
         )
     )
+    trades = []
     for row in rows:
         character = (
             row["character__character_ownership__user_id"],
@@ -487,9 +489,16 @@ def market_stats(users, start, end):
             row["character__character_name"],
         )
         if row["sale"]:
-            yield stat(character, "market_biggest_sale", row["sale"], item_traded(row["sale_reason"]))
+            trades.append((character, "market_biggest_sale", row["sale"], *item_traded(row["sale_reason"])))
         if row["purchase"]:
-            yield stat(character, "market_biggest_buy", -row["purchase"], item_traded(row["purchase_reason"]))
+            trades.append((character, "market_biggest_buy", -row["purchase"], *item_traded(row["purchase_reason"])))
+    # the text names the item only, its icon needs the id
+    type_ids = dict(
+        ItemType.objects.filter(published=True, name__in={item for *_, item in trades}).values_list("name", "pk")
+    )
+    for character, metric, value, quantity, item in trades:
+        shown = f"{dotted(quantity)} × {item}" if quantity > 1 else item
+        yield stat(character, metric, value, shown, type_ids.get(item, 0))
 
 
 def stat(character, metric, value, item_name="", item_id=0, killmail_id=0):

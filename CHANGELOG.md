@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.42] - 2026-12-17
+
+### Added
+
+- The ranking has cards for the biggest sale and the biggest purchase. They
+  were left out until their values had been looked at on production. The best
+  places in them earn the pilot titles "Elite Trader" (sale) and "Premium
+  Trader" (purchase).
+- The biggest sale and purchase show the item's icon and how many were traded
+  ("5.000 × Tritanium"; a single one has no number): an amount next to a cheap
+  item could not be understood without it. **Needs *Rebuild <year>* once**
+  (`SNAPSHOT_FORMAT` 5): until then the item stands there without both.
+
+### Fixed
+
+- Characters went missing from a zKillboard run on one slow answer
+  ("HTTPSConnectionPool ... Read timed out"), although zKillboard mostly answers
+  a moment later. A request without an answer is now tried a second time after
+  ten seconds, an answer may take 60 seconds instead of 30, and a complete run
+  tries the characters still missing once more by itself (at most 30, as *Fetch
+  missing* does). Only what fails twice is logged. The lock of the run is renewed
+  per character, as a batch of slow answers could now outlast it.
+
 ## [0.0.41] - 2026-12-17
 
 ### Changed

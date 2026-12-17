@@ -196,7 +196,9 @@ section.
     Trade) per character (quantity × price, as booked). The item comes from
     the text corptools writes into the entry's reason
     ("<quantity>x <item> @ <price> ISK") when it matched ESI's
-    transactions; a sale without it shows only the amount.
+    transactions; a sale without it shows only the amount. Both are in the
+    ranking, with icon and quantity (2026-12-17). One journal entry counts,
+    so an order filled in parts is not added up.
   - Ratting records (2026-12-14), each with its day (item_id = day of the
     month), a tie keeps the earlier day:
     - Most NPCs in a day: `CharacterBountyStat` kills per day (EVE time),

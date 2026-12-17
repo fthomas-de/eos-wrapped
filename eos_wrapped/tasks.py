@@ -26,7 +26,7 @@ PAUSE = timedelta(minutes=10)
 # about an hour without an answer: leave zKillboard alone until the next run
 MAX_PAUSES = 6
 # two chains at once would double the load on zKillboard; the lock is held from
-# the first batch to the last and renewed per batch: long enough for a batch
+# the first batch to the last and renewed per character: long enough for a batch
 # waiting behind a busy queue, short enough that a chain killed by a worker
 # restart does not block the next night
 LOCK_KEY = "eos_wrapped-fetch_zkill"
@@ -63,6 +63,8 @@ def missing_characters(run):
 
 def try_character(character_id):
     """Fetch one character and record how it went; False when zKillboard failed."""
+    # a batch of slow answers, each tried twice, can outlast the lock
+    cache.set(LOCK_KEY, "lock", LOCK_TIMEOUT)
     now = timezone.now()
     try:
         fetch_character(character_id)
@@ -80,7 +82,7 @@ def try_character(character_id):
 
 @shared_task
 def fetch_missing():
-    """Try the characters the latest run left out once more; only ever started by hand.
+    """Try the characters the latest run left out once more; after every complete run, and by hand.
 
     Each one once and without the pauses of fetch_zkill: the characters left
     are the ones that fail, so three in a row say nothing about zKillboard
@@ -138,6 +140,8 @@ def fetch_zkill(after=0, run_id=None):
         fetch_zkill.delay(character_ids[-1], run.pk)
     else:
         finish(run, ZkillRun.DONE)
+        # only now: it takes the lock finish() releases
+        fetch_missing.delay()
 
 
 def pause(run, after):

@@ -110,7 +110,8 @@ previous month. After installing, the older months have to be built once.
    ```
 
    `zKillboard failed for <id>` for single characters is harmless, they
-   are fetched again the next night, or at once with *Fetch missing* on the
+   are fetched again at the end of the run (at most 30), the next night, or
+   at once with *Fetch missing* on the
    *Status* page (at most 30 per click). `pausing until` means zKillboard did
    not answer for a while; the run goes on by itself. `stopping` after six
    pauses means zKillboard was down for about an hour: wait for the next

@@ -178,9 +178,8 @@ SINGLE_CHARACTER = {*(metric for _, metric in BIGGEST), "npc_biggest_tick_kills"
 # read by year_records() only: no card shows their sum
 RECORDS = ("active_day", *(metric for _, metric in BIGGEST), MOST_LOST[1], *DAY_METRICS)
 
-# without the market records: whether they are right is not verified on production data yet
 RANKED_RECORDS = (
-    *((label, metric, ISK) for label, metric in BIGGEST if metric.startswith("pvp_")),
+    *((label, metric, ISK) for label, metric in BIGGEST),
     MOST_LOST,
     *BEST_DAYS,
 )
@@ -248,7 +247,7 @@ THEMES = (
         "primary",
         ("manufacturing_runs", "reaction_runs", "science_runs", "manufacturing", "reaction"),
     ),
-    (_("Trade"), "success", ("trade_sold", "trade_bought")),
+    (_("Trade"), "success", ("trade_sold", "trade_bought", "market_biggest_sale", "market_biggest_buy")),
     (_("General"), "secondary", ("isk_earned", "skill_gain", "active_hours", "active_day", "ansiblex_jumps")),
 )
 
@@ -277,6 +276,8 @@ TITLES = {
     "reaction": _("Metallurgist"),
     "trade_sold": _("Market Tycoon"),
     "trade_bought": _("Big Spender"),
+    "market_biggest_sale": _("Elite Trader"),
+    "market_biggest_buy": _("Premium Trader"),
     "isk_earned": _("Executive Pilot"),
     "skill_gain": _("Graduate"),
     "active_hours": _("Explorer"),
@@ -310,6 +311,8 @@ ICONS = {
     "trade": "scale-balanced",
     "trade_sold": "hand-holding-dollar",
     "trade_bought": "cart-shopping",
+    "market_biggest_sale": "hand-holding-dollar",
+    "market_biggest_buy": "cart-shopping",
     "ansiblex": "route",
     "ansiblex_jumps": "route",
     "contracts": "file-contract",

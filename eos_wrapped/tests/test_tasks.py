@@ -87,6 +87,10 @@ class FetchZkillTest(SnapshotTestCase):
     def setUp(self):
         super().setUp()
         cache.clear()
+        # it would reach the dev instance's worker
+        patcher = mock.patch("eos_wrapped.tasks.fetch_missing.delay")
+        self.queue_missing = patcher.start()
+        self.addCleanup(patcher.stop)
         # the main is character 1; an alt outside the alliance counts too
         create_character(self.user, 3, OTHER_ALLIANCE_ID)
         create_character(self.user, 5)
@@ -114,6 +118,26 @@ class FetchZkillTest(SnapshotTestCase):
         delay.assert_not_called()
         self.assertEqual((run.result, run.position), (ZkillRun.DONE, 5))
         self.assertIsNotNone(run.finished_at)
+
+    def test_a_complete_run_tries_the_missing_characters_once_more(self, fetch_character, delay, apply_async):
+        run = self.running()
+        # it does nothing while the run holds the lock
+        self.queue_missing.side_effect = lambda: self.assertIsNone(cache.get(LOCK_KEY))
+
+        fetch_zkill(0, run.pk)
+        self.queue_missing.assert_not_called()
+
+        fetch_zkill(3, run.pk)
+        self.queue_missing.assert_called_once_with()
+
+    def test_every_character_renews_the_lock(self, fetch_character, delay, apply_async):
+        # the lock runs out during each fetch
+        held = []
+        fetch_character.side_effect = lambda _id: (held.append(cache.get(LOCK_KEY)), cache.delete(LOCK_KEY))
+
+        fetch_zkill()
+
+        self.assertEqual(held, ["lock", "lock"])
 
     def test_skips_a_character_zkillboard_cannot_answer(self, fetch_character, delay, apply_async):
         fetch_character.side_effect = [requests.HTTPError(), None]
@@ -210,6 +234,7 @@ class FetchZkillTest(SnapshotTestCase):
         run.refresh_from_db()
         apply_async.assert_not_called()
         self.assertEqual(run.result, ZkillRun.STOPPED)
+        self.queue_missing.assert_not_called()
         self.assertIsNone(cache.get(LOCK_KEY))
 
     def test_an_answer_resets_the_pauses(self, fetch_character, delay, apply_async):

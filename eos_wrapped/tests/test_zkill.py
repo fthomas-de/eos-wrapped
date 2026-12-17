@@ -164,6 +164,26 @@ class FetchCharacterTest(TestCase):
         self.assertIn(mock.call(3), sleep.call_args_list)
         self.assertEqual(len(stored()), 1)
 
+    def test_waits_and_retries_once_without_an_answer(self, get, sleep):
+        for error in (requests.ReadTimeout(), requests.ConnectionError(), requests.exceptions.ChunkedEncodingError()):
+            with self.subTest(type(error).__name__):
+                ZkillKill.objects.all().delete()
+                sleep.reset_mock()
+                get.side_effect = [error, response(data=[killmail(1, "05-01")])]
+
+                fetch_character(ME)
+
+                self.assertIn(mock.call(10), sleep.call_args_list)
+                self.assertEqual(len(stored()), 1)
+
+    def test_gives_up_after_the_second_try_without_an_answer(self, get, sleep):
+        get.side_effect = requests.ReadTimeout()
+
+        with self.assertRaises(requests.ReadTimeout):
+            fetch_character(ME)
+
+        self.assertEqual(get.call_count, 2)
+
     @mock.patch("eos_wrapped.zkill.PAGE_SIZE", 1)
     def test_stores_nothing_when_a_page_fails(self, get, sleep):
         failed = response(500)

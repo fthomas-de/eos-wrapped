@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 16:44+0000\n"
+"POT-Creation-Date: 2026-12-17 17:13+0000\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,7 +14,7 @@ msgstr ""
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: review.py:54 review.py:190
+#: review.py:54 review.py:189
 msgid "ISK earned"
 msgstr "赚取的 ISK"
 
@@ -34,7 +34,7 @@ msgstr "主要支出"
 msgid "Ratting"
 msgstr "Ratting"
 
-#: review.py:59 review.py:192
+#: review.py:59 review.py:191
 msgid "Ratting ISK"
 msgstr "Ratting ISK"
 
@@ -50,7 +50,7 @@ msgstr "最常击杀的 NPC"
 msgid "Missions and daily goals"
 msgstr "任务与每日目标"
 
-#: review.py:67 review.py:206
+#: review.py:67 review.py:205
 msgid "Missions"
 msgstr "任务"
 
@@ -58,7 +58,7 @@ msgstr "任务"
 msgid "Mission ISK"
 msgstr "任务 ISK"
 
-#: review.py:69 review.py:207
+#: review.py:69 review.py:206
 msgid "Daily goals"
 msgstr "每日目标"
 
@@ -66,7 +66,7 @@ msgstr "每日目标"
 msgid "Daily goal ISK"
 msgstr "每日目标 ISK"
 
-#: review.py:76 review.py:245
+#: review.py:76 review.py:244
 msgid "Mining"
 msgstr "采矿"
 
@@ -86,7 +86,7 @@ msgstr "主要矿石"
 msgid "Skills"
 msgstr "技能"
 
-#: review.py:81 review.py:195
+#: review.py:81 review.py:194
 msgid "Skill points gained"
 msgstr "获得的技能点"
 
@@ -102,7 +102,7 @@ msgstr "流程数"
 msgid "Jobs"
 msgstr "作业"
 
-#: review.py:88 review.py:202
+#: review.py:88 review.py:201
 msgid "Spent on manufacturing"
 msgstr "制造支出"
 
@@ -114,7 +114,7 @@ msgstr "主要产品（流程数）"
 msgid "Reactions"
 msgstr "反应"
 
-#: review.py:99 review.py:203
+#: review.py:99 review.py:202
 msgid "Spent on reactions"
 msgstr "反应支出"
 
@@ -122,15 +122,15 @@ msgstr "反应支出"
 msgid "Research and copying"
 msgstr "研究与拷贝"
 
-#: review.py:112 review.py:251
+#: review.py:112 review.py:250
 msgid "Trade"
 msgstr "交易"
 
-#: review.py:114 review.py:204
+#: review.py:114 review.py:203
 msgid "Sold"
 msgstr "卖出"
 
-#: review.py:115 review.py:205
+#: review.py:115 review.py:204
 msgid "Bought"
 msgstr "买入"
 
@@ -170,7 +170,7 @@ msgstr "合同 ISK"
 msgid "By type"
 msgstr "按类型"
 
-#: review.py:137 review.py:228
+#: review.py:137 review.py:227
 msgid "PvP"
 msgstr "PvP"
 
@@ -178,7 +178,7 @@ msgstr "PvP"
 msgid "Kills"
 msgstr "击杀"
 
-#: review.py:140 review.py:197
+#: review.py:140 review.py:196
 msgid "Solo kills"
 msgstr "单人击杀"
 
@@ -186,7 +186,7 @@ msgstr "单人击杀"
 msgid "Losses"
 msgstr "损失"
 
-#: review.py:142 review.py:198
+#: review.py:142 review.py:197
 msgid "ISK destroyed"
 msgstr "摧毁的 ISK"
 
@@ -194,7 +194,7 @@ msgstr "摧毁的 ISK"
 msgid "ISK lost"
 msgstr "损失的 ISK"
 
-#: review.py:144 review.py:191
+#: review.py:144 review.py:190
 msgid "Insurance payouts"
 msgstr "保险赔付"
 
@@ -214,7 +214,7 @@ msgstr "活跃度"
 msgid "Active days"
 msgstr "活跃天数"
 
-#: review.py:154 review.py:209
+#: review.py:154 review.py:208
 msgid "Active hours"
 msgstr "活跃小时数"
 
@@ -250,182 +250,190 @@ msgstr "单次 tick 最多 NPC"
 msgid "Biggest bounty tick"
 msgstr "最大赏金 tick"
 
-#: review.py:193
+#: review.py:192
 msgid "Mining value"
 msgstr "采矿价值"
 
-#: review.py:194
+#: review.py:193
 msgid "Mined volume"
 msgstr "采矿体积"
 
-#: review.py:196
+#: review.py:195
 msgid "PvP kills"
 msgstr "PvP 击杀"
 
-#: review.py:199
+#: review.py:198
 msgid "Manufacturing runs"
 msgstr "制造流程数"
 
-#: review.py:200
+#: review.py:199
 msgid "Reaction runs"
 msgstr "反应流程数"
 
-#: review.py:201
+#: review.py:200
 msgid "Research and copying runs"
 msgstr "研究与拷贝流程数"
 
-#: review.py:208
+#: review.py:207
 msgid "Ansiblex jumps"
 msgstr "Ansiblex 跳跃"
 
-#: review.py:220 review.py:449
+#: review.py:219 review.py:452
 msgid "Longest streak"
 msgstr "最长连续活跃"
 
-#: review.py:241
+#: review.py:240
 msgid "PvE"
 msgstr "PvE"
 
-#: review.py:247
+#: review.py:246
 msgid "Industry"
 msgstr "工业"
 
-#: review.py:252
+#: review.py:251
 msgid "General"
 msgstr "综合"
 
-#: review.py:258
+#: review.py:257
 msgid "Opportunist"
 msgstr "伺机者"
 
-#: review.py:259
+#: review.py:258
 msgid "Wardog"
 msgstr "战犬"
 
-#: review.py:260
+#: review.py:259
 msgid "Duelist"
 msgstr "决斗大师"
 
-#: review.py:261
+#: review.py:260
 msgid "Steel Shatterer"
 msgstr "钢铁粉碎者"
 
-#: review.py:262
+#: review.py:261
 msgid "Meat Popsicle"
 msgstr "冰棺遗骸"
 
-#: review.py:263
+#: review.py:262
 msgid "Unbreakable Warrior"
 msgstr "不屈战士"
 
-#: review.py:264
+#: review.py:263
 msgid "Recycling Enthusiast"
 msgstr "环保人士"
 
-#: review.py:265
+#: review.py:264
 msgid "Enforcer"
 msgstr "执法者"
 
-#: review.py:266
+#: review.py:265
 msgid "Rat Eradicator"
 msgstr "灭鼠使"
 
-#: review.py:267
+#: review.py:266
 msgid "Rat Catcher"
 msgstr "捕鼠人"
 
-#: review.py:268
+#: review.py:267
 msgid "System Sweeper"
 msgstr "星际清道夫"
 
-#: review.py:269
+#: review.py:268
 msgid "Epic Hero"
 msgstr "史诗英杰"
 
-#: review.py:270
+#: review.py:269
 msgid "Insightful Operator"
 msgstr "洞微运筹使"
 
-#: review.py:271
+#: review.py:270
 msgid "Rockhound"
 msgstr "星岩猎人"
 
-#: review.py:272
+#: review.py:271
 msgid "Moissanite Tunneler"
 msgstr "碳硅石掘进者"
 
-#: review.py:273
+#: review.py:272
 msgid "Industrialist"
 msgstr "工业家"
 
-#: review.py:274
+#: review.py:273
 msgid "Cloudwright"
 msgstr "云海匠师"
 
-#: review.py:275
+#: review.py:274
 msgid "Research Assistant"
 msgstr "科研助理"
 
-#: review.py:276
+#: review.py:275
 msgid "Titan of Industry"
 msgstr "工业泰坦"
 
-#: review.py:277
+#: review.py:276
 msgid "Metallurgist"
 msgstr "星金匠"
 
-#: review.py:278
+#: review.py:277
 msgid "Market Tycoon"
 msgstr "星市大亨"
 
-#: review.py:279
+#: review.py:278
 msgid "Big Spender"
 msgstr "挥金如土"
 
+#: review.py:279
+msgid "Elite Trader"
+msgstr "精英贸易官"
+
 #: review.py:280
+msgid "Premium Trader"
+msgstr "高级贸易官"
+
+#: review.py:281
 msgid "Executive Pilot"
 msgstr "执行官飞行员"
 
-#: review.py:281
+#: review.py:282
 msgid "Graduate"
 msgstr "毕业生"
 
-#: review.py:282
+#: review.py:283
 msgid "Explorer"
 msgstr "探险家"
 
-#: review.py:283
+#: review.py:284
 msgid "Trailmaster"
 msgstr "开拓先锋"
 
-#: review.py:284
+#: review.py:285
 msgid "Corridor Architect"
 msgstr "廊道架构师"
 
-#: review.py:449 review.py:697
+#: review.py:452 review.py:700
 msgid "day"
 msgid_plural "days"
 msgstr[0] "天"
 
-#: review.py:453
+#: review.py:456
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] "小时"
 
-#: review.py:454
+#: review.py:457
 msgid "Most active month"
 msgstr "最活跃月份"
 
-#: review.py:466 review.py:698
+#: review.py:469 review.py:701
 msgid "NPC"
 msgid_plural "NPCs"
 msgstr[0] "NPC"
 
-#: review.py:538
+#: review.py:541
 msgid "Other Ansiblexes"
 msgstr "其他 Ansiblex"
 
-#: review.py:741
+#: review.py:744
 #, python-format
 msgid "Top: %(product)s (%(runs)s runs)"
 msgstr "最多：%(product)s（%(runs)s 流程）"
