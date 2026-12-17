@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.39] - 2026-12-17
+
+### Added
+
+- Every page shows the installed version at the bottom: until now nobody could
+  tell from the page which release an instance runs.
+
 ## [0.0.38] - 2026-12-17
 
 ### Added

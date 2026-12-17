@@ -2,6 +2,7 @@
 {% load i18n %}
 {% load static %}
 {% load sri %}
+{% load eos_wrapped %}
 
 {% block page_title %}{% translate "Wrapped" %}{% endblock %}
 
@@ -41,4 +42,6 @@
     {% endif %}
 
     {% block details %}{% endblock %}
+
+    <footer class="small text-body-secondary text-end mt-4">eos-wrapped {% app_version %}</footer>
 {% endblock %}

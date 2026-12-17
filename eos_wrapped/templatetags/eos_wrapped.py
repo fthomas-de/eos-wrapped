@@ -1,7 +1,14 @@
 from django import template
 from django.template.defaultfilters import floatformat
 
+from eos_wrapped import __version__
+
 register = template.Library()
+
+
+@register.simple_tag
+def app_version():
+    return __version__
 
 
 @register.filter

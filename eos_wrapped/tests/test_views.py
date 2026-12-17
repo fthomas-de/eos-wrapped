@@ -1346,6 +1346,17 @@ class SettingsTest(SnapshotTestCase):
         self.assertEqual(self.client.get(url).status_code, 302)
         self.assertNotContains(self.client.get(reverse("eos_wrapped:review", args=[2026, reader.pk])), url)
 
+    def test_every_page_shows_the_version_at_the_bottom(self):
+        for name, args in (
+            ("review", [2026, self.user.pk]),
+            ("ranking", [2026]),
+            ("status", []),
+            ("settings", []),
+        ):
+            with self.subTest(name):
+                response = self.client.get(reverse(f"eos_wrapped:{name}", args=args))
+                self.assertContains(response, f"eos-wrapped {__version__}</footer>", count=1)
+
     def test_the_chosen_alliance_is_saved_and_preselected(self):
         other = EveAllianceInfo.objects.create(
             alliance_id=OTHER_ALLIANCE_ID, alliance_name="Other", alliance_ticker="OTHER"
