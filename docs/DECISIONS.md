@@ -116,7 +116,8 @@ section.
   history. aa-contacts stays optional.
 - Ranking by ISK spent on manufacturing and reactions (2026-12-16): the job
   fees of the character journal (`manufacturing`, `reaction`) only, without
-  `industry_job_tax`. Insurance ranks the payouts, not the premiums.
+  `industry_job_tax`. Research and copying likewise since 2026-12-17
+  (`SCIENCE_REF_TYPES`). Insurance ranks the payouts, not the premiums.
 - Activity: active days and hours, and the favourite time (weekday ×
   hour, EVE time), on the main; no heatmap. Without a login history,
   active means: journal spending except `transaction_tax` and
@@ -156,10 +157,11 @@ section.
 - Industry (month by `end_date`, cancelled and reverted jobs left out):
   jobs and runs in three groups (2026-12-17): manufacturing (activity 1),
   reactions (9, 11), and research and copying (the rest, invention included),
-  each with its own card and ranking; runs per product for the first two. In
-  the ranking these two name the product with the most runs, marked "Top" and
-  with its own runs, as the number beside it counts every product: runs, not
-  units or value, on anonymous rows too.
+  each with its own card; runs per product for the first two, per blueprint
+  worked on for the third. Each is ranked by the runs of the one item with the
+  most (user, 2026-12-17: instead of all runs), the year and all characters
+  added up, not the largest single job: runs, not units or value, the item
+  named on anonymous rows too. All runs stand on the review only.
 - Contracts (status finished, month by `date_completed`): count and ISK
   (`price + reward`) per contract type, stored on the main, not per
   character - a contract between alts is on both, and `contract_id` makes

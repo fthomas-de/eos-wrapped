@@ -67,7 +67,7 @@ class Stat(models.Model):
 
 # add one whenever build_month() stores something else than before: the Status page
 # then asks for a rebuild. Not for changes to the pages alone
-SNAPSHOT_FORMAT = 5
+SNAPSHOT_FORMAT = 6
 
 
 class SnapshotMonth(models.Model):

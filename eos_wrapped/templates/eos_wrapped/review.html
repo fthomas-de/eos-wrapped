@@ -85,7 +85,7 @@
                                     <dt class="col-5 mb-2">{{ label }} {% include "eos_wrapped/partials/scope.html" with single=metric|is_in:single_character %}</dt>
                                     <dd class="col-7 text-end">
                                         {% if killmail_id %}<a href="https://zkillboard.com/kill/{{ killmail_id }}/" target="_blank" rel="noopener noreferrer" title="zKillboard">{% endif %}
-                                        {% if type_id %}<img src="{{ type_id|type_icon_url:32 }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}
+                                        {% if type_id %}<img src="{{ type_id|item_icon_url:detail }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}
                                         {% if detail %}<span{% if not killmail_id %} class="text-body-secondary"{% endif %}>{{ detail }}</span>{% endif %}
                                         {% if killmail_id %}</a>{% endif %}
                                         <span class="text-nowrap">{{ value|dotted }} {{ unit }}</span>
@@ -136,7 +136,7 @@
                                         <tbody>
                                             {% for item_id, name, value in rows %}
                                                 <tr>
-                                                    <td>{% if item_id %}<img src="{{ item_id|type_icon_url:32 }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}{{ name }}</td>
+                                                    <td>{% if item_id %}<img src="{{ item_id|item_icon_url:name }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}{{ name }}</td>
                                                     <td class="text-end text-nowrap">{{ value|dotted }}</td>
                                                 </tr>
                                             {% endfor %}

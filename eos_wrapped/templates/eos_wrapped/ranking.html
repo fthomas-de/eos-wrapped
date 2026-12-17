@@ -61,7 +61,7 @@
                                                         <div class="small text-body-secondary">
                                                             {% if killmail_id %}<a href="https://zkillboard.com/kill/{{ killmail_id }}/" target="_blank" rel="noopener noreferrer" title="zKillboard">{% endif %}
                                                             {# the ship's name follows its icon #}
-                                                            {% if type_id %}<img src="{{ type_id|type_icon_url:32 }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}
+                                                            {% if type_id %}<img src="{{ type_id|item_icon_url:detail }}" class="rounded me-1" width="24" height="24" alt="" loading="lazy">{% endif %}
                                                             {{ detail }}
                                                             {% if killmail_id %}</a>{% endif %}
                                                         </div>

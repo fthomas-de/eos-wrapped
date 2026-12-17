@@ -267,13 +267,14 @@ class MiningTest(SnapshotTestCase):
 class IndustryTest(SnapshotTestCase):
     job_ids = itertools.count(1)
 
-    def job(self, activity_id, runs, product_type_id=34, status="delivered", end_date=MAY):
+    def job(self, activity_id, runs, product_type_id=34, status="delivered", end_date=MAY, blueprint_type_id=1):
         CharacterIndustryJob.objects.create(
             character=self.main,
             activity_id=activity_id,
             blueprint_id=1,
             blueprint_location_id=1,
-            blueprint_type_id=1,
+            blueprint_type_id=blueprint_type_id,
+            blueprint_type_name=ItemType.objects.get_or_create(id=blueprint_type_id, defaults={"name": f"Type {blueprint_type_id}"})[0],
             duration=60,
             end_date=end_date,
             facility_id=1,
@@ -316,17 +317,20 @@ class IndustryTest(SnapshotTestCase):
         self.assertEqual(self.values("reaction_runs"), [(9, "", 4), (11, "", 2)])
         self.assertEqual(self.values("manufacturing_runs") + self.values("science_runs"), [])
 
-    def test_runs_per_product_of_manufacturing_and_reactions_only(self):
+    def test_runs_per_product_and_for_research_per_blueprint(self):
         self.job(1, 10, 34)
         self.job(1, 5, 34)
         self.job(11, 2, 16670)
-        self.job(8, 3, 999)
+        # invention: the blueprint it starts from, not the one it makes
+        self.job(8, 3, 999, blueprint_type_id=691)
+        self.job(5, 4, 691, blueprint_type_id=691)
 
         build_month(2026, 5)
 
         self.assertEqual(self.values("manufacturing_products"), [(34, "Type 34", 15)])
         self.assertEqual(self.values("reaction_products"), [(16670, "Type 16670", 2)])
-        self.assertFalse(Stat.objects.filter(metric="science_products").exists())
+        # a row per activity, added up by the page
+        self.assertEqual(self.values("science_blueprints"), [(691, "Type 691", 3), (691, "Type 691", 4)])
 
 
 class ContractTest(SnapshotTestCase):

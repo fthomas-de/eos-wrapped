@@ -193,15 +193,17 @@ def industry_stats(users, start, end):
         kind = PRODUCING_ACTIVITIES.get(row["activity_id"], "science")
         yield stat(character, f"{kind}_jobs", row["jobs"], item_id=row["activity_id"])
         yield stat(character, f"{kind}_runs", row["runs"], item_id=row["activity_id"])
-    products = (
-        jobs.filter(activity_id__in=PRODUCING_ACTIVITIES)
-        .values(USER_ID, CHARACTER_ID, CHARACTER_NAME, "activity_id", "product_type_id", "product_type_name__name")
-        .annotate(runs=Sum("runs"))
-    )
-    for row in products:
-        character = (row[USER_ID], row[CHARACTER_ID], row[CHARACTER_NAME])
-        metric = f"{PRODUCING_ACTIVITIES[row['activity_id']]}_products"
-        yield stat(character, metric, row["runs"], row["product_type_name__name"] or "", row["product_type_id"])
+    for queryset, item, suffix in (
+        (jobs.filter(activity_id__in=PRODUCING_ACTIVITIES), "product_type", "products"),
+        # research makes no product: the blueprint worked on, for invention the one it starts from
+        (jobs.exclude(activity_id__in=PRODUCING_ACTIVITIES), "blueprint_type", "blueprints"),
+    ):
+        for row in queryset.values(
+            USER_ID, CHARACTER_ID, CHARACTER_NAME, "activity_id", f"{item}_id", f"{item}_name__name"
+        ).annotate(runs=Sum("runs")):
+            character = (row[USER_ID], row[CHARACTER_ID], row[CHARACTER_NAME])
+            metric = f"{PRODUCING_ACTIVITIES.get(row['activity_id'], 'science')}_{suffix}"
+            yield stat(character, metric, row["runs"], row[f"{item}_name__name"] or "", row[f"{item}_id"])
 
 
 def contract_stats(users, start, end):

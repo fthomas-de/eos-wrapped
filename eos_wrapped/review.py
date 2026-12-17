@@ -32,8 +32,18 @@ class Figure(NamedTuple):
     label: str
     metric: str
     unit: str
-    # one item of the metric (a ref_type) instead of all of them
-    item_name: str | None = None
+    # these items of the metric (ref_types) instead of all of them
+    item_names: tuple = ()
+
+
+# the journal books research and invention under names of their own
+SCIENCE_REF_TYPES = (
+    "copying",
+    "researching_material_productivity",
+    "researching_technology",
+    "researching_time_productivity",
+    "reverse_engineering",
+)
 
 
 class Card(NamedTuple):
@@ -83,9 +93,10 @@ CARDS = (
         "manufacturing",
         _("Manufacturing"),
         (
+            Figure(_("Most runs of one item"), "manufacturing_products", COUNT),
             Figure(_("Runs"), "manufacturing_runs", COUNT),
             Figure(_("Jobs"), "manufacturing_jobs", COUNT),
-            Figure(_("Spent on manufacturing"), "isk_spent", ISK, "manufacturing"),
+            Figure(_("Spent on manufacturing"), "isk_spent", ISK, ("manufacturing",)),
         ),
         (("manufacturing_products", _("Top products (runs)")),),
         colour="primary",
@@ -94,9 +105,10 @@ CARDS = (
         "reaction",
         _("Reactions"),
         (
+            Figure(_("Most runs of one item"), "reaction_products", COUNT),
             Figure(_("Runs"), "reaction_runs", COUNT),
             Figure(_("Jobs"), "reaction_jobs", COUNT),
-            Figure(_("Spent on reactions"), "isk_spent", ISK, "reaction"),
+            Figure(_("Spent on reactions"), "isk_spent", ISK, ("reaction",)),
         ),
         (("reaction_products", _("Top products (runs)")),),
         colour="primary",
@@ -104,24 +116,30 @@ CARDS = (
     Card(
         "science",
         _("Research and copying"),
-        (Figure(_("Runs"), "science_runs", COUNT), Figure(_("Jobs"), "science_jobs", COUNT)),
+        (
+            Figure(_("Most runs of one blueprint"), "science_blueprints", COUNT),
+            Figure(_("Runs"), "science_runs", COUNT),
+            Figure(_("Jobs"), "science_jobs", COUNT),
+            Figure(_("Spent on research and copying"), "isk_spent", ISK, SCIENCE_REF_TYPES),
+        ),
+        (("science_blueprints", _("Top blueprints (runs)")),),
         colour="primary",
     ),
     Card(
         "trade",
         _("Trade"),
         (
-            Figure(_("Sold"), "isk_earned", ISK, "market_transaction"),
+            Figure(_("Sold"), "isk_earned", ISK, ("market_transaction",)),
             Figure(_("Bought"), "market_bought", ISK),
-            Figure(_("Sales tax"), "isk_spent", ISK, "transaction_tax"),
-            Figure(_("Broker fees"), "isk_spent", ISK, "brokers_fee"),
+            Figure(_("Sales tax"), "isk_spent", ISK, ("transaction_tax",)),
+            Figure(_("Broker fees"), "isk_spent", ISK, ("brokers_fee",)),
         ),
         colour="success",
     ),
     Card(
         "ansiblex",
         _("Ansiblex"),
-        (Figure(_("Jumps"), "ansiblex_jumps", COUNT), Figure(_("Fees"), "isk_spent", ISK, "structure_gate_jump")),
+        (Figure(_("Jumps"), "ansiblex_jumps", COUNT), Figure(_("Fees"), "isk_spent", ISK, ("structure_gate_jump",))),
         (("ansiblex_routes", _("Favourite routes")),),
     ),
     Card(
@@ -141,7 +159,7 @@ CARDS = (
             Figure(_("Losses"), "pvp_losses", COUNT),
             Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
             Figure(_("ISK lost"), "pvp_isk_lost", ISK),
-            Figure(_("Insurance payouts"), "isk_earned", ISK, "insurance"),
+            Figure(_("Insurance payouts"), "isk_earned", ISK, ("insurance",)),
         ),
         (("pvp_ships", _("Favourite ships")), ("pvp_weapons", _("Favourite weapons"))),
         per_character=False,
@@ -175,6 +193,8 @@ BEST_DAYS = (
 DAY_METRICS = {metric for _, metric, _unit in BEST_DAYS}
 # the value of one character (the best of a player's); everything else adds all of them up
 SINGLE_CHARACTER = {*(metric for _, metric in BIGGEST), "npc_biggest_tick_kills", "npc_biggest_tick_isk", "skill_gain"}
+# the item with the most runs in the year, main and alts together; everything else adds all items up
+ONE_ITEM = {"manufacturing_products", "reaction_products", "science_blueprints"}
 # read by year_records() only: no card shows their sum
 RECORDS = ("active_day", *(metric for _, metric in BIGGEST), MOST_LOST[1], *DAY_METRICS)
 
@@ -187,7 +207,7 @@ RANKED_RECORDS = (
 # {key: figure}: the sums of the year
 RANKINGS = {
     "isk_earned": Figure(_("ISK earned"), "isk_earned", ISK),
-    "insurance": Figure(_("Insurance payouts"), "isk_earned", ISK, "insurance"),
+    "insurance": Figure(_("Insurance payouts"), "isk_earned", ISK, ("insurance",)),
     "ratting_isk": Figure(_("Ratting ISK"), "ratting_isk", ISK),
     "mining_isk": Figure(_("Mining value"), "mining_isk", ISK),
     "mining_m3": Figure(_("Mined volume"), "mining_m3", M3),
@@ -195,12 +215,13 @@ RANKINGS = {
     "pvp_kills": Figure(_("PvP kills"), "pvp_kills", COUNT),
     "pvp_solo_kills": Figure(_("Solo kills"), "pvp_solo_kills", COUNT),
     "pvp_isk_destroyed": Figure(_("ISK destroyed"), "pvp_isk_destroyed", ISK),
-    "manufacturing_runs": Figure(_("Manufacturing runs"), "manufacturing_runs", COUNT),
-    "reaction_runs": Figure(_("Reaction runs"), "reaction_runs", COUNT),
-    "science_runs": Figure(_("Research and copying runs"), "science_runs", COUNT),
-    "manufacturing": Figure(_("Spent on manufacturing"), "isk_spent", ISK, "manufacturing"),
-    "reaction": Figure(_("Spent on reactions"), "isk_spent", ISK, "reaction"),
-    "trade_sold": Figure(_("Sold"), "isk_earned", ISK, "market_transaction"),
+    "manufacturing_runs": Figure(_("Most manufacturing runs of one item"), "manufacturing_products", COUNT),
+    "reaction_runs": Figure(_("Most reaction runs of one item"), "reaction_products", COUNT),
+    "science_runs": Figure(_("Most research and copying runs of one blueprint"), "science_blueprints", COUNT),
+    "manufacturing": Figure(_("Spent on manufacturing"), "isk_spent", ISK, ("manufacturing",)),
+    "reaction": Figure(_("Spent on reactions"), "isk_spent", ISK, ("reaction",)),
+    "science": Figure(_("Spent on research and copying"), "isk_spent", ISK, SCIENCE_REF_TYPES),
+    "trade_sold": Figure(_("Sold"), "isk_earned", ISK, ("market_transaction",)),
     "trade_bought": Figure(_("Bought"), "market_bought", ISK),
     "missions": Figure(_("Missions"), "missions", COUNT),
     "daily_goals": Figure(_("Daily goals"), "daily_goals", COUNT),
@@ -245,7 +266,7 @@ THEMES = (
     (
         _("Industry"),
         "primary",
-        ("manufacturing_runs", "reaction_runs", "science_runs", "manufacturing", "reaction"),
+        ("manufacturing_runs", "reaction_runs", "science_runs", "manufacturing", "reaction", "science"),
     ),
     (_("Trade"), "success", ("trade_sold", "trade_bought", "market_biggest_sale", "market_biggest_buy")),
     (_("General"), "secondary", ("isk_earned", "skill_gain", "active_hours", "active_day", "ansiblex_jumps")),
@@ -274,6 +295,7 @@ TITLES = {
     "science_runs": _("Research Assistant"),
     "manufacturing": _("Titan of Industry"),
     "reaction": _("Metallurgist"),
+    "science": _("Head of Intelligence"),
     "trade_sold": _("Market Tycoon"),
     "trade_bought": _("Big Spender"),
     "market_biggest_sale": _("Elite Trader"),
@@ -305,7 +327,7 @@ ICONS = {
     "manufacturing_runs": "industry",
     "reaction_runs": "flask-vial",
     "science": "microscope",
-    "science_runs": "microscope",
+    "science_runs": "scroll",
     "manufacturing": "hammer",
     "reaction": "flask",
     "trade": "scale-balanced",
@@ -391,8 +413,8 @@ def add_skill_gain(sums, stats, year, by):
 
 
 def figure_value(metrics, figure):
-    values = [value for (_, name), value in metrics[figure.metric].items() if figure.item_name in (None, name)]
-    return max(values, default=0) if figure.metric in SINGLE_CHARACTER else sum(values)
+    values = [value for (_, name), value in metrics[figure.metric].items() if not figure.item_names or name in figure.item_names]
+    return max(values, default=0) if figure.metric in SINGLE_CHARACTER | ONE_ITEM else sum(values)
 
 
 def top(items, count):
@@ -522,14 +544,14 @@ def page(user, year, own):
             total[metric].update(items)
     places = own_places(user.pk, year) if by_character else {}
     bars = month_bars(stats, year)
-    ranking_keys = {(figure.metric, figure.item_name): key for key, figure in RANKINGS.items()}
+    ranking_keys = {(figure.metric, figure.item_names): key for key, figure in RANKINGS.items()}
     cards = []
     for card in CARDS:
         entry = {
             "card": card,
             "icon": ICONS[card.key],
             # of the first figure, the large one of the slide
-            "place": places.get(ranking_keys.get((card.figures[0].metric, card.figures[0].item_name))),
+            "place": places.get(ranking_keys.get((card.figures[0].metric, card.figures[0].item_names))),
             "months": bars.get(card.monthly),
             "figures": [(figure.label, figure_value(total, figure), figure.unit, figure.metric) for figure in card.figures],
             "tops": [(metric, title, top(total[metric], TOP)) for metric, title in card.tops],
@@ -596,8 +618,6 @@ def ranked_values(year):
     needed = {
         "mining",
         "skill_points",
-        "manufacturing_products",
-        "reaction_products",
         *(figure.metric for figure in RANKINGS.values()),
     }
     by_user, _unpriced, _since = year_sums(Stat.objects.filter(metric__in=needed), year, "user")
@@ -617,18 +637,18 @@ def ranked_values(year):
             (value, user_id, 0, "", 0) for user_id, metrics in by_user.items() if (value := figure_value(metrics, figure))
         ]
     # the fees as the detail of the jumps
-    fees = Figure("", "isk_spent", ISK, "structure_gate_jump")
+    fees = Figure("", "isk_spent", ISK, ("structure_gate_jump",))
     values["ansiblex_jumps"] = [
         (jumps, user_id, 0, figure_value(by_user[user_id], fees), 0)
         for jumps, user_id, *_rest in values["ansiblex_jumps"]
     ]
-    # (name, runs) of the product made most often as the detail of the runs
-    for kind in ("manufacturing", "reaction"):
-        values[f"{kind}_runs"] = [
-            (runs, user_id, product[0][0], product[0][1:], 0) if product else (runs, user_id, 0, "", 0)
-            for runs, user_id, *_rest in values[f"{kind}_runs"]
-            for product in [top(by_user[user_id][f"{kind}_products"], 1)]
-        ]
+    for key, figure in RANKINGS.items():
+        if figure.metric in ONE_ITEM:
+            values[key] = [
+                (runs, user_id, type_id, name, 0)
+                for _runs, user_id, *_rest in values[key]
+                for type_id, name, runs in top(by_user[user_id][figure.metric], 1)
+            ]
     return values, players_on({row[-1] for row in values["pvp_biggest_kill"]})
 
 
@@ -735,15 +755,6 @@ def ranking(year, viewer_id):
             names.append(f"{hidden} × {_('Anonymous')}")
         return len(user_ids), ", ".join(names), viewer_id in user_ids
 
-    def shown(key, detail):
-        if key == "ansiblex_jumps":
-            return ""
-        if key in ("manufacturing_runs", "reaction_runs") and detail:
-            # with its own runs: the value next to it counts every product
-            name, runs = detail
-            return _("Top: %(product)s (%(runs)s runs)") % {"product": name, "runs": dotted(runs)}
-        return detail
-
     def best_of(key):
         """The rows of one card."""
         with_fees = key == "ansiblex_jumps"
@@ -758,7 +769,7 @@ def ranking(year, viewer_id):
                 place,
                 *mains.get(user_id, (None, None, None)),
                 type_id,
-                shown(key, detail),
+                "" if with_fees else detail,
                 value,
                 f"({dotted(detail)} {ISK})" if with_fees and detail else unit_of(key, value),
                 user_id == viewer_id,

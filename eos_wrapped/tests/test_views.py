@@ -411,25 +411,29 @@ class RankingTest(ReviewTestCase):
         keys = [key for _title, _colour, keys in reviews.THEMES for key in keys]
         self.assertEqual(sorted(keys), sorted(reviews.LABELS))
 
-    def test_manufacturing_and_reaction_runs_name_their_own_product_made_most_often(self):
-        # the alt's runs of the same product count too
+    def test_each_kind_of_job_ranks_the_runs_of_one_item(self):
+        # many runs, but of no single item
         add_stat(self.user, "manufacturing_runs", 12, item_id=1)
         add_stat(self.user, "manufacturing_products", 5, item_id=587, item_name="Rifter")
+        # the months and the alt's runs of the same item count together
         add_stat(self.user, "manufacturing_products", 4, month=6, item_id=603, item_name="Merlin")
         add_stat(self.user, "manufacturing_products", 3, character_id=11, item_id=603, item_name="Merlin")
-        add_stat(self.other, "manufacturing_runs", 2, character_id=2, item_id=1)
-        # more runs than any ship, but on a card of their own
-        add_stat(self.user, "reaction_runs", 3400, item_id=11)
+        add_stat(self.other, "manufacturing_products", 8, character_id=2, item_id=587, item_name="Rifter")
         add_stat(self.user, "reaction_products", 2000, item_id=16670, item_name="Crystalline Carbonide")
-        add_stat(self.user, "science_runs", 300, item_id=5)
+        add_stat(self.user, "science_blueprints", 300, item_id=691, item_name="Rifter Blueprint")
         self.assertEqual(
             {label: [row[3:6] for row in rows] for label, (rows, _public) in self.cards().items()},
             {
-                "Manufacturing runs": [(603, "Top: Merlin (7 runs)", 12), (0, "", 2)],
-                "Reaction runs": [(16670, "Top: Crystalline Carbonide (2.000 runs)", 3400)],
-                "Research and copying runs": [(0, "", 300)],
+                "Most manufacturing runs of one item": [(587, "Rifter", 8), (603, "Merlin", 7)],
+                "Most reaction runs of one item": [(16670, "Crystalline Carbonide", 2000)],
+                "Most research and copying runs of one blueprint": [(691, "Rifter Blueprint", 300)],
             },
         )
+        # the image server answers 400 to "icon" for a blueprint
+        content = self.client.get(reverse("eos_wrapped:ranking", args=[2026])).content.decode()
+        self.assertIn("types/691/bp?size=32", content)
+        self.assertNotIn("types/691/icon", content)
+        self.assertIn("types/603/icon?size=32", content)
 
     def test_mined_volume_ranks_by_m3_and_needs_no_price(self):
         ItemType.objects.create(id=1230, name="Veldspar", volume=0.1)
@@ -466,6 +470,8 @@ class RankingTest(ReviewTestCase):
             (8, "isk_spent", "manufacturing"),
             (16, "isk_spent", "reaction"),
             (32, "isk_spent", "industry_job_tax"),
+            (1024, "isk_spent", "copying"),
+            (2048, "isk_spent", "researching_technology"),
             (64, "isk_earned", "market_transaction"),
             (128, "market_bought", ""),
         ):
@@ -482,6 +488,7 @@ class RankingTest(ReviewTestCase):
                 "Insurance payouts": (2, "ISK"),
                 "Spent on manufacturing": (8, "ISK"),
                 "Spent on reactions": (16, "ISK"),
+                "Spent on research and copying": (3072, "ISK"),
                 "Sold": (64, "ISK"),
                 "Bought": (128, "ISK"),
                 "Ansiblex jumps": (256, ""),
@@ -1055,12 +1062,19 @@ class StoryExtrasTest(ReviewTestCase):
             (2, "isk_earned", "insurance"),
             (8, "isk_spent", "manufacturing"),
             (16, "isk_spent", "reaction"),
+            (32, "isk_spent", "copying"),
         ):
             add_stat(self.user, metric, value, item_name=ref_type)
+        for runs, type_id, name in ((7, 603, "Merlin"), (5, 587, "Rifter")):
+            add_stat(self.user, "manufacturing_products", runs, item_id=type_id, item_name=name)
         page = self.page()
         self.assertEqual(figures(page, "pvp")[-1], 2)
-        self.assertEqual(figures(page, "manufacturing"), [0, 0, 8])
-        self.assertEqual(figures(page, "reaction"), [0, 0, 16])
+        self.assertEqual(figures(page, "manufacturing"), [7, 0, 0, 8])
+        self.assertEqual(figures(page, "reaction"), [0, 0, 0, 16])
+        self.assertEqual(figures(page, "science"), [0, 0, 0, 32])
+        # the large figure of the slide is the one the ranking counts
+        places = {entry["card"].key: entry["place"] for entry in page["cards"]}
+        self.assertEqual(places["manufacturing"][:2], (1, 1))
 
 
 class HeaderTest(ReviewTestCase):

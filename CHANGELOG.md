@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.43] - 2026-12-17
+
+### Added
+
+- The ranking has a card for the ISK spent on research and copying (with
+  invention), as manufacturing and reactions have: the job fees of the
+  character wallet, without the industry job tax. It stands on the review too.
+  The best place in it earns the pilot title "Head of Intelligence".
+- *Research and copying* on the review lists its top blueprints by runs.
+
+### Changed
+
+- Manufacturing, reactions, and research and copying are ranked by the most
+  runs of one item instead of all runs: a sum over many different items did not
+  say who built the most of something. The months and all characters of a player
+  add up; for research and copying the item is the blueprint worked on, for
+  invention the one it starts from. The review shows the number first, all runs
+  and jobs stay there. Categories ticked under *Public rankings* stay ticked.
+  **Needs *Rebuild <year>* once** (`SNAPSHOT_FORMAT` 6): until then research and
+  copying has no blueprints.
+
+### Fixed
+
+- Blueprints and reaction formulas had no icon, for example as the biggest sale:
+  the image server has none for them under the address used for other items.
+
 ## [0.0.42] - 2026-12-17
 
 ### Added
