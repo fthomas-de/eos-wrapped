@@ -58,7 +58,7 @@ def create_viewer(username, character_id):
 
 
 def figures(page, key):
-    return next([value for _, value, _ in entry["figures"]] for entry in page["cards"] if entry["card"].key == key)
+    return next([value for _, value, *_rest in entry["figures"]] for entry in page["cards"] if entry["card"].key == key)
 
 
 # the values of the ranking live in the cache, which is the dev instance's Redis
@@ -272,6 +272,22 @@ class FigureTest(ReviewTestCase):
         page = reviews.page(self.user, 2026, own=True)
         self.assertEqual(figures(page, "skills"), [500])
         self.assertEqual(page["skills_since"], date(2026, 3, 1))
+
+    def test_skill_gain_is_that_of_the_best_character(self):
+        add_stat(self.user, "skill_points", 1000, year=2025, month=12)
+        add_stat(self.user, "skill_points", 1700)
+        # an alt without a total before the year: its note is not about the value shown
+        add_stat(self.user, "skill_points", 100, character_id=11, month=3)
+        add_stat(self.user, "skill_points", 400, character_id=11)
+        page = reviews.page(self.user, 2026, own=True)
+        self.assertEqual(figures(page, "skills"), [700])
+        self.assertIsNone(page["skills_since"])
+        characters = next(entry["characters"] for entry in page["cards"] if entry["card"].key == "skills")
+        self.assertEqual(characters, [("Character 1", [700]), ("Character 11", [300])])
+        self.assertEqual(reviews.own_places(self.user.pk, 2026)["skill_gain"], (1, 1, 700))
+        # on the card and its slide
+        content = self.client.get(self.review_url(self.user)).content.decode()
+        self.assertEqual(content.count('title="Single character"'), 2)
 
     def test_trade_reads_sales_and_purchases(self):
         add_stat(self.user, "isk_earned", 300, item_name="market_transaction")
@@ -970,13 +986,13 @@ class StoryExtrasTest(ReviewTestCase):
         add_stat(self.user, "isk_earned", 100)
         content = self.client.get(self.review_url(self.user)).content.decode()
         self.assertEqual(re.findall(r'<dt class="col-5 mb-2">([^<]+?)\s*<span role="img"', content), ["Biggest loss"])
-        # card and slide
-        self.assertEqual(content.count('title="Single character"'), 2)
+        # card and slide, and the skill points on their (empty) card
+        self.assertEqual(content.count('title="Single character"'), 3)
         self.assertNotIn("All characters together", content)
         self.assertIn("tooltips", content)
         content = self.client.get(reverse("eos_wrapped:ranking", args=[2026])).content.decode()
-        self.assertEqual(content.count('title="Single character"'), 4)
-        self.assertEqual(content.count('title="All characters together"'), len(reviews.LABELS) - 4)
+        self.assertEqual(content.count('title="Single character"'), 5)
+        self.assertEqual(content.count('title="All characters together"'), len(reviews.LABELS) - 5)
 
     def test_figures_of_the_ranking_stand_on_their_cards(self):
         for value, metric, ref_type in (

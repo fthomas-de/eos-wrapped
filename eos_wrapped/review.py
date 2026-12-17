@@ -157,7 +157,7 @@ BEST_DAYS = (
 )
 DAY_METRICS = {metric for _, metric, _unit in BEST_DAYS}
 # the value of one character (the best of a player's); everything else adds all of them up
-SINGLE_CHARACTER = {*(metric for _, metric in BIGGEST), "npc_biggest_tick_kills", "npc_biggest_tick_isk"}
+SINGLE_CHARACTER = {*(metric for _, metric in BIGGEST), "npc_biggest_tick_kills", "npc_biggest_tick_isk", "skill_gain"}
 # read by year_records() only: no card shows their sum
 RECORDS = ("active_day", *(metric for _, metric in BIGGEST), MOST_LOST[1], *DAY_METRICS)
 
@@ -352,12 +352,14 @@ def add_skill_gain(sums, stats, year, by):
         start = before.get(character)
         if start is None:
             start, since[character] = first[character]
-        sums[character[0]]["skill_gain"][0, ""] += value - start
+        # one item per character: figure_value() takes the best of them
+        sums[character[0]]["skill_gain"][character[1], ""] = value - start
     return since
 
 
 def figure_value(metrics, figure):
-    return sum(value for (_, name), value in metrics[figure.metric].items() if figure.item_name in (None, name))
+    values = [value for (_, name), value in metrics[figure.metric].items() if figure.item_name in (None, name)]
+    return max(values, default=0) if figure.metric in SINGLE_CHARACTER else sum(values)
 
 
 def top(items, count):
@@ -496,7 +498,7 @@ def page(user, year, own):
             # of the first figure, the large one of the slide
             "place": places.get(ranking_keys.get((card.figures[0].metric, card.figures[0].item_name))),
             "months": bars.get(card.monthly),
-            "figures": [(figure.label, figure_value(total, figure), figure.unit) for figure in card.figures],
+            "figures": [(figure.label, figure_value(total, figure), figure.unit, figure.metric) for figure in card.figures],
             "tops": [(metric, title, top(total[metric], TOP)) for metric, title in card.tops],
         }
         if card.key == "ansiblex" and (routes := entry["tops"][0][2]):
@@ -505,7 +507,7 @@ def page(user, year, own):
             if other > 0:
                 routes.append((0, _("Other Ansiblexes"), other))
         # every top list is a breakdown of one of the card's figures
-        entry["empty"] = not any(value for _, value, _ in entry["figures"])
+        entry["empty"] = not any(value for _, value, *_rest in entry["figures"])
         if own and card.per_character:
             entry["characters"] = [
                 (names[character_id], values)
@@ -513,6 +515,8 @@ def page(user, year, own):
                 if any(values := [figure_value(metrics, figure) for figure in card.figures])
             ]
         cards.append(entry)
+    gains = total["skill_gain"]
+    best_skilled = max(gains, key=gains.get)[0] if gains else None
     # a tie keeps the order of THEMES
     best = sorted(places.items(), key=lambda item: item[1][0])[:TOP]
     return {
@@ -527,7 +531,7 @@ def page(user, year, own):
             (LABELS[key], ICONS[key], value, unit_of(key, value), place, count)
             for key, (place, count, value) in best
         ],
-        "skills_since": min(since.values(), default=None),
+        "skills_since": since.get((best_skilled, best_skilled)),
         "unpriced": sorted(unpriced),
     }
 

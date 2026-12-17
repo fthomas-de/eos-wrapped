@@ -159,7 +159,8 @@ section.
   allocated points count);
   the page takes the gain of the year from it (December minus the last
   total before 2026, else "since <date>"). So the first run builds
-  December 2025 as well.
+  December 2025 as well. The value is that of the best character, not the
+  sum of main and alts, on card, slide and ranking (user, 2026-12-17).
 - Favourite NPC: kills per NPC type from `CharacterBountyStat`, month by
   the date of its journal entry.
 - Highlights (2026-12-14), a card of their own and a slide after the

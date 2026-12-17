@@ -103,8 +103,8 @@
                         <div class="card-header text-bg-{{ entry.card.colour }}"><i class="fa-solid fa-{{ entry.icon }} fa-fw me-1" aria-hidden="true"></i>{{ entry.card.title }}</div>
                         <div class="card-body">
                             <dl class="row mb-0">
-                                {% for label, value, unit in entry.figures %}
-                                    <dt class="col-7">{{ label }}</dt>
+                                {% for label, value, unit, metric in entry.figures %}
+                                    <dt class="col-7">{{ label }} {% include "eos_wrapped/partials/scope.html" with single=metric|is_in:single_character %}</dt>
                                     <dd class="col-5 text-end text-nowrap">{{ value|dotted }} {{ unit }}</dd>
                                 {% endfor %}
 
@@ -156,7 +156,7 @@
                                         <thead>
                                             <tr>
                                                 <th>{% translate "Character" %}</th>
-                                                {% for label, value, unit in entry.figures %}
+                                                {% for label, value, unit, metric in entry.figures %}
                                                     <th class="text-end">{{ label }}</th>
                                                 {% endfor %}
                                             </tr>
@@ -251,11 +251,11 @@
                                         <div class="eos-wrapped-story-slide eos-wrapped-story-{{ entry.card.colour }}{% if entry.card.key == "pvp" %} eos-wrapped-story-dense{% endif %}">
                                             <p class="eos-wrapped-story-kicker">{{ entry.card.title }}</p>
                                             <div class="eos-wrapped-story-figures">
-                                                {% for label, value, unit in entry.figures %}
+                                                {% for label, value, unit, metric in entry.figures %}
                                                     {% if value %}
                                                         <div class="eos-wrapped-story-figure">
                                                             <span class="eos-wrapped-story-number"><span{% if forloop.first %} class="eos-wrapped-story-count"{% endif %}>{{ value|dotted }}</span> {{ unit }}</span>
-                                                            <span class="eos-wrapped-story-label">{{ label }}</span>
+                                                            <span class="eos-wrapped-story-label">{{ label }} {% include "eos_wrapped/partials/scope.html" with single=metric|is_in:single_character %}</span>
                                                             {% if forloop.first and entry.place %}
                                                                 <span class="eos-wrapped-story-place">{% blocktranslate with place=entry.place.0|dotted total=entry.place.1|dotted %}Place {{ place }} of {{ total }}{% endblocktranslate %}</span>
                                                             {% endif %}

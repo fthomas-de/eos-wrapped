@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.37] - 2026-12-17
+
+### Changed
+
+- "Skill points gained" is the gain of a player's best character, no longer the
+  sum of main and alts: the sum ranked who has the most characters. It holds for
+  the card, the story and the ranking, with the icon for a single character; the
+  table per character still lists all of them. The note "Since the end of ..."
+  is about that character only. The ranking follows once it is renewed, by the
+  next snapshot build; no rebuild is needed for it.
+
 ## [0.0.36] - 2026-12-17
 
 ### Added
