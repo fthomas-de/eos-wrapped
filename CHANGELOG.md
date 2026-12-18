@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.47] - 2026-12-18
+
+### Documentation
+
+- The industry cards showed 0 runs and 0 jobs next to a full "Spent on"
+  amount: corptools asks ESI for the jobs without `include_completed`, so it
+  stores a job only if it is running at one of its fetches. On production it
+  had 121,386 of the 269,628 jobs of 2026 whose fee is in the journal. README,
+  `docs/DECISIONS.md` and `docs/HANDOVER.md` now say so; the code stays, by
+  the user's choice.
+
 ## [0.0.46] - 2026-12-18
 
 ### Added

@@ -182,8 +182,12 @@ one section), not at session start.
    - the fees of research and copying, above all invention: `SCIENCE_REF_TYPES`
      in `review.py` takes every research ref_type of the journal, but under
      which of them invention is booked was not verified;
-   - whether the cards stay thin: they count the character wallet only, and
-     jobs paid by a corporation wallet are missing;
+   - jobs, runs and products are thin, and stay so (user, 2026-12-18, only
+     documented): corptools stored 121,386 of the 269,628 jobs of 2026 whose
+     fee is in the journal, none of E 'o's (boosters and reactions, delivered
+     soon after), because it asks ESI without `include_completed`. The fees
+     are complete. Details in `docs/DECISIONS.md`, *Industry*. Jobs paid by a
+     corporation wallet are missing on top;
    - the long card titles on a phone.
    Icons of blueprints come from `item_icon_url`, which goes by the English
    name ending in "Blueprint" or "Reaction Formula".

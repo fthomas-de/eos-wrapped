@@ -19,6 +19,11 @@ has purged old data.
 | [aa-contacts](https://pypi.org/project/aa-contacts/) | optional: kills of the alliance's blues do not count. It needs the alliance added there, so that it loads the contacts |
 | Python | 3.10 or newer |
 
+Industry jobs, runs and products are only as complete as corptools' job
+list, which misses most short jobs (it sees a job only while it runs at one
+of its fetches); the ISK spent on industry comes from the wallet journal and
+is complete.
+
 ## Installation
 
 Commands run from the Alliance Auth directory (the one with `manage.py`),

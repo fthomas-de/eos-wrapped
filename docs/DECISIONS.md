@@ -175,6 +175,17 @@ section.
   most (user, 2026-12-17: instead of all runs), the year and all characters
   added up, not the largest single job: runs, not units or value, the item
   named on anonymous rows too. All runs stand on the review only.
+  Jobs, runs and products are only as complete as corptools' job list, and
+  that misses most short jobs: corptools asks ESI without
+  `include_completed`, so it sees a job only while it runs or waits to be
+  delivered at one of its fetches. On production in 2026, 121,386 of the
+  269,628 jobs whose fee is in the character journal (`context_id_type`
+  `industry_job_id`) were stored (2026-12-18); a player who delivers
+  boosters and reactions soon after they finish has none at all, while the
+  fees on the same cards are complete. The user keeps it so and only
+  documents it (2026-12-18). Turned down: counting the jobs from the
+  journal's fees (no runs or products there), hiding the runs, and a fetch of
+  our own with `include_completed` (ESI goes back 90 days only).
 - Contracts (status finished, month by `date_completed`): count and ISK
   (`price + reward`) per contract type, stored on the main, not per
   character - a contract between alts is on both, and `contract_id` makes
