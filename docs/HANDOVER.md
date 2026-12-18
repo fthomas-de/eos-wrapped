@@ -11,19 +11,21 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.46`, 2026-12-18, tag `v0.0.46` (`0.0.20`, `0.0.24`,
+- Version: `0.0.47`, 2026-12-18, tag `v0.0.47` (`0.0.20`, `0.0.24`,
   `0.0.25`, `0.0.33`, `0.0.34`, `0.0.36`, `0.0.41` and `0.0.42` have no tag)
-- Production ran `0.0.31` on 2026-12-16, the last version known there. A
+- Production ran `0.0.31` on 2026-12-16; on 2026-12-18 the user called it
+  "up to date" with the whole year built, the version not named. A
   zKillboard run takes about 3.5 hours, whatever is new (about one character a
   second), and the kills of 5 characters were missing after one (Open 2).
   `purge_old_wallet_data` is not scheduled there.
-- Not deployed, as far as known: `0.0.32` to `0.0.46`. Prod steps for all of
+- Not deployed, as far as known: `0.0.32` to `0.0.47` (`0.0.47` changes
+  documentation only). Prod steps for all of
   them together, before 2026-12-31 (the net worth of 2026 is only built while
   December runs):
   1. Check that aa-contacts is installed there and loads the alliance's
      contacts (asked on 2026-12-17, not answered). Without them only kills of
      the own alliance are left out, and the Status page says so.
-  2. Install `v0.0.46`, `python manage.py migrate eos_wrapped` (0008 to 0011),
+  2. Install `v0.0.47`, `python manage.py migrate eos_wrapped` (0008 to 0011),
      `python manage.py collectstatic --noinput`, restart AA and the workers.
   3. Let a whole zKillboard run finish: `0.0.38` stores the victim, so every
      kill is fetched once more. Until then kills of blues still count.
@@ -287,10 +289,9 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
   and renews the cached ranking under an old key. New static files need `collectstatic` before the page renders them
   (manifest storage); a new template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters, 159 contacts in
-  aa-contacts. The snapshots 2025-12 to 2026-11 were built on 2026-12-17 at
-  16:41 UTC in format 3, so the Status page asks for a rebuild (format 8);
-  2026-12 was rebuilt from the shell with the code of `0.0.46` on 2026-12-18
-  (format 8, 38 rows, with the net worth and the data basis: 3.659 assets).
+  aa-contacts. All snapshots 2025-12 to 2026-12 were rebuilt on 2026-12-18 at
+  09:33 UTC in format 5 (by whom unknown, likely the old workers), so the
+  Status page asks for a rebuild (format 8). No industry jobs or job fees.
   `ZkillKill` holds 2 rows with their victim, the kill and the loss of one
   killmail within the alliance. The last run (16:38 UTC) went through. No ore
   prices. E 'o (user 2) has shared 2026.
