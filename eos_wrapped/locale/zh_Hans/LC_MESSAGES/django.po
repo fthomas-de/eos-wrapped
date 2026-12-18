@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 22:44+0000\n"
+"POT-Creation-Date: 2026-12-18 09:39+0000\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -70,7 +70,7 @@ msgstr "Ratting"
 msgid "Ratting ISK"
 msgstr "Ratting ISK"
 
-#: review.py:90
+#: review.py:90 views.py:162
 msgid "NPCs killed"
 msgstr "击杀的 NPC"
 
@@ -182,7 +182,7 @@ msgstr "销售税"
 msgid "Broker fees"
 msgstr "中介费"
 
-#: review.py:161 review.py:162
+#: review.py:161 review.py:162 views.py:165
 msgid "Contracts"
 msgstr "合同"
 
@@ -827,8 +827,8 @@ msgstr "已更新：自上次运行开始后已获取。"
 msgid "Snapshots"
 msgstr "快照"
 
-#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:200
-#: templates/eos_wrapped/status.html:208
+#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:219
+#: templates/eos_wrapped/status.html:227
 #, python-format
 msgid "Rebuild %(year)s"
 msgstr "重新生成 %(year)s"
@@ -912,11 +912,26 @@ msgstr "获取缺失项"
 msgid "The first %(count)s only."
 msgstr "仅显示前 %(count)s 个。"
 
-#: templates/eos_wrapped/status.html:201 templates/eos_wrapped/status.html:207
+#: templates/eos_wrapped/status.html:196
+#, python-format
+msgid "Data basis %(year)s"
+msgstr "%(year)s 数据基础"
+
+#: templates/eos_wrapped/status.html:208
+msgid ""
+"What the built months of the year read, added up. What is owned (assets, "
+"orders, implants) is counted by the build of the running month only; "
+"characters as of the latest build. A dash: no month built by this version "
+"yet."
+msgstr ""
+"本年已生成各月所读取数据的合计。持有物（资产、订单、植入体）只在生成当前月份时"
+"统计；Character 以最近一次生成为准。横线：尚无用此版本生成的月份。"
+
+#: templates/eos_wrapped/status.html:220 templates/eos_wrapped/status.html:226
 msgid "Cancel"
 msgstr "取消"
 
-#: templates/eos_wrapped/status.html:204
+#: templates/eos_wrapped/status.html:223
 msgid ""
 "Every month listed is built again and overwritten, closed ones too. Players "
 "who have left the alliance since, and wallet entries corptools has purged "
@@ -929,41 +944,97 @@ msgstr ""
 msgid "No year is active at the moment."
 msgstr "目前没有已启用的年份。"
 
-#: views.py:191
+#: views.py:155
+msgid "Mains"
+msgstr "Main"
+
+#: views.py:156
+msgid "Characters"
+msgstr "Character"
+
+#: views.py:157
+msgid "Killmails"
+msgstr "Killmail"
+
+#: views.py:158
+msgid "of them kills"
+msgstr "其中击杀"
+
+#: views.py:159
+msgid "of them losses"
+msgstr "其中损失"
+
+#: views.py:160
+msgid "Wallet journal entries"
+msgstr "钱包日志条目"
+
+#: views.py:161
+msgid "ISK moved in the journal"
+msgstr "日志中流动的 ISK"
+
+#: views.py:163
+msgid "Mining ledger entries"
+msgstr "采矿记录条目"
+
+#: views.py:164
+msgid "Industry jobs"
+msgstr "工业任务"
+
+#: views.py:166
+msgid "Assets"
+msgstr "资产"
+
+#: views.py:167
+msgid "of them blueprints"
+msgstr "其中蓝图"
+
+#: views.py:168
+msgid "Item types in the assets"
+msgstr "资产中的物品种类"
+
+#: views.py:169
+msgid "Market orders"
+msgstr "市场订单"
+
+#: views.py:170
+msgid "Implants"
+msgstr "植入体"
+
+#: views.py:212
 msgid "This job is already running."
 msgstr "此任务已在运行。"
 
-#: views.py:196
+#: views.py:217
 msgid "The job could not be started: the task queue does not answer."
 msgstr "无法启动任务：任务队列没有响应。"
 
-#: views.py:198
+#: views.py:219
 msgid "The job is queued. Reload this page to follow it."
 msgstr "任务已加入队列。刷新此页面即可查看进度。"
 
-#: views.py:231
+#: views.py:252
 msgid "The alliance is saved."
 msgstr "Alliance 已保存。"
 
-#: views.py:243
+#: views.py:264
 #, python-format
 msgid "%(year)s is closed."
 msgstr "%(year)s 年已关闭。"
 
-#: views.py:246
+#: views.py:267
 #, python-format
 msgid "%(year)s is open to everyone with access to Wrapped."
 msgstr "%(year)s 年已对所有可访问 Wrapped 的人开放。"
 
-#: views.py:257
+#: views.py:278
 msgid "The public rankings are saved."
 msgstr "公开排行榜已保存。"
 
-#: views.py:267
+#: views.py:288
 msgid "Your review is private again."
 msgstr "你的年度回顾已恢复为私密。"
 
-#: views.py:270
+#: views.py:291
 msgid "Your review is shared with everyone in Auth."
 msgstr "你的年度回顾已与 Auth 中的所有人分享。"
 
@@ -973,9 +1044,6 @@ msgstr "你的年度回顾已与 Auth 中的所有人分享。"
 #, python-format
 #~ msgid "Top: %(product)s (%(runs)s runs)"
 #~ msgstr "最多：%(product)s（%(runs)s 流程）"
-
-#~ msgid "Industry runs"
-#~ msgstr "工业流程数"
 
 #~ msgid "Single"
 #~ msgstr "单个"

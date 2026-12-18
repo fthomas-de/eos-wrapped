@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos_wrapped\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 22:44+0000\n"
+"POT-Creation-Date: 2026-12-18 09:39+0000\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -70,7 +70,7 @@ msgstr "Ratting"
 msgid "Ratting ISK"
 msgstr "ISK de ratting"
 
-#: review.py:90
+#: review.py:90 views.py:162
 msgid "NPCs killed"
 msgstr "NPCs détruits"
 
@@ -182,7 +182,7 @@ msgstr "Taxe de vente"
 msgid "Broker fees"
 msgstr "Frais de courtage"
 
-#: review.py:161 review.py:162
+#: review.py:161 review.py:162 views.py:165
 msgid "Contracts"
 msgstr "Contrats"
 
@@ -845,8 +845,8 @@ msgstr "À jour : récupérés depuis le début de la dernière exécution."
 msgid "Snapshots"
 msgstr "Snapshots"
 
-#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:200
-#: templates/eos_wrapped/status.html:208
+#: templates/eos_wrapped/status.html:94 templates/eos_wrapped/status.html:219
+#: templates/eos_wrapped/status.html:227
 #, python-format
 msgid "Rebuild %(year)s"
 msgstr "Régénérer %(year)s"
@@ -936,11 +936,28 @@ msgstr "Récupérer les manquants"
 msgid "The first %(count)s only."
 msgstr "Seulement les %(count)s premiers."
 
-#: templates/eos_wrapped/status.html:201 templates/eos_wrapped/status.html:207
+#: templates/eos_wrapped/status.html:196
+#, python-format
+msgid "Data basis %(year)s"
+msgstr "Base de données %(year)s"
+
+#: templates/eos_wrapped/status.html:208
+msgid ""
+"What the built months of the year read, added up. What is owned (assets, "
+"orders, implants) is counted by the build of the running month only; "
+"characters as of the latest build. A dash: no month built by this version "
+"yet."
+msgstr ""
+"Ce que les mois générés de l'année ont lu, additionné. Ce qui est possédé "
+"(assets, ordres, implants) n'est compté que par la génération du mois en "
+"cours ; les Characters, selon la dernière génération. Un tiret : aucun mois "
+"encore généré par cette version."
+
+#: templates/eos_wrapped/status.html:220 templates/eos_wrapped/status.html:226
 msgid "Cancel"
 msgstr "Annuler"
 
-#: templates/eos_wrapped/status.html:204
+#: templates/eos_wrapped/status.html:223
 msgid ""
 "Every month listed is built again and overwritten, closed ones too. Players "
 "who have left the alliance since, and wallet entries corptools has purged "
@@ -954,43 +971,99 @@ msgstr ""
 msgid "No year is active at the moment."
 msgstr "Aucune année n'est active pour le moment."
 
-#: views.py:191
+#: views.py:155
+msgid "Mains"
+msgstr "Mains"
+
+#: views.py:156
+msgid "Characters"
+msgstr "Characters"
+
+#: views.py:157
+msgid "Killmails"
+msgstr "Killmails"
+
+#: views.py:158
+msgid "of them kills"
+msgstr "dont kills"
+
+#: views.py:159
+msgid "of them losses"
+msgstr "dont pertes"
+
+#: views.py:160
+msgid "Wallet journal entries"
+msgstr "Entrées du journal du portefeuille"
+
+#: views.py:161
+msgid "ISK moved in the journal"
+msgstr "ISK mouvementés dans le journal"
+
+#: views.py:163
+msgid "Mining ledger entries"
+msgstr "Entrées du registre de minage"
+
+#: views.py:164
+msgid "Industry jobs"
+msgstr "Travaux d'industrie"
+
+#: views.py:166
+msgid "Assets"
+msgstr "Assets"
+
+#: views.py:167
+msgid "of them blueprints"
+msgstr "dont blueprints"
+
+#: views.py:168
+msgid "Item types in the assets"
+msgstr "Types d'objets dans les assets"
+
+#: views.py:169
+msgid "Market orders"
+msgstr "Ordres de marché"
+
+#: views.py:170
+msgid "Implants"
+msgstr "Implants"
+
+#: views.py:212
 msgid "This job is already running."
 msgstr "Cette tâche est déjà en cours."
 
-#: views.py:196
+#: views.py:217
 msgid "The job could not be started: the task queue does not answer."
 msgstr ""
 "La tâche n'a pas pu être lancée : la file d'attente des tâches ne répond pas."
 
-#: views.py:198
+#: views.py:219
 msgid "The job is queued. Reload this page to follow it."
 msgstr "La tâche est en file d'attente. Rechargez cette page pour la suivre."
 
-#: views.py:231
+#: views.py:252
 msgid "The alliance is saved."
 msgstr "L'Alliance est enregistrée."
 
-#: views.py:243
+#: views.py:264
 #, python-format
 msgid "%(year)s is closed."
 msgstr "L'année %(year)s est fermée."
 
-#: views.py:246
+#: views.py:267
 #, python-format
 msgid "%(year)s is open to everyone with access to Wrapped."
 msgstr ""
 "L'année %(year)s est ouverte à toutes les personnes ayant accès à Wrapped."
 
-#: views.py:257
+#: views.py:278
 msgid "The public rankings are saved."
 msgstr "Les classements publics sont enregistrés."
 
-#: views.py:267
+#: views.py:288
 msgid "Your review is private again."
 msgstr "Votre bilan est de nouveau privé."
 
-#: views.py:270
+#: views.py:291
 msgid "Your review is shared with everyone in Auth."
 msgstr "Votre bilan est partagé avec tout le monde dans Auth."
 
@@ -1000,9 +1073,6 @@ msgstr "Votre bilan est partagé avec tout le monde dans Auth."
 #, python-format
 #~ msgid "Top: %(product)s (%(runs)s runs)"
 #~ msgstr "Top : %(product)s (%(runs)s runs)"
-
-#~ msgid "Industry runs"
-#~ msgstr "Runs d'industrie"
 
 #~ msgid "Single"
 #~ msgstr "Individuel"

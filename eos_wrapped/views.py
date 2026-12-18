@@ -29,7 +29,7 @@ from eos_wrapped.models import (
     ZkillKill,
     ZkillRun,
 )
-from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY, alliance_contacts, included_users, year_months
+from eos_wrapped.snapshot import SNAPSHOT_LOCK_KEY, alliance_contacts, data_basis, included_users, year_months
 from eos_wrapped.tasks import LOCK_KEY, build_year, fetch_missing, fetch_zkill, missing_characters
 
 # the first run lists every character as missing; a page of thousands helps nobody
@@ -149,6 +149,26 @@ def status(request):
     incomplete = characters.filter(
         character_id__in=ZkillKill.objects.filter(victim_corporation_id__isnull=True).values("character_id")
     ).exclude(character_id__in=ZkillKill.objects.filter(victim_corporation_id__isnull=False).values("character_id"))
+    # the December before is built for the skill total only, it is no part of the year
+    basis = data_basis([snapshot.sources for year, _month, snapshot in snapshots if snapshot and year == today.year])
+    labels = (
+        ("mains", _("Mains")),
+        ("characters", _("Characters")),
+        ("killmails", _("Killmails")),
+        ("kills", _("of them kills")),
+        ("losses", _("of them losses")),
+        ("journal_entries", _("Wallet journal entries")),
+        ("journal_isk", _("ISK moved in the journal")),
+        ("npc_kills", _("NPCs killed")),
+        ("mining_entries", _("Mining ledger entries")),
+        ("industry_jobs", _("Industry jobs")),
+        ("contracts", _("Contracts")),
+        ("assets", _("Assets")),
+        ("blueprints", _("of them blueprints")),
+        ("item_types", _("Item types in the assets")),
+        ("market_orders", _("Market orders")),
+        ("implants", _("Implants")),
+    )
     context = {
         # the navbar's links; the jobs always work on the running year
         "year": latest_active() or today.year,
@@ -170,6 +190,7 @@ def status(request):
         "late_kills": sum(snapshot.late_kills for snapshot in closed if snapshot),
         "no_contacts": not alliance_contacts(),
         "building": cache.get(SNAPSHOT_LOCK_KEY) is not None,
+        "data_basis": [(label, basis[key]) for key, label in labels],
     }
     return render(request, "eos_wrapped/status.html", context)
 

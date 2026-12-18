@@ -24,7 +24,7 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Count, F, OuterRef, Q, Subquery, Sum
-from django.db.models.functions import TruncDate, TruncHour
+from django.db.models.functions import Abs, TruncDate, TruncHour
 
 from allianceauth.eveonline.models import EveCharacter
 from allianceauth.services.hooks import get_extension_logger
@@ -52,6 +52,16 @@ PLEX_TYPE_ID = 44992
 BLUEPRINT_COPY = -2
 
 SHIP_CATEGORY_ID = 6
+BLUEPRINT_CATEGORY_ID = 9
+
+# the data basis on the Status page: what happened in a month adds up over the year; what is
+# owned is counted with the running month only (corptools keeps no history of it), and the
+# latest month that counted it stands for the year
+SOURCES_SUMMED = (
+    "killmails", "kills", "losses", "journal_entries", "journal_isk",
+    "npc_kills", "mining_entries", "industry_jobs", "contracts",
+)
+SOURCES_HELD = ("mains", "characters", "assets", "blueprints", "item_types", "market_orders", "implants")
 # capsule, shuttle, corvette: ships to the SDE, but lost in passing, they would lead every list of losses
 THROWAWAY_GROUP_IDS = (29, 31, 237)
 
@@ -583,6 +593,60 @@ def net_worth_stats(users, prices):
             yield stat(main_character, "net_worth_items", value, names.get(type_id, ""), type_id)
 
 
+def source_counts(users, start, end, held):
+    """How much data a month's build read: rows per source, and the ISK the journal moved."""
+    mains = mains_of(users)
+    once = {"distinct": True}  # two alts on one killmail are one killmail
+    counts = {
+        **CharacterWalletJournalEntry.objects.filter(**{OWNED_BY: users}, date__gte=start, date__lt=end).aggregate(
+            journal_entries=Count("pk"), journal_isk=Sum(Abs("amount"))
+        ),
+        **ZkillKill.objects.filter(character_id__in=mains, killed_at__gte=start, killed_at__lt=end).aggregate(
+            killmails=Count("killmail_id", **once),
+            kills=Count("killmail_id", filter=Q(is_loss=False), **once),
+            losses=Count("killmail_id", filter=Q(is_loss=True), **once),
+        ),
+        "npc_kills": CharacterBountyStat.objects.filter(
+            **{"event__entry__" + OWNED_BY: users}, event__entry__date__gte=start, event__entry__date__lt=end
+        ).aggregate(n=Sum("qty"))["n"],
+        "mining_entries": CharacterMiningLedger.objects.filter(
+            **{OWNED_BY: users}, date__gte=start.date(), date__lt=end.date()
+        ).count(),
+        # as industry_stats() and contract_stats() read them
+        "industry_jobs": CharacterIndustryJob.objects.filter(**{OWNED_BY: users}, end_date__gte=start, end_date__lt=end)
+        .exclude(status__in=UNFINISHED_JOB_STATUSES)
+        .count(),
+        "contracts": distinct(
+            Contract.objects.filter(**{OWNED_BY: users}, status="finished", date_completed__gte=start, date_completed__lt=end),
+            "contract_id",
+        ).count(),
+        "mains": len({owner[0] for owner in mains.values()}),
+        "characters": len(mains),
+    }
+    if held:
+        blueprints = ItemType.objects.filter(group__category=BLUEPRINT_CATEGORY_ID).values("id")
+        counts |= CharacterAsset.objects.filter(**{OWNED_BY: users}).aggregate(
+            assets=Count("pk"),
+            blueprints=Count("pk", filter=Q(type_id__in=blueprints)),
+            item_types=Count("type_id", distinct=True),
+        )
+        counts["market_orders"] = CharacterMarketOrder.objects.filter(
+            **{OWNED_BY: users}, state="active", is_corporation=False
+        ).count()
+        counts["implants"] = Implant.objects.filter(**{"clone__" + OWNED_BY: users}).count()
+    # JSON knows no Decimal
+    return {key: round(value or 0) for key, value in counts.items()}
+
+
+def data_basis(months):
+    """{source: value} over the sources of a year's built months, oldest first; None where none counted it."""
+    basis = {}
+    for key in SOURCES_SUMMED + SOURCES_HELD:
+        found = [sources[key] for sources in months if key in sources]
+        basis[key] = (sum(found) if key in SOURCES_SUMMED else found[-1]) if found else None
+    return basis
+
+
 def stat(character, metric, value, item_name="", item_id=0, killmail_id=0):
     user_id, character_id, character_name = character
     return Stat(
@@ -622,9 +686,11 @@ def build_month(year, month):
         for row in source(users, start, end)
     ]
     now = datetime.now(timezone.utc)
+    running = (year, month) == (now.year, now.month)
+    sources = source_counts(users, start, end, held=running)
     # what is owned now belongs to the running month: a closed month keeps the value
     # of its last build, and so does the running one when ESI has no prices
-    prices = item_prices() if (year, month) == (now.year, now.month) else None
+    prices = item_prices() if running else None
     if prices is not None:
         stats += net_worth_stats(users, prices)
     for row in stats:
@@ -636,7 +702,7 @@ def build_month(year, month):
         replaced.delete()
         Stat.objects.bulk_create(stats, batch_size=1000)
         SnapshotMonth.objects.update_or_create(
-            year=year, month=month, defaults={"rows": len(stats), "format": SNAPSHOT_FORMAT}
+            year=year, month=month, defaults={"rows": len(stats), "format": SNAPSHOT_FORMAT, "sources": sources}
         )
         SnapshotMonth.objects.filter(year=year, month=month).update(late_kills=F("late_kills") - late_kills)
     return len(stats)

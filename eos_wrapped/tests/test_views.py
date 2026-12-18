@@ -1284,6 +1284,21 @@ class StatusTest(SnapshotTestCase):
         self.assertContains(response, '<td class="text-end">1.234</td>', html=True)
         self.assertContains(response, "Not built")
 
+    def test_shows_the_data_basis_of_the_running_year(self):
+        # the December before belongs to the year before
+        SnapshotMonth.objects.create(year=2025, month=12, rows=1, sources={"killmails": 1000})
+        SnapshotMonth.objects.create(year=2026, month=4, rows=1, sources={"killmails": 1200, "assets": 5})
+        SnapshotMonth.objects.create(year=2026, month=5, rows=1, sources={"killmails": 300})
+
+        with mock.patch("eos_wrapped.views.timezone.now", return_value=datetime(2026, 6, 2, tzinfo=dt_timezone.utc)):
+            response = self.page()
+
+        basis = dict(response.context["data_basis"])
+        self.assertEqual((basis["Killmails"], basis["Assets"], basis["Implants"]), (1500, 5, None))
+        self.assertContains(response, "Data basis 2026")
+        self.assertContains(response, "<tr><td>Killmails</td><td class='text-end'>1.500</td></tr>", html=True)
+        self.assertContains(response, "<tr><td>Implants</td><td class='text-end'>-</td></tr>", html=True)
+
     def test_says_whether_the_closed_months_need_a_rebuild(self):
         for year, month in ((2025, 12), (2026, 1), (2026, 2), (2026, 3)):
             SnapshotMonth.objects.create(year=year, month=month, rows=1, format=SNAPSHOT_FORMAT)

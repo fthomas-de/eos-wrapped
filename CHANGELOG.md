@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.46] - 2026-12-18
+
+### Added
+
+- *Data basis* card on the Status page: how much data the running year's
+  review was built from - mains and characters, killmails (kills and losses,
+  a killmail of several alts once), wallet journal entries and the ISK they
+  moved, NPCs killed, mining ledger entries, industry jobs and contracts as
+  the review reads them, and assets (blueprints among them, item types),
+  market orders and implants. Each build counts its month and stores the
+  counts on `SnapshotMonth.sources` (migration 0011), so they survive
+  corptools purging the journal; the card adds up the months of the year.
+  What is owned is counted by the build of the running month only, as the
+  net worth is, because corptools keeps no history of it. `SNAPSHOT_FORMAT`
+  is 8: the Status page asks for a rebuild, and until one the card shows a
+  dash.
+
 ## [0.0.45] - 2026-12-17
 
 ### Added

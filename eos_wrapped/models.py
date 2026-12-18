@@ -67,7 +67,7 @@ class Stat(models.Model):
 
 # add one whenever build_month() stores something else than before: the Status page
 # then asks for a rebuild. Not for changes to the pages alone
-SNAPSHOT_FORMAT = 7
+SNAPSHOT_FORMAT = 8
 
 
 class SnapshotMonth(models.Model):
@@ -81,6 +81,8 @@ class SnapshotMonth(models.Model):
     format = models.PositiveSmallIntegerField(default=0)
     # killmails of the month stored or completed since the build, one per character on them
     late_kills = models.PositiveIntegerField(default=0)
+    # {source: rows} the build read, for the Status page's data basis (source_counts())
+    sources = models.JSONField(default=dict)
 
     class Meta:
         default_permissions = ()

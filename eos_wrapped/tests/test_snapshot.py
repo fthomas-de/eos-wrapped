@@ -30,7 +30,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
 from eos_wrapped.models import OrePrice, SnapshotMonth, Stat, WrappedConfiguration, ZkillKill
-from eos_wrapped.snapshot import PLEX_TYPE_ID, build_month, item_prices, update_ore_prices
+from eos_wrapped.snapshot import PLEX_TYPE_ID, build_month, data_basis, item_prices, update_ore_prices
 
 ALLIANCE_ID = 99000001
 OTHER_ALLIANCE_ID = 99000002
@@ -837,6 +837,80 @@ class SnapshotMonthTest(SnapshotTestCase):
         month = SnapshotMonth.objects.get()
         self.assertFalse(month.outdated)
         self.assertEqual(month.late_kills, 2)
+
+
+class DataBasisTest(SnapshotTestCase):
+    def setUp(self):
+        super().setUp()
+        self.alt = create_character(self.user, 2, OTHER_ALLIANCE_ID)
+
+    def kill(self, character_id, killmail_id, is_loss=False):
+        ZkillKill.objects.create(
+            killmail_id=killmail_id, killmail_hash="h", character_id=character_id, is_loss=is_loss, killed_at=MAY, value=1
+        )
+
+    def test_counts_what_a_closed_month_read_but_nothing_owned(self):
+        add_entry(self.main, 100)
+        add_entry(self.alt, -40, "market_escrow")
+        add_entry(self.main, 999, date=JUNE)
+        # both alts on one killmail: one killmail
+        self.kill(1, 10)
+        self.kill(2, 10)
+        self.kill(2, 11, is_loss=True)
+        self.kill(3, 12)
+
+        build_month(2026, 5)
+
+        self.assertEqual(
+            SnapshotMonth.objects.get().sources,
+            {
+                "journal_entries": 2,
+                "journal_isk": 140,
+                "killmails": 2,
+                "kills": 1,
+                "losses": 1,
+                "npc_kills": 0,
+                "mining_entries": 0,
+                "industry_jobs": 0,
+                "contracts": 0,
+                "mains": 1,
+                "characters": 2,
+            },
+        )
+
+    def test_counts_what_is_owned_with_the_running_month(self):
+        blueprints = ItemGroup.objects.create(
+            id=105, name="Frigate Blueprint", category=ItemCategory.objects.create(id=9, name="Blueprint")
+        )
+        ItemType.objects.create(id=691, name="Rifter Blueprint", group=blueprints)
+        for audit, type_id in ((self.main, 587), (self.alt, 587), (self.alt, 691)):
+            CharacterAsset.objects.create(
+                character=audit, item_id=next(entry_ids), type_id=type_id, quantity=1, singleton=False,
+                location_flag="Hangar", location_id=60003760, location_type="station",
+            )
+        now = datetime.now(timezone.utc)
+
+        build_month(now.year, now.month)
+
+        sources = SnapshotMonth.objects.get().sources
+        self.assertEqual(
+            {key: sources[key] for key in ("assets", "blueprints", "item_types", "market_orders", "implants")},
+            {"assets": 3, "blueprints": 1, "item_types": 2, "market_orders": 0, "implants": 0},
+        )
+
+    def test_adds_up_the_months_and_takes_what_is_owned_from_the_latest(self):
+        months = [
+            {"killmails": 2, "mains": 3},
+            {"killmails": 5, "mains": 4, "assets": 10},
+            {"killmails": 1, "mains": 5},
+        ]
+
+        basis = data_basis(months)
+
+        self.assertEqual((basis["killmails"], basis["mains"], basis["assets"]), (8, 5, 10))
+        # no month of this version: unknown, not 0
+        self.assertIsNone(basis["implants"])
+        self.assertIsNone(data_basis([{}])["killmails"])
 
 
 class NetWorthTest(SnapshotTestCase):

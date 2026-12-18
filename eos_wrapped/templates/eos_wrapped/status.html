@@ -190,6 +190,25 @@
                 </div>
             </div>
         </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header">{% blocktranslate with year=running_year %}Data basis {{ year }}{% endblocktranslate %}</div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tbody>
+                            {% for label, value in data_basis %}
+                                <tr>
+                                    <td>{{ label }}</td>
+                                    <td class="text-end">{{ value|dotted|default:"-" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <p class="text-body-secondary small mb-0">{% translate "What the built months of the year read, added up. What is owned (assets, orders, implants) is counted by the build of the running month only; characters as of the latest build. A dash: no month built by this version yet." %}</p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="modal fade" id="eos-wrapped-rebuild" tabindex="-1" aria-labelledby="eos-wrapped-rebuild-title" aria-hidden="true">
