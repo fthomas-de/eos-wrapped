@@ -11,23 +11,23 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.0.45`, 2026-12-17, tag `v0.0.45` (`0.0.20`, `0.0.24`,
+- Version: `0.0.46`, 2026-12-18, tag `v0.0.46` (`0.0.20`, `0.0.24`,
   `0.0.25`, `0.0.33`, `0.0.34`, `0.0.36`, `0.0.41` and `0.0.42` have no tag)
 - Production ran `0.0.31` on 2026-12-16, the last version known there. A
   zKillboard run takes about 3.5 hours, whatever is new (about one character a
   second), and the kills of 5 characters were missing after one (Open 2).
   `purge_old_wallet_data` is not scheduled there.
-- Not deployed, as far as known: `0.0.32` to `0.0.45`. Prod steps for all of
+- Not deployed, as far as known: `0.0.32` to `0.0.46`. Prod steps for all of
   them together, before 2026-12-31 (the net worth of 2026 is only built while
   December runs):
   1. Check that aa-contacts is installed there and loads the alliance's
      contacts (asked on 2026-12-17, not answered). Without them only kills of
      the own alliance are left out, and the Status page says so.
-  2. Install `v0.0.45`, `python manage.py migrate eos_wrapped` (0008 to 0010),
+  2. Install `v0.0.46`, `python manage.py migrate eos_wrapped` (0008 to 0011),
      `python manage.py collectstatic --noinput`, restart AA and the workers.
   3. Let a whole zKillboard run finish: `0.0.38` stores the victim, so every
      kill is fetched once more. Until then kills of blues still count.
-  4. *Rebuild 2026* once (`SNAPSHOT_FORMAT` is 7). The workers must reach
+  4. *Rebuild 2026* once (`SNAPSHOT_FORMAT` is 8). The workers must reach
      market.fuzzwork.co.uk (ore prices; until one fetch succeeded the mining
      value stays 0 ISK) and esi.evetech.net (item prices for the net worth;
      without them the running month keeps no net worth).
@@ -98,7 +98,11 @@ one section), not at session start.
   years (`ActiveYear`): an inactive year is a 404 except for `view_status`,
   a new one starts inactive, and the menu leads to the latest active one.
   Every page shows the installed version at the bottom right (`app_version`
-  in `base.html`), for everyone.
+  in `base.html`), for everyone. A *Data basis* card on the Status page shows
+  how much data the running year was built from (`source_counts()` in
+  `snapshot.py`, stored per month on `SnapshotMonth.sources`): rows of each
+  source added up over the months, what is owned (assets, orders, implants)
+  from the build of the running month only, a dash where no month has counts.
 
 ## Open
 
@@ -212,6 +216,8 @@ one section), not at session start.
    link on the last slide and the two yellow notes of the Status page were seen
    on dev in the dark theme. Not seen: the note about missing contacts, the
    tooltips opened, the links followed, the light theme, a phone.
+   The *Data basis* card (0.0.46) was seen on dev in the dark theme with only
+   2026-12 in format 8; light theme, a phone and production amounts not.
    The version at the bottom (0.0.39) was seen on dev on the Settings page in
    the dark theme; the other three pages are covered by a test.
    *Mined volume* (0.0.40) was seen on dev empty only; it is covered by tests.
@@ -267,7 +273,7 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
 ## Dev instance
 
 - Installed editable, listed in `local.py` with both beat entries,
-  migrations 0001-0010 applied (2026 active, no public category),
+  migrations 0001-0011 applied (2026 active, no public category),
   `collectstatic` run up to `0.0.36` (no new static files since). Celery beat
   does not run on dev (only a worker), so nothing fires on its own.
 - The dev server (`http://127.0.0.1:8000`, inside WSL; the user is logged
@@ -278,9 +284,9 @@ Ideas for later are in `docs/DECISIONS.md`, section *Later*.
   (manifest storage); a new template tag module needs a server reload.
 - Alliance "Invidia Gloriae Comes" configured, 5 characters, 159 contacts in
   aa-contacts. The snapshots 2025-12 to 2026-11 were built on 2026-12-17 at
-  16:41 UTC in format 3, so the Status page asks for a rebuild (format 7);
-  2026-12 was rebuilt from the shell with the code of `0.0.45` (format 7, with
-  the net worth of 3 characters, about 149 billion ISK for E 'o).
+  16:41 UTC in format 3, so the Status page asks for a rebuild (format 8);
+  2026-12 was rebuilt from the shell with the code of `0.0.46` on 2026-12-18
+  (format 8, 38 rows, with the net worth and the data basis: 3.659 assets).
   `ZkillKill` holds 2 rows with their victim, the kill and the loss of one
   killmail within the alliance. The last run (16:38 UTC) went through. No ore
   prices. E 'o (user 2) has shared 2026.
